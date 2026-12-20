@@ -208,15 +208,26 @@ function buildEngine(){const T=THREE,t=d.type,fan=t==='turbofan',hb=fan&&d.bpr>=
    bladeRow(u,hub,fo,nb,{c0:ch,c1:ch*.85,th:.07,s0:.45,s1:.8,cam:.05,ns:4,nc:6},lp||ip?mat.bladeLP:mat.blade,lp?sp1:ip?sp3:sp2);
    bladeRow(u+cw*.5,hub,fo,Math.round(nb*1.2),{c0:ch*.75,c1:ch*.7,th:.06,s0:-.25,s1:-.35,cam:.06,ns:3,nc:5},mat.stator,null,'stator')}
   if(d.vigv){const u=c0-.012;bladeRow(u,hub,fo,28,{c0:LEN3*.012,c1:LEN3*.012,th:.1,s0:.15,s1:.25,ns:3,nc:5},mat.stator,null,'stator')}
+  // variable vanes (inlet guide vanes and the first HP stators): each vane spindle comes through the casing to a lever, all levers on a stage share a unison ring
+  if(d.vigv&&opt.vsv!==false){const hw=opt.hw||'shell',st=[[c0-.012,28]];for(let i=nLP+nIP;i<Math.min(nAx,nLP+nIP+3);i++){const u=c0+cw*(i+.3)+cw*.5,span=fo(u)-hub(u),ar=2.6-1.3*(nAx>1?i/(nAx-1):0),ch=Math.min(LEN3*cw*.6,span/ar);st.push([u,Math.round(clamp(2*Math.PI*(fo(u)+hub(u))/2*1.25/ch,14,140)*1.2)])}
+   let ua_=null,ub_=null;st.forEach(([u,n])=>{const r0=opt.casingR(u);if(!(r0>0))return;ua_=ua_==null?u:Math.min(ua_,u);ub_=ub_==null?u:Math.max(ub_,u);
+    ring(n,new T.CylinderGeometry(R*.005,R*.005,R*.026,5).rotateZ(Math.PI/2).translate(r0+R*.013,0,0),mat.ti,(mx,j)=>{mx.makeRotationY(j/n*Math.PI*2);mx.setPosition(0,Y(u),0)},hw,u);
+    ring(n,new T.BoxGeometry(R*.007,LEN3*.012,R*.006).translate(r0+R*.026,-LEN3*.006,0),mat.lip,(mx,j)=>{mx.makeRotationY(j/n*Math.PI*2);mx.setPosition(0,Y(u),0)},hw,u);
+    torus(r0+R*.03,R*.006,u-.012,mat.tiP,hw,96)});
+   if(ua_!=null&&ub_>ua_){const ph=TOP3+1.05,ra=opt.casingR((ua_+ub_)/2)+R*.05,act=new T.Mesh(new T.CylinderGeometry(R*.018,R*.018,LEN3*(ub_-ua_+.02),10),mat.gear);act.position.copy(P(ra,(ua_+ub_)/2,ph));add(act,hw)}}
   if(cent){// centrifugal last stage: impeller sweeps the flow outward into a diffuser
    const ua=c1+.005,ub=zc.comp[1],imp=lathe([[hub(ua),ua],[hub(ua)*1.05,ua+(ub-ua)*.4],[fo(ub)*.86,ub-.012],[fo(ub)*.88,ub],[hub(ub)*.6,ub+.005]],64);add(new T.Mesh(imp,mat.blade),'part',{parent:sp2});
    const vg=[];for(let i=0;i<17;i++){const a=i/17*Math.PI*2,pts=[];for(let s=0;s<=6;s++){const f=s/6,u=ua+(ub-ua)*f,r=hub(ua)*1.06+(fo(ub)*.87-hub(ua)*1.06)*f*f;pts.push(new T.Vector3(r*Math.sin(a+f*.5),Y(u),r*Math.cos(a+f*.5)))}vg.push(new T.TubeGeometry(new T.CatmullRomCurve3(pts),12,R*.012,4))}
-   vg.forEach(g=>add(new T.Mesh(g,mat.blade),'blade',{parent:sp2}))}
+   for(let i=0;i<17;i++){const a=(i+.5)/17*Math.PI*2,pts=[];for(let s=0;s<=4;s++){const f=.45+.55*s/4,u=ua+(ub-ua)*f,r=hub(ua)*1.06+(fo(ub)*.87-hub(ua)*1.06)*f*f;pts.push(new T.Vector3(r*Math.sin(a+f*.5),Y(u),r*Math.cos(a+f*.5)))}vg.push(new T.TubeGeometry(new T.CatmullRomCurve3(pts),8,R*.009,4))}
+   vg.forEach(g=>add(new T.Mesh(g,mat.blade),'blade',{parent:sp2}));
+   // vaned radial diffuser round the impeller tip, slowing the flow before it turns back towards the combustor
+   const ud=ub+.006,d0=fo(ub)*.9,d1=Math.min(fo(ud),fo(ub))*.985;if(d1>d0+R*.02)ring(24,new T.BoxGeometry(d1-d0,LEN3*.01,R*.012).rotateY(.45).translate((d0+d1)/2,0,0),mat.stator,(mx,i)=>{mx.makeRotationY(i/24*Math.PI*2);mx.setPosition(0,Y(ud),0)},'stator',ud)}
   // combustor: annular liner with a rounded dome, fuel nozzles and igniters
   const cb0=zc.comb[0]+.008,cb1=zc.comb[1]-.006,cm=(cb0+cb1)/2,rO=fo(cm)-R*.035,rI=hub(cm)+R*.035,rM=(rO+rI)/2,hh=(rO-rI)/2,lp_=[];
   for(let s=0;s<=14;s++){const a=Math.PI/2+s/14*Math.PI;lp_.push([rM+Math.sin(a)*hh*-1,cb0+du(hh)*.9+Math.cos(a)*du(hh)*.9])}
   const tO=Math.min(fo(cb1)-R*.02,rO),tI=Math.max(hub(cb1)+R*.02,rI);lp_.push([tO,cb1],[tI,cb1],lp_[0]);
   add(new T.Mesh(lathe(lp_,64),mat.liner),'liner');
+  {const nH=Math.round(clamp(2*Math.PI*rO/(R*.07),16,64));[.45,.7].forEach((f,k)=>{const uh=cb0+(cb1-cb0)*f,rr=rO+(tO-rO)*f;ring(nH,new T.CylinderGeometry(R*(k?.011:.015),R*(k?.011:.015),R*.008,10).rotateZ(Math.PI/2).translate(rr+R*.001,0,0),mat.dark,(mx,j)=>{mx.makeRotationY((j+k*.5)/nH*Math.PI*2);mx.setPosition(0,Y(uh),0)},'liner',uh)})}
   const fl=new T.Mesh(lathe([[rM,cb0+du(hh)*.6],[rO*.97,cb0+du(hh)*1.8],[tO*.96,cb1],[tI*1.04,cb1],[rI*1.03,cb0+du(hh)*1.8],[rM,cb0+du(hh)*.6]],48),mat.flame);add(fl,'flame',{therm:false});parts.flame=fl;
   const nN=Math.round(clamp(rM/R*40,12,30)),stemL=opt.casingR(cb0)-rM;
   ring(nN,new T.CylinderGeometry(R*.012,R*.012,stemL,6).rotateZ(Math.PI/2).translate(rM+stemL/2,0,0),mat.copper,(mx,i)=>{const a=i/nN*Math.PI*2;mx.makeRotationY(a);mx.setPosition(0,Y(cb0+du(hh)*.3),0)},'part',cb0);
@@ -294,7 +305,7 @@ function buildEngine(){const T=THREE,t=d.type,fan=t==='turbofan',hb=fan&&d.bpr>=
   torus(caseO(.53)+R*.02,R*.009,.53,mat.copper,'part');
   pipe(along(caseO,.3,.52,TOP3+.4,R*.02,10),R*.007,mat.pipe,'part');pipe(along(caseO,.32,.78,BOT3+.5,R*.018,14),R*.009,mat.harness,'part');pipe(along(caseO,.28,.6,BOT3-.4,R*.02,10),R*.007,mat.copper,'part');
   // booster (LP) + HP compressor, combustor, turbines
-  const nb=clamp(Math.round(1+d.bpr*.25),1,4);core(cfo,hub,{comp:z.comp,comb:z.comb,turb:z.turb},{nLP:nb,casingR:caseO,shaft0:fu});
+  const nb=clamp(Math.round(1+d.bpr*.25),1,4);core(cfo,hub,{comp:z.comp,comb:z.comb,turb:z.turb},{nLP:nb,casingR:caseO,shaft0:fu,hw:'part'});
   // turbine rear frame struts, core nozzle and plug
   bladeRow(.82,hub,cfo,12,{c0:LEN3*.035,c1:LEN3*.035,th:.18,s0:0,s1:0,ns:2,nc:6},mat.ti,null,'stator');
   add(new T.Mesh(lathe([[hub(.8),.8],[hub(.84),.84],[hub(.9),.9],[hub(.96),.96],[.001,1]]),mat.casing),'part');
@@ -310,8 +321,8 @@ function buildEngine(){const T=THREE,t=d.type,fan=t==='turbofan',hb=fan&&d.bpr>=
   if(lbf){const foP=[[0,.86],[.1,.865],[.3,.855],[.68,.84]];if(abz)foP.push([.73,.8],[abz[1],.8],[1,.78]);else if(cd)foP.push([.8,.7],[.92,.56],[1,.62]);else foP.push([.82,.68],[1,.55]);fo=F(foP);
    cc=F([[.11,.6],[.2,.585],[.46,.52],[.48,.565],[.58,.575],[.62,.55],[.7,.5]]);cf=u=>cc(u)-R*.035;
    hub=F([[0,.05],[.02,.26],[.1,.33],[.12,.3],[.46,.4],[.48,.33],[.58,.33],[.6,.38],[.7,.4],[.76,.25],[.82,.03],[.84,.01]])}
-  else if(shaft){fo=F([[0,.5],[.06,.55],[.13,.56],[.37,.43],[.4,.45],[.46,.56],[.5,.6],[.6,.6],[.62,.46],[.8,.56],[.86,.58],[1,.58]]);
-   hub=F([[0,.2],[.06,.24],[.13,.27],[.37,.32],[.46,.34],[.48,.26],[.6,.26],[.62,.3],[.8,.36],[.85,.2],[.9,.03],[.92,.01]])}
+  else if(shaft){const c0s=Math.max(.13,.39-Math.max(0,nStages(d)-1)*.06);z.comp[0]=c0s;fo=F([[0,.5],[.06,.55],[c0s,.56],[.37,.43],[.4,.45],[.46,.56],[.5,.6],[.6,.6],[.62,.46],[.8,.56],[.86,.58],[1,.58]]);
+   hub=F([[0,.2],[.06,.24],[c0s,.27],[.37,.32],[.46,.34],[.48,.26],[.6,.26],[.62,.3],[.8,.36],[.85,.2],[.9,.03],[.92,.01]])}
   else{const foP=[[0,.78],[.08,.78],[z.comp[1],.6],[z.comp[1]+.03,.74],[z.comb[1]-.03,.76],[z.comb[1],.66],[z.turb[1],.72]];if(abz)foP.push([abz[0]+.03,.78],[abz[1],.78],[1,.76]);else if(cd)foP.push([.84,.66],[.93,.5],[1,.6]);else foP.push([.86,.64],[1,.5]);fo=F(foP);
    hub=F([[-.03,.0],[-.02,.06],[.0,.14],[.04,.25],[.08,.3],[z.comp[1],.48],[z.comp[1]+.03,.38],[z.comb[1]-.02,.38],[z.comb[1],.45],[z.turb[1],.48],[z.turb[1]+.07,.28],[z.turb[1]+.13,.03],[z.turb[1]+.15,.01]])}
   const coreFo=lbf?cf:fo,co=u=>fo(u)+R*.045;
@@ -332,7 +343,7 @@ function buildEngine(){const T=THREE,t=d.type,fan=t==='turbofan',hb=fan&&d.bpr>=
    pipe(along(cc,.15,.6,TOP3+.3,R*.01,10),R*.006,mat.pipe,'part')}
   // hub drum
   {const hp=[];const ue=abz||!lbf&&!shaft?z.turb[1]+.15:shaft?.92:.84;for(let s=0;s<=90;s++){const u=(lbf?.0:-.03)+(ue+.03)*s/90;hp.push([Math.max(.001,hub(u)-R*.002),u])}add(new T.Mesh(lathe(hp,64),mat.hub),'part')}
-  core(coreFo,hub,{comp:z.comp,comb:z.comb,turb:z.turb},{casingR:lbf?cc:co,cent:shaft,nLP:shaft||lbf?0:undefined});
+  core(coreFo,hub,{comp:z.comp,comb:z.comb,turb:z.turb},{casingR:lbf?cc:co,cent:shaft,nLP:shaft||lbf?0:undefined,vsv:!lbf});
   // afterburner: spray rings, V-gutter flameholders, perforated screech liner, flame
   if(abz){const a0=abz[0]+.04,lr=u=>fo(u)-R*.01;mat.abLiner=mk(mat.liner.clone());mat.abLiner.onBeforeCompile=mat.liner.onBeforeCompile;add(new T.Mesh(wall(lr,u=>lr(u)-R*.01,a0,abz[1],30),mat.abLiner),'liner');
    [.32,.58,.82].forEach((f,i)=>{const r=hub(a0)+(fo(a0)-hub(a0))*f*(i?1:1.2),uu=a0+.025,vg=lathe([[r+R*.03,uu+.012],[r,uu-.012],[r-R*.03,uu+.012]],64);add(new T.Mesh(vg,mat.tiP),'part');torus(r,R*.006,uu-.025,mat.copper)});
@@ -358,7 +369,7 @@ function buildEngine(){const T=THREE,t=d.type,fan=t==='turbofan',hb=fan&&d.bpr>=
    for(const s of[-1,1]){const h=new T.Mesh(new T.TorusGeometry(R*.5,R*.06,8,24,Math.PI),mat.harness);h.position.set(-R*.6,0,s*R*.9);h.rotation.y=Math.PI/2;brake.add(h)}brake.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.userData={kind:'part'}}})}
   outerR=co;nozR=fo(1)*.97;nozU=1;inR=co(0);maxR=Math.max(maxR,co(.5)+R*.18);
   if(lbf)L3.push([d.bpr<.6?'3-stage fan':'2-stage fan',(z.fan[0]+z.fan[1])/2],['Bypass duct',.3]);
-  L3.push([d.spools===3?'LP / IP / HP compressor':d.spools===2?'LP / HP compressor':'Compressor',(z.comp[0]+z.comp[1])/2],['Combustor',(z.comb[0]+z.comb[1])/2],['Turbine',(z.turb[0]+z.turb[1])/2]);
+  L3.push([shaft?'Axial compressor':d.spools===3?'LP / IP / HP compressor':d.spools===2?'LP / HP compressor':'Compressor',(z.comp[0]+z.comp[1])/2],['Combustor',(z.comb[0]+z.comb[1])/2],['Turbine',(z.turb[0]+z.turb[1])/2]);
   if(abz)L3.push(['Afterburner',(abz[0]+abz[1])/2]);else L3.push(['Nozzle',.95]);if(shaft)L3.push(['Centrifugal stage',z.comp[1]-.03]);if(tp)L3.push(['Reduction gearbox',-.08]);if(sh)L3.push(['Water brake',-.42]);if(!tp&&!lbf)L3.push(['Gearbox',(z.comp[0]+z.comp[1])/2+.06])}
  // ================= RAMJET =================
  else if(!scr){const cd=d.noz==='cd',fo=F(cd?[[0,.56],[.1,.6],[.2,.64],[.84,.64],[.92,.47],[1,.62]]:[[0,.56],[.1,.6],[.2,.64],[.84,.64],[1,.5]]),co=F([[0,.575],[.08,.66],[.2,.7],[.84,.7],[1,cd?.68:.58]]);
