@@ -44,6 +44,9 @@ let goals=store.get('ggf-goals',{});
 function goal(id){if(goals[id])return;goals[id]=1;store.set('ggf-goals',goals);const g=GOALS.find(g=>g[0]===id);if(g){say('Goal complete — '+g[1],3);emit('goal')}renderGoal()}
 const RANKS=['Bay hand','Technician','Test engineer','Senior engineer','Chief engineer','Legend'];
 
+/* FADEC compressor-exit temperature limiter: the spool speed at which T3 reaches its limit (9 = no limit) */
+function t3LimN(sys){const lim=T3max(d)-8,f=N=>cycle(d,N,1000,false,fc,S.gear,false,null,sys).T3;if(f(1.25)<lim)return 9;let a=.3,b=1.25;for(let i=0;i<14;i++){const m=(a+b)/2;if(f(m)>lim)b=m;else a=m}return a}
+
 /* ================= SIM STEP ================= */
 function step(dt){
  const isR=ram(d.type),lm=limEff(d);
@@ -61,8 +64,8 @@ function step(dt){
   if(d.type==='scramjet'&&S.lit&&o.thrust>0&&fc.M>=5.9)goal('scram');return}
  const prot=S.fadec&&d.fadecFit,idle=d.idle,span=1-idle,nozA=S.noz||d.throat;
  S.apuN+=((S.apuOn?1:0)-S.apuN)*dt/(S.apuOn?1.8:2.5);if(S.autoAPU&&apuAvail()&&!S.handle){S.autoAPU=false;S.starter=true;S.ign=true;S.autoFuel=true;S.apuStart=true;say('APU bleed available — cranking',2);sync()}
- S.bleedOpen=S.N<.8;const sys={antiIce:S.antiIce&&S.N>.3,bleedOpen:S.bleedOpen&&S.lit,ice:S.ice};
- const sm=surgeMargin(d,fc)-(S.out.abChoke||0)*.01+(S.bleedOpen?.08:0)-S.ice*.2,m=Math.max(0,(S.N-idle)/span),mc=Math.min(1,m),tg=tau(d);
+ S.bleedF=clamp((.84-S.N)/.08);S.bleedOpen=S.bleedF>.5;const sys={antiIce:S.antiIce&&S.N>.3,bleedOpen:S.lit?S.bleedF:0,ice:S.ice,abLim:prot};
+ const sm=surgeMargin(d,fc)-(S.out.abChoke||0)*.01+.08*S.bleedF-S.ice*.2,m=Math.max(0,(S.N-idle)/span),mc=Math.min(1,m),tg=tau(d);
  const base=cycle(d,Math.max(S.N,.05),300,false,fc,S.gear,false,nozA,sys);
  if(S.lit){
   if(!S.fuel){S.lit=false;say('Fuel cut — spooling down')}
@@ -71,10 +74,11 @@ function step(dt){
  let shaftLoad=0;
  if(S.lit){
   let target=mapAt(d,clamp(S.thr));if(S.rev)target=Math.min(target,.8);
-  if(d.type==='turboshaft'){if(prot){S.gov=(S.gov==null?.5:S.gov)+(1-S.Np)*2.5*dt-(S.Np-(S.NpL||S.Np))*1.5;S.gov=clamp(S.gov,0,mapAt(d,clamp(S.thr)));target=S.gov}S.NpL=S.Np}
+  if(d.type==='turboshaft'){if(prot){S.gov=(S.gov==null?.5:S.gov)+(1-S.Np)*2.5*dt-(S.Np-(S.NpL||S.Np))*1.5;S.gov=clamp(S.gov,0,mapAt(d,clamp(S.thr)));target=clamp(S.gov-(S.Np-1)*14,0,mapAt(d,clamp(S.thr)))}S.NpL=S.Np}
   const nMax=prot?(rotorLim(d)-.01-idle)/span:9;target=Math.min(target,nMax);
-  if(prot){const rk=RATINGS[S.rating].k*(1-S.flex/100*.45),nR=topN(d)*rk;target=Math.min(target,(nR-idle)/span)}
-  if(prot){const up=Math.min(target,mc+clamp(sm-.04,.03,.35)),dn=Math.max(up,mc-.3);S.fa+=(dn-S.fa)*Math.min(1,dt*4)}else S.fa=target;
+  if(prot){const rk=RATINGS[S.rating].k*(1-S.flex/100*.45),nR=topN(d)*rk;target=Math.min(target,(nR-idle)/span);
+   if((S.t3T=(S.t3T||0)-dt)<=0){S.t3T=.25;S.nT3=t3LimN(sys)}if(S.nT3<9&&(S.nT3-idle)/span<target){target=Math.max(0,(S.nT3-idle)/span);if(!S.t3Said&&S.N>S.nT3-.03){S.t3Said=1;say('FADEC limiting spool speed — compressor exit temperature',2.5)}}else S.t3Said=0}
+  if(prot){const npOver=d.type==='turboshaft'&&S.Np>1.015,up=Math.min(target,mc+clamp(sm-.04,.03,.35)),dn=Math.max(up,mc-(npOver?.55:.3));S.fa+=(dn-S.fa)*Math.min(1,dt*4);S.fa=Math.min(S.fa,m+Math.max(.02,sm-.03))}else S.fa=target;
   const T3=base.T3,match=T3+(d.tit-T3)*(.45+.55*m)+(1/nozA-1)*380;let e=S.fa-m;
   if(prot){const room=(lm*.97-match)/650;if(e>room){e=room;S.fa=m+e}}
   const hot=Math.max(0,idle*.53-S.N)*2600*(prot?.25:1);
@@ -82,7 +86,7 @@ function step(dt){
   const T4=match+e*650+hot+(S.surge>0?280:0)+(S.out.abChoke||0)*6+(S.hung>1?Math.min(400,S.hung*60):0)+(S.antiIce?15:0)+S.ice*60;
   if(S.hung>1.5&&S.msgT<=0)say('HUNG START — starter cut too early. Shut down and re-crank',2);
   if(S.surge<=0&&S.N<.97&&e>sm+(prot?0:.1)){S.surge=1.2;S.N-=.07;say('COMPRESSOR SURGE',2.5);emit('bang');S.surged=1}
-  if(!prot&&e<-.5){S.lit=false;S.flame=3;say('Flameout — throttle chopped too fast')}
+  if(e<-.5&&!(prot&&e>-.6)){S.lit=false;S.flame=3;say('Flameout — throttle chopped too fast')}
   S.T4+=(T4-S.T4)*Math.min(1,dt*5);
   let Nss=idle+span*Math.max(0,S.fa)-(S.surge>0?.15:0)-(d.type==='turboprop'?(S.gear-1.5)*.02:0);if(S.hung>0)Nss=Math.min(Nss,S.N+.001);if(S.bearing)Nss=Math.min(Nss,.2);
   S.N+=(Nss-S.N)*dt/(S.N<idle?1.6:tg);
@@ -112,7 +116,7 @@ function step(dt){
  if(o.abHot&&o.abOn){S.dmg+=.35*dt;S.over=4;S.cause='afterburner'}
  // turboshaft rotor (power turbine) speed and load
  if(d.type==='turboshaft'){const Pr=Math.max(1,designMax().shp)*745.7,Pav=S.lit?o.shp*745.7*(1-DMG[stage()]):0,Pl=Pr*(.12+.88*S.coll)*Math.pow(Math.max(S.Np,0),3);
-  S.Np+=(Pav-Pl)/(Pr*1.6)*dt;S.Np=Math.max(0,S.Np);shaftLoad=Pl;
+  S.Np+=(Pav-Pl)/(Pr*4)*dt;S.Np=Math.max(0,S.Np);shaftLoad=Pl;
   if(S.Np>1.1){S.dmg+=(S.Np-1.1)*40*dt;S.over=3;S.cause='rotor'}
   if(prot&&S.lit&&Math.abs(S.Np-1)<.02&&S.coll>.75)goal('shaft')}
  const st=stage();
@@ -125,6 +129,7 @@ function step(dt){
  if(S.birdT>0)S.birdT-=dt;
  S.vib=.12+S.N*.25+stage()*.7+(S.surge>0?2.5:0)+(S.rev?.15:0)+Math.max(0,S.N-1)*8+(o.abChoke||0)*.05+(S.birdT>0?2:0)+S.ice*.8+(S.bearing?2.5:0)+(S.oilP<12&&S.N>.4?1:0);
  if(tvcOn()&&S.tvcA){const a=S.tvcA*Math.PI/180;o.side=o.thrust*Math.sin(a);o.thrust*=Math.cos(a);if(S.lit&&S.N>.95&&Math.abs(S.tvcA)>=15)goal('tvc')}else o.side=0;
+ if(o.abTrim&&o.abOn&&!S.abTrimSaid){S.abTrimSaid=1;say('FADEC trimming afterburner fuel to protect the liner',3)}else if(!o.abOn)S.abTrimSaid=0;
  S.out=o;S.noise=noiseDB(d,o,S.lit);S.emis=emissions(S.lit?o:null);
  if(S.lit){if(S.N>.97&&S.thr>=.99)goal('full');if(o.abOn)goal('ab');if(o.thrust>=1e5&&fc.h===0&&fc.M===0)goal('kn100');if(S.rev&&o.thrust<-1000)goal('rev')}
 }

@@ -14,10 +14,10 @@ const P=o=>({...DEF,...o});
 const PRESETS=[
  P({name:'Trainer jet',type:'turbojet',D:.45,opr:6,tit:1150,mat:'steel'}),
  P({name:'1950s turbojet',type:'turbojet',D:.9,opr:5,tit:1100,mat:'steel',ec:.82,et:.86,rotorMat:'al',rotorMass:1.3}),
- P({name:'Hot rod',type:'turbojet',D:.6,opr:9,tit:1450,mat:'nickel',ab:true,noz:'cd',abFuel:40,abOpen:55,cool:6,rotorMat:'ni',rotorMass:.75,map:[0,.35,.65,.9,1.08]}),
+ P({name:'Hot rod',type:'turbojet',D:.6,opr:9,tit:1450,mat:'nickel',ab:true,noz:'cd',abFuel:26,abOpen:38,cool:6,rotorMat:'ni',rotorMass:.75,map:[0,.35,.65,.9,1.08]}),
  P({name:'Bizjet cruiser',type:'turbofan',D:.9,opr:22,tit:1450,bpr:4.5,mat:'nickel',spools:2,vigv:true,rev:true,bleed:3,cool:4}),
- P({name:'Strike fighter',type:'turbofan',D:.85,opr:26,tit:1700,bpr:.4,mat:'sx',noz:'cd',ab:true,abFuel:30,abOpen:45,spools:2,vigv:true,inlet:'ramp',cool:8,rotorMat:'ni'}),
- P({name:'Interceptor',type:'turbojet',D:1.0,opr:8,tit:1600,mat:'sx',noz:'cd',ab:true,abFuel:36,abOpen:50,inlet:'ramp',cool:6,spools:2,rotorMat:'ni'}),
+ P({name:'Strike fighter',type:'turbofan',D:.85,opr:26,tit:1700,bpr:.4,mat:'sx',noz:'cd',ab:true,abFuel:26,abOpen:38,spools:2,vigv:true,inlet:'ramp',cool:8,rotorMat:'ni'}),
+ P({name:'Interceptor',type:'turbojet',D:1.0,opr:8,tit:1600,mat:'sx',noz:'cd',ab:true,abFuel:21,abOpen:28,inlet:'ramp',cool:6,spools:2,rotorMat:'ni'}),
  P({name:'Widebody fan',type:'turbofan',D:2.9,opr:42,tit:1650,bpr:10,mat:'sx',spools:2,vigv:true,rev:true,bleed:2,cool:10}),
  P({name:'Cargo lifter',type:'turbofan',D:3.3,opr:46,tit:1850,bpr:12,mat:'cmc',spools:3,vigv:true,rev:true,bleed:2,cool:8}),
  P({name:'Commuter prop',type:'turboprop',D:.2,opr:9,tit:1300,prop:2.6,mat:'nickel',vigv:true}),
@@ -60,12 +60,13 @@ function surgeMargin(d,fc){if(ram(d.type))return 1;let s=.3+(d.spools>=2?.15:0)+
  s-=Math.max(0,stagePR(d)-1.35)*1.5;if(d.throat<1)s-=(1-d.throat)*.5;if(fc&&fc.M>1.5&&d.inlet!=='ramp')s-=(fc.M-1.5)*.12;return s}
 const effC=(d,Nc)=>d.ec-(d.spools===1?Math.max(0,d.opr-16)*.004:0)-Math.max(0,.85-Nc)*(d.vigv?.04:.12)-Math.max(0,stagePR(d)-1.45)*.15;
 const tau=d=>(.4+.55*Math.pow(mdotD(d),.25)+(shaftT(d.type)?.6*(d.type==='turboprop'?d.prop/2.5:.6):0))*(d.spools===3?.8:d.spools===2?.88:1)*d.rotorMass;
+const AB_LINER=2250,AB_SAFE=2180;
 const abNeed=(T7,egt)=>(Math.sqrt(T7/Math.max(egt,300))-1)*100;
 function cycle(d,N,T4,ab,fc,gear=2,rev=false,nozA=null,sys=null){
  const cpa=1005,cpg=1150,LHV=43e6,at=atmo(fc.h,fc.dT),V0=fc.M*at.a,tr=1+.2*fc.M*fc.M,Tt2=at.T*tr,Pt2=at.p*Math.pow(tr,3.5)*inletRec(d,fc.M);
  const th=Tt2/288.15,dl=Pt2/101325,Nc=Math.max(.001,N/Math.sqrt(th)),Ncc=Math.min(Nc,1.15);
  const mt=mdotD(d)*Math.pow(Ncc,1.6)*dl/Math.sqrt(th)*(1-.3*((sys&&sys.ice)||0));
- const bpr=d.type==='turbofan'?d.bpr:0,mc=mt/(1+bpr),mtb=mc*(1-(d.bleed||0)/100-(sys&&sys.antiIce?.02:0)-(sys&&sys.bleedOpen?.05:0));
+ const bpr=d.type==='turbofan'?d.bpr:0,mc=mt/(1+bpr),mtb=mc*(1-(d.bleed||0)/100-(sys&&sys.antiIce?.02:0)-(sys&&sys.bleedOpen?.05*sys.bleedOpen:0));
  const pr=1+(d.opr-1)*Math.pow(Ncc,2.5),ec=effC(d,Nc),T3=Tt2*(1+(Math.pow(pr,.2857)-1)/ec);
  T4=Math.max(T4,T3+30);
  const dTt=cpa*(T3-Tt2)*mc/(cpg*mtb),nT=d.tstages>0?d.tstages:Math.max(1,Math.ceil(dTt/280)),et=d.et-Math.max(0,(dTt/nT-280)/800);
@@ -73,7 +74,7 @@ function cycle(d,N,T4,ab,fc,gear=2,rev=false,nozA=null,sys=null){
  const thrA=nozA||d.throat||1;
  const P5r=(Pt2/at.p)*pr*(1-d.dpb/100)*Math.pow(Math.max(T5s,1)/T4,4.03),ne=d.noz==='cd'?.98:(P5r>1.85?.93:.97);
  let KE=P5r>1&&T5>0?cpg*T5*ne*(1-Math.pow(1/P5r,.248)):0;KE*=(1-(d.cool||0)*.006)*clamp(1+(1/thrA-1)*.12,.85,1.08)*(d.chevrons?.994:1);
- let fuel=mtb*cpg*(T4-T3)/(LHV*.98),Vc=Math.sqrt(2*KE),Vb=V0,shp=0,egt=T5,fpr=1,propT=0,Tb=Tt2,abOn=false,starve=false,abChoke=0,T7=0,abHot=false;
+ let fuel=mtb*cpg*(T4-T3)/(LHV*.98),Vc=Math.sqrt(2*KE),Vb=V0,shp=0,egt=T5,fpr=1,propT=0,Tb=Tt2,abOn=false,starve=false,abChoke=0,T7=0,abHot=false,abTrim=false;
  if(bpr>0){const av=Math.max(0,KE-.5*V0*V0);let bx=0;
   if(d.fpr>0){const wf=cpa*Tt2*(Math.pow(d.fpr,.2857)-1)/.88*Ncc*Ncc;let ex=mc*bpr*wf/(mtb*.9);if(ex>av*.97){starve=N>.8;ex=av*.97}bx=ex;
    const wfa=ex*mtb*.9/(mc*bpr);Vc=Math.sqrt(Math.max(0,2*(KE-ex)));Vb=Math.sqrt(V0*V0+2*wfa*.85);fpr=d.fpr}
@@ -83,12 +84,12 @@ function cycle(d,N,T4,ab,fc,gear=2,rev=false,nozA=null,sys=null){
  if(d.type==='turboprop'){const g=GEARS[gear],Pw=mtb*KE*g.x;Vc=Math.sqrt(2*KE*(1-g.x));const Ap=Math.PI*d.prop*d.prop/4,Ts=Math.cbrt(2*at.rho*Ap)*Math.pow(g.e*Pw,2/3);
   let ep=.85;if(fc.M>.55)ep*=clamp(1-((fc.M-.55)/.35)**2);propT=V0<1?Ts:(Pw>0?ep*Pw/(V0+ep*Pw/Math.max(Ts,1)):0);shp=Pw/745.7;egt=T5-g.x*KE/cpg}
  if(d.type==='turboshaft'){const Pw=mtb*KE*.97;Vc=Math.sqrt(2*KE*.03);shp=Pw/745.7;egt=T5-.97*KE/cpg}
- if(ab&&d.ab&&!shaftT(d.type)){T7=Math.min(2400,egt+d.abFuel/1000*LHV*.9/cpg);if(T7>egt+20){abOn=true;abHot=T7>2250;const need=abNeed(T7,egt),open=nozA?d.abOpen*nozA:d.abOpen;abChoke=Math.max(0,need-open-8);
-   const k=(d.noz==='cd'?1.04:1)*(1-Math.max(0,open-need-15)*.004)*(1-abChoke*.006);fuel+=mtb*d.abFuel/1000;Vc=Vc*Math.sqrt(T7/Math.max(egt,300))*k;
-   if(bpr>0&&bpr<1.5){fuel+=mc*bpr*d.abFuel/1000;const Tb7=Math.min(2400,Tb+d.abFuel/1000*LHV*.9/1100);Vb=Math.max(V0,Vb)*Math.sqrt(Tb7/Tb)*k}}}
+ if(ab&&d.ab&&!shaftT(d.type)){let abF=d.abFuel;if(sys&&sys.abLim){const cap=Math.max(0,(AB_SAFE-egt)*cpg/(LHV*.9)*1000);if(abF>cap){abF=cap;abTrim=true}}T7=Math.min(2400,egt+abF/1000*LHV*.9/cpg);if(T7>egt+20){abOn=true;abHot=T7>AB_LINER;const need=abNeed(T7,egt),open=nozA?d.abOpen*nozA:d.abOpen;abChoke=Math.max(0,need-open-8);
+   const k=(d.noz==='cd'?1.04:1)*(1-Math.max(0,open-need-15)*.004)*(1-abChoke*.006);fuel+=mtb*abF/1000;Vc=Vc*Math.sqrt(T7/Math.max(egt,300))*k;
+   if(bpr>0&&bpr<1.5){fuel+=mc*bpr*abF/1000;const Tb7=Math.min(2400,Tb+abF/1000*LHV*.9/1100);Vb=Math.max(V0,Vb)*Math.sqrt(Tb7/Tb)*k}}}
  let gross=mtb*Vc+mc*bpr*Vb+propT;
  if(rev&&d.rev)gross=bpr>0?mtb*Vc-.45*mc*bpr*Vb:-.4*mtb*Vc;
- return {thrust:gross-mt*V0,gross,fuel,mdot:mt,mc,pr,T3,T4,egt,Vj:Vc,Vb,shp,fpr,V0,Tt2,dl,abOn,Nc,starve,abChoke,T7,abHot,dTt,nT,et,P3:Pt2*pr,bpr}}
+ return {thrust:gross-mt*V0,gross,fuel,mdot:mt,mc,pr,T3,T4,egt,Vj:Vc,Vb,shp,fpr,V0,Tt2,dl,abOn,Nc,starve,abChoke,T7,abHot,abTrim,dTt,nT,et,P3:Pt2*pr,bpr}}
 function ramCycle(d,fc,thr,lit){const at=atmo(fc.h,fc.dT),M=fc.M,V0=M*at.a,A=Math.PI*d.D*d.D/4,m=at.rho*V0*A,tr=1+.2*M*M,Tt=at.T*tr,scr=d.type==='scramjet';
  const rec=scr?.275:inletRec(d,M)*(1-d.dpb/100*2),Pr=Math.pow(tr,3.5)*rec,Tmax=Math.max(limEff(d)+(scr?600:450),Tt);
  const T4=lit?Tt+(Tmax-Tt)*thr:Tt,ne=d.noz==='cd'?.96:.9,KE=Pr>1?1150*T4*ne*(1-Math.pow(1/Pr,.248)):0,V=Math.sqrt(2*KE);

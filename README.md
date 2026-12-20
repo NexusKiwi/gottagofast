@@ -11,10 +11,10 @@ To run it yourself, download `index.html` and `three.module.min.js` together and
 ## Features
 
 ### Test cell
-- A 3D engine on its thrust stand, built from your design. Drag to orbit, scroll to zoom, double-click to reset, or use the side, front ¾ and rear ¾ cameras.
+- A detailed 3D engine hung from an overhead thrust frame, built from your design: airfoil blade rows, the combustor liner and fuel nozzles, nacelle, cascades, gearbox, pipes and harnesses. Drag to orbit, scroll to zoom, double-click to reset, or use the side, front ¾ and rear ¾ cameras.
 - Four views: normal, shell-less, half cutaway and thermal (metal temperature from inlet to nozzle).
 - Moving parts: the fan, compressor and turbine blades spin, airliner reversers slide back to open the cascades, fighter reversers swing clamshell buckets, afterburner nozzle petals open and close, and vectoring nozzles swivel.
-- An exhaust plume with shock diamonds and an afterburner glow that lights up the room.
+- An exhaust plume with shock diamonds spaced from the real jet Mach number, heat haze, smoke, vapour and sparks, and an afterburner glow that lights up the room.
 - The bay has floodlights, hazard stripes and an intake danger zone. The afterburner glow lights up the room, and the cell shakes when something goes wrong.
 - A console with analogue dials (N1, N2, turbine temperature, fuel flow, thrust, vibration), warning lights, a green-screen readout, a thrust trace and a throttle lever.
 
@@ -43,7 +43,7 @@ A step-by-step build across 13 sheets. Each sheet has a live cutaway with that p
 - **Nozzle:** shape, throat area and reverser.
 - **Afterburner:** fuel rate and nozzle opening, with a check for choking and liner burn-through.
 - **Rotor:** single, twin or triple spool, disc material (sets the speed limit) and rotor mass.
-- **FADEC:** fitted or not, idle speed, and a throttle map you drag into shape.
+- **FADEC:** fitted or not, idle speed, and a throttle map you drag into shape. It also guards surge margin, limits compressor exit temperature and trims afterburner fuel before the liner burns. Every preset runs at full power and full afterburner without damage.
 - **Conditions.**
 - **Airframe:**
   - Wing: area, sweep (from 45° forward to 70° back), aspect ratio, taper (down to a pure delta) and position along the body.
@@ -98,6 +98,8 @@ The engine sound is synthesised from the noise sources real engines make. Each s
 - the APU, fuel pumps, reverser hydraulics, the fire bell, bird strikes and bearing grind
 
 Everything plays through a concrete-room reverb.
+
+Real jet engine recordings (public domain and CC-BY) are blended in under the synthesis and follow the spool speed. Sources and licences are in [sounds/CREDITS.md](sounds/CREDITS.md).
 
 ### Also
 - Failures: compressor surge, hot starts, flameout, and turbine or compressor over-temperature damage that ends in a destroyed engine.
