@@ -1,9 +1,5 @@
 {"clips":[
-  {"file":"buzzsaw_takeoff.ogg","role":"buzzsaw","refN":0.97,"gain":0.8},
-  {"file":"fan_mid.ogg","role":"fan","refN":0.9,"gain":0.5},
-  {"file":"idle_gate.ogg","role":"idle","refN":0.6,"gain":0.45},
-  {"file":"jet_roar.ogg","role":"jet","gain":0.6},
-  {"file":"ab_steady.ogg","role":"ab","gain":0.55},
-  {"file":"start_spool.ogg","role":"start","refN":0.2,"gain":0.4},
+  {"file":"jet_roar.ogg","role":"jet","gain":0.4},
+  {"file":"ab_steady.ogg","role":"ab","gain":0.45},
   {"file":"apu_gate.ogg","role":"apu","refN":1.0,"gain":0.3}
 ]}

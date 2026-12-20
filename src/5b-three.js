@@ -237,10 +237,34 @@ function buildEngine(){const T=THREE,t=d.type,fan=t==='turbofan',hb=fan&&d.bpr>=
    add(new T.Mesh(surf(nOut,.03,us,40,96),mat.paint),'shell',{ud:{cold:1}});add(new T.Mesh(surf(nIn,.03,us,40,96,1),mat.barrel),'shell',{ud:{cold:1}});
    const sl=new T.Group();ax.add(sl);parts.sleeve=sl;const sO=new T.Mesh(surf(nOut,us,Ln,30,96),mat.paint),sI=new T.Mesh(surf(nIn,us,Ln,30,96,1),mat.barrel),te=new T.Mesh(lathe([[nOut(Ln),Ln],[nIn(Ln),Ln]],96),mat.ti),fr=new T.Mesh(lathe([[nIn(us),us],[nOut(us),us]],96),mat.dark);
    [sO,sI,te,fr].forEach(m=>add(m,'shell',{parent:sl,ud:{cold:1}}));
-   // blocker doors hinge off the sleeve and swing into the bypass duct when it slides aft
-   const nb=12,bd=[],dl=(nIn(us)-cco(us))*1.02;for(let i=0;i<nb;i++){const a=i/nb*Math.PI*2+.26,hg=new T.Group();hg.position.copy(P(nIn(us+.01)-R*.01,us+.01,a));hg.rotation.y=a;sl.add(hg);const door=new T.Mesh(new T.BoxGeometry(2*Math.PI*nIn(us)/nb*.92,dl,R*.012).translate(0,dl/2,0),mat.darkP);hg.add(door);bd.push(door);door.userData={kind:'part'};door.castShadow=true}parts.blockers=bd}
-  if(d.rev){const n=48,rcas=(nIn(us)+nOut(us))/2,vane=new T.BoxGeometry(R*.05,LEN3*.01,2*Math.PI*rcas/n*.9).rotateZ(.55),cas=new T.InstancedMesh(vane,mat.dark,n*5),m4=new T.Matrix4();let i=0;
-   for(let r=0;r<5;r++)for(let j=0;j<n;j++){const a=j/n*Math.PI*2;m4.makeRotationY(a).setPosition(Math.cos(a)*rcas,Y(us+.012+r*.02),-Math.sin(a)*rcas);cas.setMatrixAt(i++,m4)}add(cas,'part');parts.cascade=cas;cas.userData.u0=us}
+   // fixed cowl aft face (torque box) that the sleeve closes against
+   add(new T.Mesh(lathe([[nOut(us),us],[nIn(us),us]],96),mat.dark),'shell',{ud:{cold:1}});
+   // blocker doors: hinged at the sleeve's forward inner edge; drag links anchored on the core cowl pull them down across the bypass duct as the sleeve slides aft
+   if(d.rev){const SH=.12,nb=16,uh=us+.012,rh=nIn(uh)-R*.004,th0=Math.atan2(nIn(uh)-nIn(uh+.06),.06*LEN3),thD=1.45,Yh=Y(uh);
+    let dl=R*.3;for(let it=0;it<8;it++){const ut=uh+SH+dl*Math.cos(thD)/LEN3;dl=(rh-cco(ut)-R*.03)/Math.sin(thD)}
+    const la=dl*.62,Dp=(th,sh)=>[rh-la*Math.sin(th),Yh+sh+la*Math.cos(th)],Ds=Dp(th0,0),Dd=Dp(thD,SH*LEN3);
+    let ua=uh,bestE=1e9;for(let k=0;k<=400;k++){const u=uh-.15+(SH+.35)*k/400,A=[cco(u)+R*.012,Y(u)],e=Math.abs(Math.hypot(Ds[0]-A[0],Ds[1]-A[1])-Math.hypot(Dd[0]-A[0],Dd[1]-A[1]));if(e<bestE){bestE=e;ua=u}}
+    const rA=cco(ua)+R*.012,YA=Y(ua),Lk=Math.hypot(Ds[0]-rA,Ds[1]-YA),bif=[TOP3,BOT3],near=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)))<1e-6,ex=r=>R*.065/r;
+    const rt=rh-dl*Math.sin(thD),doors=[],links=[],lg=new T.CylinderGeometry(R*.008,R*.008,1,8),hg0=new T.CylinderGeometry(R*.014,R*.014,1,8).rotateZ(Math.PI/2);
+    for(let i=0;i<nb;i++){let p0=i/nb*Math.PI*2,p1=(i+1)/nb*Math.PI*2;const pc=(p0+p1)/2,g0=.005;
+     const e0h=bif.some(b=>near(p0,b))?ex(rh):g0,e1h=bif.some(b=>near(p1,b))?ex(rh):g0,e0t=bif.some(b=>near(p0,b))?ex(rt):g0,e1t=bif.some(b=>near(p1,b))?ex(rt):g0;
+     const sh=new T.Shape();sh.moveTo(rh*(p0+e0h-pc),0);sh.lineTo(rh*(p1-e1h-pc),0);sh.lineTo(rt*(p1-e1t-pc),dl);sh.lineTo(rt*(p0+e0t-pc),dl);sh.closePath();
+     const piv=new T.Group();piv.position.copy(P(rh,uh,pc));piv.rotation.order='YXZ';piv.rotation.y=pc;piv.rotation.x=-th0;sl.add(piv);
+     const door=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:R*.014,bevelEnabled:false}).translate(0,0,-R*.014),mat.barrel);door.userData={kind:'part'};door.castShadow=true;piv.add(door);
+     const rib=new T.Mesh(new T.BoxGeometry(R*.012,dl*.9,R*.02).translate(0,dl*.5,-R*.024),mat.darkP);rib.userData={kind:'part'};piv.add(rib);
+     const hp=new T.Mesh(hg0,mat.tiP);hp.scale.x=rh*(p1-p0)*.5;hp.userData={kind:'part'};piv.add(hp);doors.push(piv);
+     const lk=new T.Mesh(lg,mat.tiP);lk.userData={kind:'part'};lk.castShadow=true;ax.add(lk);links.push([lk,pc])}
+    parts.rev={SH,rh,la,Yh,rA,YA,Lk,th0,thD,doors,links,th:th0};parts.blockers=doors}}
+  if(d.rev){const SH=.12,c0u=us+.008,c1u=us+SH*.92;let ri=0,ro=1e9;for(let q=0;q<=12;q++){const u=c0u+(c1u-c0u)*q/12;ri=Math.max(ri,nIn(u));ro=Math.min(ro,nOut(u))}ri+=R*.016;ro-=R*.022;
+   const beta=.62,ch=(ro-ri)/Math.cos(beta)*.9,spanW=(c1u-c0u)*LEN3,nr=Math.max(5,Math.round(spanW/(ch*.5))),n=48,rc=(ri+ro)/2,actA=[.25,.75,1.25,1.75].map(k=>k*Math.PI),gap=a=>actA.some(b=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)))<.075)||[TOP3,BOT3].some(b=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)))<.09);
+   const vane=new T.BoxGeometry(2*Math.PI*rc/n*.9,R*.007,ch).rotateX(beta),list=[];for(let r=0;r<nr;r++)for(let j=0;j<n;j++){const a=(j+.5)/n*Math.PI*2;if(!gap(a))list.push([a,c0u+(c1u-c0u)*(r+.5)/nr])}
+   const m4=new T.Matrix4(),cas=new T.InstancedMesh(vane,mat.darkP,list.length);list.forEach(([a,u],i)=>{m4.makeRotationY(a).setPosition(rc*Math.sin(a),Y(u),rc*Math.cos(a));cas.setMatrixAt(i,m4)});add(cas,'part');parts.cascade=cas;cas.userData.u0=us;
+   const sbG=new T.BoxGeometry(R*.012,spanW,ro-ri),sbl=[];for(let j=0;j<n;j+=4){const a=j/n*Math.PI*2;if(!gap(a))sbl.push(a)}const sb=new T.InstancedMesh(sbG,mat.darkP,sbl.length);sbl.forEach((a,i)=>{m4.makeRotationY(a).setPosition(rc*Math.sin(a),Y((c0u+c1u)/2),rc*Math.cos(a));sb.setMatrixAt(i,m4)});add(sb,'part');
+   [c0u-.004,c1u+.004].forEach(u=>add(new T.Mesh(wall(()=>ro,()=>ri,u-.003,u+.003,1,96),mat.tiP),'part'));
+   // sleeve actuators: bodies fixed in the cowl, rods ride on the sleeve and slide out as it moves aft
+   let ra0=0,ra1=1e9;for(let q=0;q<=10;q++){const u=us-.15+.15*q/10;ra0=Math.max(ra0,nIn(u)+(u<.3?R*.062:R*.01));ra1=Math.min(ra1,nOut(u))}const rb=Math.min((ra0+ra1)/2,ra1-R*.03);
+   actA.forEach(a=>{const bL=.15*LEN3,body=new T.Mesh(new T.CylinderGeometry(R*.02,R*.02,bL,12),mat.gear);body.position.copy(P(rb,us-.075,a));add(body,'shell');
+    const rod=new T.Mesh(new T.CylinderGeometry(R*.009,R*.009,.14*LEN3,10),mat.lip);rod.position.copy(P(rb,us-.07,a));add(rod,'part',{parent:parts.sleeve})})}
   // fan case (metal, inside the cowl) with the accessory gearbox slung underneath
   add(new T.Mesh(wall(u=>nIn(u)+R*.05,u=>nIn(u)+R*.006,.06,.3,30,96),mat.ti),'shell',{ud:{cold:1}});[.08,.2,.29].forEach(u=>torus(nIn(u)+R*.052,R*.008,u,mat.ti,'shell'));
   const gbR=nIn(.24)+R*.052;add(new T.Mesh(sector(gbR,gbR+R*.04,.17,.29,BOT3-.35,.55),mat.gearP),'shell');
@@ -347,11 +371,31 @@ function buildEngine(){const T=THREE,t=d.type,fan=t==='turbofan',hb=fan&&d.bpr>=
   L3.push(['Compression ramp',.15],['Supersonic combustor',.55],['Expansion ramp',.92])}
  // ---- exhaust nozzle: CD petals and flaps, clamshell reverser, chevrons, vectoring group ----
  const nozG=new T.Group();nozG.position.y=Y(1);ax.add(nozG);parts.noz=nozG;
- if(!isR&&!hb&&!shaft&&(d.noz==='cd'||d.ab)){const n=16,rn=nozR/.97,mkP=(r,len,w,m,kind)=>{const g=new T.LatheGeometry([new T.Vector2(r,0),new T.Vector2(r*.985,len)],4,Math.PI/2-w/2,w).translate(-r,0,0);return new T.Mesh(g,m)},grp=[],fgr=[];
-  for(let i=0;i<n;i++){const a=i/n*Math.PI*2,g2=new T.Group();g2.rotation.y=a-Math.PI/2;nozG.add(g2);
-   const hinge=new T.Group();hinge.position.x=rn;g2.add(hinge);const p=mkP(rn,LEN3*.1,Math.PI*2/n*1.12,mat.petal);hinge.add(p);p.castShadow=true;p.userData={kind:'shell',u0:1,u1:1.1};parts.shell.push(p);parts.therm.push(p);grp.push(hinge);
-   const fh=new T.Group();fh.position.x=rn+R*.05;g2.add(fh);const f=mkP(rn+R*.05,LEN3*.11,Math.PI*2/n*1.1,mat.flap);fh.add(f);f.castShadow=true;f.userData={kind:'shell',u0:1,u1:1.1};parts.shell.push(f);fgr.push(fh)}
-  parts.petals=grp;parts.flaps=fgr;torus(nozR/.97+R*.06,R*.02,.995,mat.ti,'shell')}
+ if(!isR&&!hb&&!shaft&&(d.noz==='cd'||d.ab)){
+  // variable nozzle: convergent flaps set the throat, divergent flaps the exit, seals cover the gaps, external flaps cover the lot;
+  // four actuators drive a sync ring whose links position the convergent flaps
+  const n=16,rh=nozR/.97,cd=d.noz==='cd',Lc=LEN3*.06,Ld=LEN3*(cd?.07:.03),t=R*.014,pitch=r=>2*Math.PI*r/n,rtMax=rh*.95,rtMin=rh*.64,reMax=rtMax*(cd?1.26:1.02);let rc=0;for(let u=.95;u<=1.0001;u+=.005)rc=Math.max(rc,outerR(u));const ro=rc+R*.045,yo=LEN3*.008,rr=rc+R*.022,ra=rc+R*.03,ys0=-LEN3*.05;
+  const plate=(w0,w1,len,th,m)=>{const sh=new T.Shape();sh.moveTo(-w0/2,0);sh.lineTo(w0/2,0);sh.lineTo(w1/2,len);sh.lineTo(-w1/2,len);sh.closePath();return new T.Mesh(new T.ExtrudeGeometry(sh,{depth:th,bevelEnabled:false}).translate(0,0,-th),m)};
+  const ribbed=(w0,w1,len,m)=>{const g2=new T.Group(),pl=plate(w0,w1,len,t,m);g2.add(pl);[-.27,.27].forEach(f=>{const rb=new T.Mesh(new T.BoxGeometry(R*.008,len*.92,R*.016).translate(f*(w0+w1)/2,len*.5,R*.008),mat.petal);g2.add(rb)});
+   const pin=new T.Mesh(new T.CylinderGeometry(R*.01,R*.01,w0*.8,8).rotateZ(Math.PI/2),mat.tiP);g2.add(pin);return g2};
+  const tag=(o,kind)=>o.traverse(m=>{if(m.isMesh){m.userData={kind,u0:1,u1:1.1};m.castShadow=true;parts.therm.push(m);if(kind==='shell')parts.shell.push(m)}});
+  const cn={conv:[],div:[],cs:[],ds:[],outer:[],links:[],acts:[],struts:[],n,rh,Lc,Ld,t,ro,yo,rr,ra,ys0,rtMax,rtMin,cd,rt:rh*.74,re:rh*.8};
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2;
+   for(const seal of[0,1]){const ga=new T.Group();ga.rotation.y=a+(seal?Math.PI/n:0);nozG.add(ga);const r0=seal?rh-t:rh,k=seal?.58:.6;
+    const ch=new T.Group();ch.position.z=r0;ga.add(ch);const cf=ribbed(k*pitch(r0),k*pitch(rtMax-(seal?t:0)),Lc,seal?mat.flap:mat.petal);ch.add(cf);tag(cf,'part');
+    const dh=new T.Group();dh.position.y=Lc;ch.add(dh);const df=ribbed(k*pitch(rtMax),k*pitch(reMax),Ld,seal?mat.flap:mat.petal);dh.add(df);tag(df,'part');
+    (seal?cn.cs:cn.conv).push(ch);(seal?cn.ds:cn.div).push(dh)}
+   // external flaps: alternate narrow (under) and wide (over) so they shingle as the nozzle closes
+   const odd=i%2,go=new T.Group();go.rotation.y=a;nozG.add(go);const oh=new T.Group();oh.position.set(0,yo,ro+(odd?t*1.3:0));oh.rotation.order='YXZ';go.add(oh);
+   const of=plate(pitch(ro)*(odd?1.16:.9),pitch((reMax+rtMin)/2+R*.05)*(odd?1.2:.92),1,t*.8,mat.flap);oh.add(of);tag(of,'shell');cn.outer.push(oh);
+   // sync-ring link down to the back of the convergent flap
+   const lk=new T.Mesh(new T.CylinderGeometry(R*.006,R*.006,1,6),mat.tiP);nozG.add(lk);tag(lk,'part');cn.links.push([lk,a]);
+   const st=new T.Mesh(new T.CylinderGeometry(R*.007,R*.007,1,6),mat.tiP);nozG.add(st);tag(st,'part');cn.struts.push([st,a])}
+  const ring=new T.Mesh(new T.TorusGeometry(rr,R*.009,8,64).rotateX(Math.PI/2),mat.tiP);nozG.add(ring);tag(ring,'part');cn.ring=ring;
+  const sup=new T.Mesh(new T.LatheGeometry([[rc-R*.004,ys0],[ro,ys0+R*.03],[ro,yo],[rc,yo+R*.01]].map(([r,y])=>new T.Vector2(r,y)),64),mat.casing);sup.material=mat.tiP;nozG.add(sup);tag(sup,'shell');
+  [0,1,2,3,4].forEach(k=>{const a=(k+.5)/5*Math.PI*2,bL=LEN3*.065,body=new T.Mesh(new T.CylinderGeometry(R*.022,R*.022,bL,12),mat.gear);body.position.set(ra*Math.sin(a),ys0-bL/2,ra*Math.cos(a));nozG.add(body);tag(body,'shell');
+   const rod=new T.Mesh(new T.CylinderGeometry(R*.011,R*.011,1,10),mat.lip);nozG.add(rod);tag(rod,'part');cn.acts.push([rod,a])});
+  torus(rh+R*.03,R*.02,.995,mat.ti,'shell');parts.cdn=cn;parts.petals=cn}
  if(d.chevrons&&!isR&&!hb&&!scr){const n=12,rn=nozR/.97;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,c=new T.Mesh(new T.ConeGeometry(rn*.14,LEN3*.035,3),mat.casing);c.position.set(rn*Math.sin(a),LEN3*.012,rn*Math.cos(a));c.rotation.y=a;nozG.add(c)}}
  if(d.rev&&!hb&&!isR){const rn=nozR/.97+R*.05,bk=[];for(const s of[-1,1]){const piv=new T.Group();piv.position.set(rn*s,0,0);nozG.add(piv);const b=new T.Mesh(new T.LatheGeometry([new T.Vector2(rn*1.02,-LEN3*.05),new T.Vector2(rn*1.06,LEN3*.06),new T.Vector2(rn*.9,LEN3*.09)],32,s>0?0:Math.PI,Math.PI),mat.flap);b.position.x=-rn*s;piv.add(b);b.castShadow=true;b.userData={kind:'shell'};parts.shell.push(b);bk.push([piv,s])}parts.buckets=bk}
  root.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.castShadow=true});
@@ -375,6 +419,7 @@ function updateThermal(){const P=G3.eng.parts,c=new THREE.Color(),cold=tempAt(.0
  const us=m.userData.us;if(!us)return;const col=m.geometry.attributes.color;for(let i=0;i<us.length;i++){const T_=m.userData.cold?cold:tempAt(clamp(us[i],-.1,1.1));thermRGB(T_,c);col.setXYZ(i,c.r,c.g,c.b)}col.needsUpdate=true})}
 
 /* ---- per-frame 3D update ---- */
+const R3o=c=>c.t*2.2;
 function render3D(dt){const g=G3,T=THREE;g.t+=dt;const key=engineKey();
  if(key!==g.key){if(g.eng){g.scene.remove(g.eng.root);g.eng.root.traverse(o=>{if(o.geometry)o.geometry.dispose()});g.eng.parts.mats.forEach(m=>m.dispose());g.eng.parts.texs.forEach(x=>x.dispose())}
   g.eng=buildEngine();g.eng.root.position.y=AXY;g.scene.add(g.eng.root);g.key=key;
@@ -396,16 +441,35 @@ function render3D(dt){const g=G3,T=THREE;g.t+=dt;const key=engineKey();
  if(P.glow){const eg=lit?(abOn?Math.max(o.egt,1800):o.egt||0):S.T4,h=clamp((eg-620)/900);P.glow.material.opacity=h*(.55+.08*Math.sin(g.t*30));P.glow.material.color.setRGB(1,.25+.45*h,.08+.25*h*h);P.glow.visible=h>0&&view3!=='thermal'}
  // reverser: sleeve slides aft, blocker doors swing in; clamshell buckets
  const revK=S.rev?1:0;g.revA=(g.revA||0)+(revK-(g.revA||0))*Math.min(1,dt*2.2);
- if(P.sleeve)P.sleeve.position.y=g.revA*LEN3*.12;if(P.blockers)P.blockers.forEach(b=>b.rotation.x=-1.25*clamp(g.revA*1.4-.2));
+ if(P.sleeve)P.sleeve.position.y=g.revA*LEN3*.12;
+ if(P.rev){const q=P.rev,sh=g.revA*q.SH*LEN3,f=th=>Math.hypot(q.rh-q.la*Math.sin(th)-q.rA,q.Yh+sh+q.la*Math.cos(th)-q.YA)-q.Lk;
+  // door angle from the drag-link constraint: search near the last solution so the door never jumps between roots
+  let lo=Math.max(q.th0,q.th-.5),hi=Math.min(q.thD,q.th+.5),best=q.th,bf=1e9;for(let i=0;i<=40;i++){const th=lo+(hi-lo)*i/40,e=Math.abs(f(th));if(e<bf){bf=e;best=th}}
+  q.th=g.revA<.002?q.th0:best;q.doors.forEach(pv=>pv.rotation.x=-q.th);
+  const Dr=q.rh-q.la*Math.sin(q.th),Dy=q.Yh+sh+q.la*Math.cos(q.th);
+  const lv=g.lv||(g.lv=new T.Vector3()),UY=g.UY||(g.UY=new T.Vector3(0,1,0));q.links.forEach(([m,a])=>{const x0=q.rA*Math.sin(a),z0=q.rA*Math.cos(a),x1=Dr*Math.sin(a),z1=Dr*Math.cos(a);lv.set(x1-x0,Dy-q.YA,z1-z0);const L=lv.length();m.position.set((x0+x1)/2,(q.YA+Dy)/2,(z0+z1)/2);m.quaternion.setFromUnitVectors(UY,lv.normalize());m.scale.y=L})}
  if(P.buckets)P.buckets.forEach(([piv,s])=>{piv.rotation.z=-s*g.revA*1.15});
  // nozzle petals and flaps open with the afterburner or a manual nozzle; vectoring tilts the whole nozzle
- if(P.petals){const open=(o.abOn?d.abOpen/100*.5:0)+((S.noz||d.throat)-1)*.6;g.petA=(g.petA||0)+(open-(g.petA||0))*Math.min(1,dt*3);P.petals.forEach(h=>h.rotation.z=.22-g.petA*.5);P.flaps.forEach(h=>h.rotation.z=.18-g.petA*.42)}
+ if(P.cdn){const c=P.cdn,area=(S.noz||d.throat||1)*(abOn?1+d.abOpen/100:1),rtT=clamp(c.rh*.74*Math.sqrt(area),c.rtMin,c.rtMax),fo=(rtT-c.rtMin)/(c.rtMax-c.rtMin),arT=c.cd?1.06+.18*fo:1.0;
+  // the actuators slew at a finite rate, like the real thing
+  const k=Math.min(1,dt*2.5);c.rt+=(rtT-c.rt)*k;c.re+=(c.rt*arT-c.re)*k;
+  const ac_=Math.asin(clamp((c.rh-c.rt)/c.Lc,0,.97)),ad=Math.asin(clamp((c.re-c.rt)/c.Ld,-.4,.9));
+  c.conv.forEach(h=>h.rotation.x=-ac_);c.cs.forEach(h=>h.rotation.x=-ac_);c.div.forEach(h=>h.rotation.x=ac_+ad);c.ds.forEach(h=>h.rotation.x=ac_+ad);
+  const ye=c.Lc*Math.cos(ac_)+c.Ld*Math.cos(ad),ree=c.re+c.t*.5+R3o(c),ao=Math.atan2(ree-c.ro,ye-c.yo),Lo=Math.hypot(ree-c.ro,ye-c.yo);
+  c.outer.forEach(h=>{h.rotation.x=ao;h.scale.y=Lo});
+  // sync ring rides aft as the throat closes; links run from it to the back of each convergent flap, rods from the actuators to it
+  const yr=c.ys0*.8+(c.yo-c.ys0*.8)*(1-(c.rt-c.rtMin)/(c.rtMax-c.rtMin))*.85;c.ring.position.y=yr;
+  const fy=c.Lc*.55*Math.cos(ac_),fr=c.rh-c.Lc*.55*Math.sin(ac_)+P.R*.006,lv=g.lv||(g.lv=new T.Vector3()),UY=g.UY||(g.UY=new T.Vector3(0,1,0));
+  const rodTo=(m,a,r0,y0,r1,y1)=>{const x0=r0*Math.sin(a),z0=r0*Math.cos(a),x1=r1*Math.sin(a),z1=r1*Math.cos(a);lv.set(x1-x0,y1-y0,z1-z0);const L=lv.length();m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);m.quaternion.setFromUnitVectors(UY,lv.normalize());m.scale.y=Math.max(1e-4,L)};
+  c.links.forEach(([m,a])=>rodTo(m,a,c.rr,yr,fr,fy));c.acts.forEach(([m,a])=>rodTo(m,a,c.ra,c.ys0,c.rr,yr));
+  const dmY=c.Lc*Math.cos(ac_)+c.Ld*.5*Math.cos(ad),dmR=c.rh-c.Lc*Math.sin(ac_)+c.Ld*.5*Math.sin(ad)+P.R*.01;c.struts.forEach(([m,a])=>rodTo(m,a,c.ro-P.R*.02,c.yo+P.R*.005,dmR,dmY));
+  g.nozLen=ye;g.nozRe=c.re}
  if(P.noz){const a=tvcOn()?S.tvcA*Math.PI/180:0;g.tvA=(g.tvA||0)+(a-(g.tvA||0))*Math.min(1,dt*4);P.noz.rotation.z=g.tvA}
  if(view3==='thermal'&&(g.thT=(g.thT||0)+dt)>.12){g.thT=0;updateThermal()}
  // scene bits: altitude air supply replaces the bellmouth and the intake danger zone
  const alt=fc.h>0||fc.M>0;g.duct.visible=alt;g.zone.visible=!alt&&!isR;if(P.bell)P.bell.visible=!alt;if(alt){const r_=P.inR*1.08;g.duct.scale.set(1,r_,r_);g.duct.position.set(-LEN3/2-.05,AXY,0)}
  const glow=(abOn?1.2:0)+(isR&&lit?1:0)+(lit?clamp((o.egt-700)/900)*.3:0)+(S.fire?1:0)+(S.surge>0?1.5:0);g.fireLight.intensity=glow*(70+35*Math.random())*Math.max(.5,P.R);
- const ex=-LEN3/2+P.nozU*LEN3+(P.petals?LEN3*.1:0);g.fireLight.position.set(ex+P.R*1.3,AXY,0);if(S.fire)g.fireLight.position.set(0,AXY+P.R*1.2,0);
+ const ex=-LEN3/2+P.nozU*LEN3+(P.cdn?(g.nozLen||LEN3*.1):0);g.fireLight.position.set(ex+P.R*1.3,AXY,0);if(S.fire)g.fireLight.position.set(0,AXY+P.R*1.2,0);
  g.flash.intensity*=Math.exp(-dt*7);
  updatePlume(dt,P);updateParticles3(dt,P);
  // camera
@@ -457,8 +521,8 @@ function updatePlume(dt,P){const g=G3,T=THREE,o=S.out,lit=S.lit;
   [core,outer,...dia].forEach(m=>{m.frustumCulled=false;m.renderOrder=2});g.scene.add(grp);g.plume={grp,core,outer,dia}}
  const pl=g.plume,isR=ram(d.type),scr=d.type==='scramjet',ab=!!o.abOn&&lit&&!isR,burn=ab||(isR&&lit),Vj=lit?(o.Vj||0):0,egt=o.egt||288;
  // nozzle exit (follows the vectoring nozzle)
- const tv=g.tvA||0,petL=P.petals?LEN3*.1:0,hx=-LEN3/2+P.nozU*LEN3,ex=hx+petL*Math.cos(tv),ey=AXY+(scr?-P.R*.3:0)+petL*Math.sin(tv);
- const rn=P.nozR*(P.petals?1-.12+.2*(g.petA||0):1),Tt=ab?(o.T7||1900):egt,Ts=Math.max(230,Tt-Vj*Vj/2300),Mj=Vj/Math.sqrt(1.33*287*Ts);
+ const tv=g.tvA||0,petL=P.cdn?(g.nozLen||LEN3*.1):0,hx=-LEN3/2+P.nozU*LEN3,ex=hx+petL*Math.cos(tv),ey=AXY+(scr?-P.R*.3:0)+petL*Math.sin(tv);
+ const rn=P.cdn?(g.nozRe||P.nozR):P.nozR,Tt=ab?(o.T7||1900):egt,Ts=Math.max(230,Tt-Vj*Vj/2300),Mj=Vj/Math.sqrt(1.33*287*Ts);
  const L=rn*2*clamp(Vj/110,1.2,burn?16:11)*(burn?1.25:.8)+rn;
  pl.grp.position.set(ex,ey,0);pl.grp.rotation.set(0,0,Math.PI/2+tv);
  pl.core.scale.set(rn,L*(burn?.75:.6),rn);pl.outer.scale.set(rn,L*(burn?1.2:1),rn);
@@ -473,7 +537,7 @@ function updatePlume(dt,P){const g=G3,T=THREE,o=S.out,lit=S.lit;
  const hz=g.haze,amt=lit?clamp((egt-450)/700)*.9+(burn?.8:0):0;hz.visible=amt>.02&&view3!=='thermal';if(hz.visible){hz.position.set(ex,ey,0);hz.rotation.set(0,0,Math.PI/2+tv);const hl=Math.max(L*1.5,rn*8);hz.scale.set(rn*1.05,hl,rn*1.05);g.hazeU.amt.value=amt;g.hazeU.t.value=g.t}}
 
 function updateParticles3(dt,P){const g=G3,o=S.out,lit=S.lit,R=P.R,Q=g.P3,isR=ram(d.type),rnd=Math.random;
- const tv=g.tvA||0,petL=P.petals?LEN3*.1:0,ex=-LEN3/2+P.nozU*LEN3+petL*Math.cos(tv),ey=AXY+petL*Math.sin(tv),dx=Math.cos(tv),dy=Math.sin(tv),rn=P.nozR,ix=-LEN3/2,cy=AXY;
+ const tv=g.tvA||0,petL=P.cdn?(g.nozLen||LEN3*.1):0,ex=-LEN3/2+P.nozU*LEN3+petL*Math.cos(tv),ey=AXY+petL*Math.sin(tv),dx=Math.cos(tv),dy=Math.sin(tv),rn=P.nozR,ix=-LEN3/2,cy=AXY;
  const push=(sys,p)=>{if(sys.parts.length<sys.n)sys.parts.push(Object.assign({a:1,s0:.2,s1:.6,rot:rnd()*6.28,vr:(rnd()-.5)*1.5,drag:0,up:0,vz:0},p))};
  const jet=(sys,n,spd,spread,p)=>{for(let i=0;i<n;i++){const v=spd*(.6+.6*rnd()),a=rnd()*6.28,r=rn*rnd()*.8;push(sys,{x:ex,y:ey+Math.sin(a)*r,z:Math.cos(a)*r,vx:dx*v+(rnd()-.5)*spread,vy:dy*v+(rnd()-.5)*spread,vz:(rnd()-.5)*spread,...p})}};
  const seen=g.prev;

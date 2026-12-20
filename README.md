@@ -99,7 +99,7 @@ The engine sound is synthesised from the noise sources real engines make. Each s
 
 Everything plays through a concrete-room reverb.
 
-Real jet engine recordings (public domain and CC-BY) are blended in under the synthesis and follow the spool speed. Sources and licences are in [sounds/CREDITS.md](sounds/CREDITS.md).
+The engine is synthesised on the audio thread from the physics of each source: the buzz-saw is built from uneven blade shocks, blade tones are smeared into the "haystacks" real engines make, and the roar follows measured jet noise spectra, with a drifting ground reflection. Three real recordings (public domain and CC-BY) add texture under the roar, afterburner and APU. Sources and licences are in [sounds/CREDITS.md](sounds/CREDITS.md).
 
 ### Also
 - Failures: compressor surge, hot starts, flameout, and turbine or compressor over-temperature damage that ends in a destroyed engine.
@@ -123,6 +123,6 @@ Real jet engine recordings (public domain and CC-BY) are blended in under the sy
 
 ## Building from source
 
-The page is built from the parts in `src/`. Edit those, then run `sh build.sh`. `CLAUDE.md` has notes for working on it with Claude Code, including how to add real engine recordings in `sounds/`.
+The page is built from the parts in `src/`. Edit those, then run `sh build.sh`. Recordings in `sounds/` are listed in `sounds/manifest.json`, with their sources in `sounds/CREDITS.md`.
 
 The physics is a simplified gas-path model. It aims for believable numbers and is meant for fun, not engineering.
