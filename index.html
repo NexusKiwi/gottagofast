@@ -36,7 +36,7 @@ h3{font:700 15px "Barlow Condensed",sans-serif;color:var(--mute);margin:0 0 10px
 .plate::before,.plate::after{content:'';position:absolute;top:8px;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#9aa19d,#2a2e2c 70%)}
 .plate::before{left:8px}.plate::after{right:8px}
 .dials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dials canvas{width:100%;aspect-ratio:1;display:block}
-.ann{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.ann{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .ann div{font:700 12px "Barlow Condensed",sans-serif;letter-spacing:.03em;text-align:center;padding:7px 2px;border-radius:3px;background:#121513;color:#4d5650;border:1px solid #000;white-space:nowrap;overflow:hidden}
 .ann .g{background:#163a23;color:#8dffb2;box-shadow:0 0 12px rgba(99,224,139,.35)}.ann .a{background:#3e2c08;color:#ffcd6b;box-shadow:0 0 12px rgba(255,176,46,.35)}.ann .r{background:#4a0f0b;color:#ff8d84;box-shadow:0 0 14px rgba(255,59,47,.5);animation:blink .5s steps(2) infinite}
 .lcd{font:15px/1.5 "Share Tech Mono",monospace;background:#08100b;color:#9dffb8;border:1px solid #000;border-radius:4px;padding:8px 10px;margin-top:10px;display:grid;grid-template-columns:auto auto;gap:0 12px;box-shadow:inset 0 0 18px rgba(0,0,0,.8)}
@@ -114,6 +114,14 @@ textarea{font:13px "Share Tech Mono",monospace;min-height:64px;overflow-wrap:any
 .goalcard{position:absolute;right:12px;bottom:10px;max-width:min(320px,60%);background:rgba(10,12,11,.86);border:1px solid #000;border-left:4px solid var(--hz);border-radius:4px;padding:8px 10px;font-size:14px}.goalcard small{font:12px "Share Tech Mono",monospace;color:var(--hz);display:flex;justify-content:space-between;gap:8px}.goalcard b{display:block;font:700 17px "Barlow Condensed",sans-serif}.goalcard p{margin:2px 0 0;color:#cfccc3}.goalcard button{min-height:28px;padding:0 8px;font-size:12px}
 .gate{position:relative}.gatelbl{font:11px "Share Tech Mono",monospace;color:var(--hot)}
 @media(max-width:1000px){.offgrid,.office.wide .offgrid,.two2{grid-template-columns:minmax(0,1fr)}.drawing{position:static;min-height:0}}
+.bay #c3{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}.bay #c3:active{cursor:grabbing}
+.viewbar{position:absolute;left:12px;bottom:10px;display:flex;gap:4px;flex-wrap:wrap;max-width:calc(100% - 24px)}.viewbar button{min-height:34px;padding:0 10px;font-size:13px;background:rgba(20,23,21,.82)}.viewbar button[aria-pressed=true]{background:var(--hz);color:#111}.vsep{width:8px}
+.lbl3{position:absolute;inset:0;pointer-events:none}.lbl3 span{position:absolute;transform:translate(-50%,-100%);font:600 13px "Barlow Condensed",sans-serif;color:#fff;background:rgba(10,12,11,.7);border-left:3px solid var(--hz);padding:1px 6px;white-space:nowrap}
+.bay.is3d .testbadge{left:50%;transform:translateX(-50%);bottom:auto;top:10px}
+.sysp{margin-top:14px}.sysgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.sysgrid h5{font:600 13px "Share Tech Mono",monospace;color:var(--mute);margin:0 0 6px;font-weight:400}.sysgrid .seg button{min-height:40px;font-size:14px}
+.firebtn{background:linear-gradient(180deg,#e0342a,#7d1410)!important;color:#fff!important;font-size:16px!important;min-height:48px!important;width:100%;border:2px solid #000;box-shadow:0 0 0 3px #d9ab1f,0 3px 0 #000!important}.firebtn[aria-pressed=true]{transform:translateY(3px);box-shadow:0 0 0 3px #d9ab1f!important}
+.minilcd{font:14px "Share Tech Mono",monospace;color:#9dffb8;background:#08100b;border:1px solid #000;border-radius:4px;padding:4px 8px;margin-top:6px}
+@media(max-width:1000px){.sysgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.sysgrid{grid-template-columns:minmax(0,1fr)}.viewbar button{font-size:12px;padding:0 7px}.goalcard{bottom:auto;top:58px;right:8px;max-width:62%;font-size:12px;padding:6px 8px}}
 @media(max-width:1000px){.bay{aspect-ratio:1.7/1}.console{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctlp{grid-column:1/-1}}
 @media(max-width:700px){.ctlgrid{grid-template-columns:minmax(0,1fr)}.quad{grid-template-columns:90px minmax(0,1fr)}.console,.two,.fcgrid{grid-template-columns:minmax(0,1fr)}.bay{aspect-ratio:1.15/1;min-height:0}.fig{height:320px}.ann{grid-template-columns:repeat(3,minmax(0,1fr))}.tabs a{font-size:17px;padding:8px 10px}}
 @media(prefers-reduced-motion:reduce){.status.bad,.ann .r{animation:none}}
@@ -156,6 +164,17 @@ textarea{font:13px "Share Tech Mono",monospace;min-height:64px;overflow-wrap:any
    </div>
    <div class="row2" id="pitchRow"><span id="pitchLbl">Prop pitch</span> <button id="bDn" aria-label="Lower">−</button><b id="pitchV">3</b><button id="bUp" aria-label="Raise">+</button></div>
    <div class="row2" id="nozRow">Nozzle <button id="bNozAuto" aria-pressed="true">Auto</button><input type="range" id="nozA" min="70" max="130" value="100" aria-label="Nozzle area" style="flex:1;min-width:120px"><b id="nozV">×1.00</b></div>
+  </div>
+ </div>
+
+ <div class="plate sysp"><h3>Engine systems</h3>
+  <div class="sysgrid">
+   <div><h5>APU and start air</h5><div class="seg"><button id="bApu" aria-pressed="false">APU</button><button id="bCart" aria-pressed="false">Ground cart</button></div><div class="minilcd" id="apuLcd">APU 0% · start air not needed</div></div>
+   <div><h5>Thrust rating</h5><div class="seg" id="ratings"></div><label class="row"><span>Flex derate <b id="flexV">0%</b></span><input type="range" id="flex" min="0" max="25" step="1" value="0"></label></div>
+   <div><h5>Bleed and weather</h5><div class="seg"><button id="bAnti" aria-pressed="false">Anti-ice</button><button id="bMoist" aria-pressed="false">Visible moisture</button></div><div class="minilcd" id="iceLcd">Inlet ice 0%</div>
+    <div id="tvcRow"><label class="row"><span>Thrust vectoring <b id="tvcV">0°</b></span><input type="range" id="tvc" min="-20" max="20" step="1" value="0"></label></div></div>
+   <div><h5>Fire and failures</h5><button class="firebtn" id="bHandle" aria-pressed="false">FIRE handle — pull</button><div class="seg" style="margin-top:6px"><button id="bBot1">Bottle 1</button><button id="bBot2">Bottle 2</button></div>
+    <div class="seg" style="margin-top:6px"><button id="bBird">Bird strike</button><button id="bFails" aria-pressed="false">Random failures</button></div></div>
   </div>
  </div>
 
@@ -203,9 +222,10 @@ textarea{font:13px "Share Tech Mono",monospace;min-height:64px;overflow-wrap:any
   <div class="plate"><h3>Records on this device</h3><ul class="kv" id="records" style="margin-bottom:14px"></ul><h3>My runs</h3><ul class="list" id="runs"></ul></div>
  </div></section>
 
- <p class="note" style="margin:18px 0 30px">Keys: <kbd>S</kbd> auto start · <kbd>X</kbd> shutdown · <kbd>↑</kbd>/<kbd>↓</kbd> throttle ±5 (hold Shift for ±1, or scroll on the lever) · <kbd>End</kbd> full power · <kbd>PgUp</kbd> afterburner · <kbd>R</kbd> reverser · <kbd>E</kbd>/<kbd>Q</kbd> Mach up/down · <kbd>W</kbd>/<kbd>A</kbd> altitude up/down · <kbd>[</kbd>/<kbd>]</kbd> prop pitch or collective · <kbd>T</kbd> thermal view. Push the throttle past 100% for the afterburner. The physics is a simplified gas-path model built for fun, not certification.</p>
+ <p class="note" style="margin:18px 0 30px">Keys: <kbd>S</kbd> auto start · <kbd>X</kbd> shutdown · <kbd>↑</kbd>/<kbd>↓</kbd> throttle ±5 (hold Shift for ±1, or scroll on the lever) · <kbd>End</kbd> full power · <kbd>PgUp</kbd> afterburner · <kbd>R</kbd> reverser · <kbd>E</kbd>/<kbd>Q</kbd> Mach up/down · <kbd>W</kbd>/<kbd>A</kbd> altitude up/down · <kbd>[</kbd>/<kbd>]</kbd> prop pitch or collective · <kbd>T</kbd> thermal view. Push the throttle past 100% for the afterburner. In the 3D bay: drag to orbit, scroll to zoom, double-click to reset. The physics is a simplified gas-path model built for fun, not certification.</p>
 </main>
 
+<script type="module">import * as THREE from './three.module.min.js';window.THREE=THREE;</script>
 <script>
 {
 const $=id=>document.getElementById(id),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
@@ -217,9 +237,9 @@ const ROTORS={al:{n:'Aluminium alloy',lim:1.05,w:.9,c:.85},ti:{n:'Titanium alloy
 const TYPES={turbojet:'Turbojet',turbofan:'Turbofan',turboprop:'Turboprop',turboshaft:'Turboshaft',ramjet:'Ramjet',scramjet:'Scramjet'};
 const TYPEDESC={turbojet:'Pure jet. Simple, loud and fast.',turbofan:'Bypass fan. Low ratio for fighters, high for airliners.',turboprop:'Drives a propeller through a gearbox, with pitch gears.',turboshaft:'Drives a helicopter rotor, held at speed by a governor.',ramjet:'No moving parts. Needs supersonic air to light.',scramjet:'Burns hydrogen in supersonic air. Mach 4.5 and up.'};
 const GEARS=[{x:.75,e:.84},{x:.85,e:.81},{x:.92,e:.77},{x:.96,e:.71}];
-const AF0={S:30,sweep:40,AR:3.2,taper:.3,wpos:.5,L:15,FD:1.5,fuel:3000,mat:'al',eng:1,tail:'tail',tailA:20,tailSweep:40,fins:1,finA:16,cant:0};
+const AF0={cat:'fighter',S:30,sweep:40,AR:3.2,taper:.3,wpos:.5,L:15,FD:1.5,fuel:3000,mat:'al',eng:1,mount:'body',wingPos:'mid',ttail:false,payload:600,tail:'tail',tailA:20,tailSweep:40,fins:1,finA:16,cant:0};
 const DEF={name:'Custom engine',notes:'',type:'turbojet',D:.45,opr:6,tit:1150,bpr:0,fpr:0,prop:2.5,mat:'steel',noz:'conv',ab:false,spools:1,vigv:false,rev:false,cool:0,bleed:0,inlet:'pitot',
- stages:0,ec:.88,dpb:5,tstages:0,et:.9,throat:1,abFuel:28,abOpen:40,rotorMat:'ti',rotorMass:1,idle:.6,map:[0,.25,.5,.75,1],fadecFit:true,af:{...AF0}};
+ stages:0,ec:.88,dpb:5,tstages:0,et:.9,throat:1,abFuel:28,abOpen:40,rotorMat:'ti',rotorMass:1,idle:.6,map:[0,.25,.5,.75,1],fadecFit:true,chevrons:false,tvc:'none',af:{...AF0}};
 const P=o=>({...DEF,...o});
 const PRESETS=[
  P({name:'Trainer jet',type:'turbojet',D:.45,opr:6,tit:1150,mat:'steel'}),
@@ -271,18 +291,18 @@ function surgeMargin(d,fc){if(ram(d.type))return 1;let s=.3+(d.spools>=2?.15:0)+
 const effC=(d,Nc)=>d.ec-(d.spools===1?Math.max(0,d.opr-16)*.004:0)-Math.max(0,.85-Nc)*(d.vigv?.04:.12)-Math.max(0,stagePR(d)-1.45)*.15;
 const tau=d=>(.4+.55*Math.pow(mdotD(d),.25)+(shaftT(d.type)?.6*(d.type==='turboprop'?d.prop/2.5:.6):0))*(d.spools===3?.8:d.spools===2?.88:1)*d.rotorMass;
 const abNeed=(T7,egt)=>(Math.sqrt(T7/Math.max(egt,300))-1)*100;
-function cycle(d,N,T4,ab,fc,gear=2,rev=false,nozA=null){
+function cycle(d,N,T4,ab,fc,gear=2,rev=false,nozA=null,sys=null){
  const cpa=1005,cpg=1150,LHV=43e6,at=atmo(fc.h,fc.dT),V0=fc.M*at.a,tr=1+.2*fc.M*fc.M,Tt2=at.T*tr,Pt2=at.p*Math.pow(tr,3.5)*inletRec(d,fc.M);
  const th=Tt2/288.15,dl=Pt2/101325,Nc=Math.max(.001,N/Math.sqrt(th)),Ncc=Math.min(Nc,1.15);
- const mt=mdotD(d)*Math.pow(Ncc,1.6)*dl/Math.sqrt(th);
- const bpr=d.type==='turbofan'?d.bpr:0,mc=mt/(1+bpr),mtb=mc*(1-(d.bleed||0)/100);
+ const mt=mdotD(d)*Math.pow(Ncc,1.6)*dl/Math.sqrt(th)*(1-.3*((sys&&sys.ice)||0));
+ const bpr=d.type==='turbofan'?d.bpr:0,mc=mt/(1+bpr),mtb=mc*(1-(d.bleed||0)/100-(sys&&sys.antiIce?.02:0)-(sys&&sys.bleedOpen?.05:0));
  const pr=1+(d.opr-1)*Math.pow(Ncc,2.5),ec=effC(d,Nc),T3=Tt2*(1+(Math.pow(pr,.2857)-1)/ec);
  T4=Math.max(T4,T3+30);
  const dTt=cpa*(T3-Tt2)*mc/(cpg*mtb),nT=d.tstages>0?d.tstages:Math.max(1,Math.ceil(dTt/280)),et=d.et-Math.max(0,(dTt/nT-280)/800);
  const T5=T4-dTt,T5s=T4-dTt/Math.max(.6,et);
  const thrA=nozA||d.throat||1;
  const P5r=(Pt2/at.p)*pr*(1-d.dpb/100)*Math.pow(Math.max(T5s,1)/T4,4.03),ne=d.noz==='cd'?.98:(P5r>1.85?.93:.97);
- let KE=P5r>1&&T5>0?cpg*T5*ne*(1-Math.pow(1/P5r,.248)):0;KE*=(1-(d.cool||0)*.006)*clamp(1+(1/thrA-1)*.12,.85,1.08);
+ let KE=P5r>1&&T5>0?cpg*T5*ne*(1-Math.pow(1/P5r,.248)):0;KE*=(1-(d.cool||0)*.006)*clamp(1+(1/thrA-1)*.12,.85,1.08)*(d.chevrons?.994:1);
  let fuel=mtb*cpg*(T4-T3)/(LHV*.98),Vc=Math.sqrt(2*KE),Vb=V0,shp=0,egt=T5,fpr=1,propT=0,Tb=Tt2,abOn=false,starve=false,abChoke=0,T7=0,abHot=false;
  if(bpr>0){const av=Math.max(0,KE-.5*V0*V0);let bx=0;
   if(d.fpr>0){const wf=cpa*Tt2*(Math.pow(d.fpr,.2857)-1)/.88*Ncc*Ncc;let ex=mc*bpr*wf/(mtb*.9);if(ex>av*.97){starve=N>.8;ex=av*.97}bx=ex;
@@ -298,7 +318,7 @@ function cycle(d,N,T4,ab,fc,gear=2,rev=false,nozA=null){
    if(bpr>0&&bpr<1.5){fuel+=mc*bpr*d.abFuel/1000;const Tb7=Math.min(2400,Tb+d.abFuel/1000*LHV*.9/1100);Vb=Math.max(V0,Vb)*Math.sqrt(Tb7/Tb)*k}}}
  let gross=mtb*Vc+mc*bpr*Vb+propT;
  if(rev&&d.rev)gross=bpr>0?mtb*Vc-.45*mc*bpr*Vb:-.4*mtb*Vc;
- return {thrust:gross-mt*V0,gross,fuel,mdot:mt,mc,pr,T3,T4,egt,Vj:Vc,Vb,shp,fpr,V0,Tt2,dl,abOn,Nc,starve,abChoke,T7,abHot,dTt,nT,et}}
+ return {thrust:gross-mt*V0,gross,fuel,mdot:mt,mc,pr,T3,T4,egt,Vj:Vc,Vb,shp,fpr,V0,Tt2,dl,abOn,Nc,starve,abChoke,T7,abHot,dTt,nT,et,P3:Pt2*pr,bpr}}
 function ramCycle(d,fc,thr,lit){const at=atmo(fc.h,fc.dT),M=fc.M,V0=M*at.a,A=Math.PI*d.D*d.D/4,m=at.rho*V0*A,tr=1+.2*M*M,Tt=at.T*tr,scr=d.type==='scramjet';
  const rec=scr?.275:inletRec(d,M)*(1-d.dpb/100*2),Pr=Math.pow(tr,3.5)*rec,Tmax=Math.max(limEff(d)+(scr?600:450),Tt);
  const T4=lit?Tt+(Tmax-Tt)*thr:Tt,ne=d.noz==='cd'?.96:.9,KE=Pr>1?1150*T4*ne*(1-Math.pow(1/Pr,.248)):0,V=Math.sqrt(2*KE);
@@ -311,28 +331,45 @@ function weight(d){const md=mdotD(d),t=d.type;if(ram(t))return (40+220*d.D*d.D)*
  const mc=md/(1+(t==='turbofan'?d.bpr:0)),sr=nStages(d)/autoStages(d);let w=9*Math.pow(mc,.9)*(1+d.opr/20)*MATS[d.mat].w*(.75+.25*sr)*(.9+.1*d.rotorMass)*ROTORS[d.rotorMat].w;
  if(t==='turbofan')w+=300*Math.pow(d.D,2.5)*Math.min(1,d.bpr/3+.3)*(d.fpr>2.5?1.15:1);if(t==='turboprop')w+=25*d.prop*d.prop+.12*shaftKW(d);if(t==='turboshaft')w+=.08*shaftKW(d);
  if(d.tstages>0)w*=1+(d.tstages-2)*.03;
- return w*(1+(d.ab?.25:0)+(d.noz==='cd'?.08:0)+(d.spools===2?.06:d.spools===3?.12:0)+(d.vigv?.03:0)+(d.rev?.1:0)+(d.inlet==='ramp'?.08:0)+d.cool*.004)}
+ return w*(1+(d.tvc==='pitch'?.05:d.tvc==='3d'?.07:0)+(d.chevrons?.01:0)+(d.ab?.25:0)+(d.noz==='cd'?.08:0)+(d.spools===2?.06:d.spools===3?.12:0)+(d.vigv?.03:0)+(d.rev?.1:0)+(d.inlet==='ramp'?.08:0)+d.cool*.004)}
 function cost(d){const md=mdotD(d),t=d.type,M=MATS[d.mat];let c;
  if(ram(t))c=(30+150*d.D*d.D)*M.c*(t==='scramjet'?2.5:1);
  else{const mc=md/(1+(t==='turbofan'?d.bpr:0));c=40*Math.pow(mc,.85)*(1+d.opr/25)*M.c*ROTORS[d.rotorMat].c*(1+(1-d.rotorMass)*.6)*(1+Math.max(0,d.ec-.88)*8+Math.max(0,d.et-.9)*6);
   if(t==='turbofan')c+=350*Math.pow(d.D,2.2);if(t==='turboprop')c+=60*d.prop*d.prop+.15*shaftKW(d);if(t==='turboshaft')c+=.12*shaftKW(d)}
- return c*(1+(d.ab?.25:0)+(d.noz==='cd'?.08:0)+(d.spools===2?.18:d.spools===3?.35:0)+(d.vigv?.06:0)+(d.rev?.1:0)+(d.inlet==='ramp'?.12:0)+d.cool*.012+(d.fadecFit?.04:0))}
+ return c*(1+(d.tvc==='pitch'?.1:d.tvc==='3d'?.15:0)+(d.chevrons?.02:0)+(d.ab?.25:0)+(d.noz==='cd'?.08:0)+(d.spools===2?.18:d.spools===3?.35:0)+(d.vigv?.06:0)+(d.rev?.1:0)+(d.inlet==='ramp'?.12:0)+d.cool*.012+(d.fadecFit?.04:0))}
 const money=k=>k>=1000?'$'+(k/1000).toFixed(k>=10000?1:2)+'M':'$'+Math.round(k)+'k';
 function predSpool(d,fc){const a=clamp(surgeMargin(d,fc)-.04,.03,.35);return 3*tau(d)*Math.sqrt(.35/a)*.75}
 const mapAt=(d,t)=>{const m=d.map,i=Math.min(3,Math.floor(t*4)),f=t*4-i;return m[i]+(m[i+1]-m[i])*f};
 
+/* noise at 100 m (simplified Lighthill-style jet law + fan tone term) and emissions */
+const dbAdd=(...l)=>10*Math.log10(l.reduce((a,v)=>a+Math.pow(10,v/10),0));
+function noiseDB(d,o,lit){if(!o||!o.mdot)return {total:40,jet:0,fan:0};const isR=ram(d.type),Dn=Math.max(.05,(isR?d.D:d.D/Math.sqrt(1+(d.type==='turbofan'?d.bpr:0)))*.75),A=Math.PI*Dn*Dn/4,Vj=lit?Math.max(1,o.Vj||0):1;
+ const jet=lit?98+10*Math.log10(A)+60*Math.log10(Vj/340)-(d.chevrons?3:0)+(o.abOn?3:0):0;const Ab=Math.PI*d.D*d.D/4-A,byp=o.Vb>(o.V0||0)+20&&d.type==='turbofan'?96+10*Math.log10(Math.max(.01,Ab))+60*Math.log10((o.Vb)/340)-(d.chevrons?2:0):0;
+ const tipM=(o.Nc||0)*450/340,fan=isR?0:70+10*Math.log10(Math.max(.1,o.mdot))+(tipM>1?18*(tipM-1)*4:0)+(d.type==='turboprop'?8:0)+(d.type==='turboshaft'?2:0);
+ const parts=[jet,byp,fan].filter(v=>v>0);return {total:parts.length?dbAdd(...parts):40,jet:Math.max(jet,byp),fan}}
+function emissions(o){if(!o||!o.fuel)return {nox:0,co2:0,ei:0};const P3=(o.P3||101325)/1e6,ei=32*Math.pow(P3/2.76,.4)*Math.exp(((o.T3||300)-826)/194);return {ei,nox:ei*o.fuel,co2:3.16*o.fuel}}
+
 /* ================= STATE ================= */
 const norm=o=>{const d={...DEF,...o};['D','opr','tit','bpr','prop','cool','bleed','ec','dpb','et','throat','abFuel','abOpen','rotorMass','idle','fpr','stages','tstages'].forEach(k=>{d[k]=+d[k];if(!isFinite(d[k]))d[k]=DEF[k]});
- d.spools=[1,2,3].includes(+d.spools)?+d.spools:1;['ab','vigv','rev','fadecFit'].forEach(k=>d[k]=!!d[k]);if(!TYPES[d.type])d.type='turbojet';if(!MATS[d.mat])d.mat='steel';if(!ROTORS[d.rotorMat])d.rotorMat='ti';
- d.map=Array.isArray(d.map)&&d.map.length===5?d.map.map(v=>clamp(+v||0,0,1.2)):[...DEF.map];d.af={...AF0,...(d.af||{})};d.name=String(d.name||'Custom engine').slice(0,40);d.notes=String(d.notes||'').slice(0,300);return d};
+ d.spools=[1,2,3].includes(+d.spools)?+d.spools:1;['ab','vigv','rev','fadecFit','chevrons'].forEach(k=>d[k]=!!d[k]);if(!['none','pitch','3d'].includes(d.tvc))d.tvc='none';if(!TYPES[d.type])d.type='turbojet';if(!MATS[d.mat])d.mat='steel';if(!ROTORS[d.rotorMat])d.rotorMat='ti';
+ d.map=Array.isArray(d.map)&&d.map.length===5?d.map.map(v=>clamp(+v||0,0,1.2)):[...DEF.map];d.af={...AF0,...(d.af||{})};d.af.eng=clamp(Math.round(+d.af.eng||1),1,4);d.name=String(d.name||'Custom engine').slice(0,40);d.notes=String(d.notes||'').slice(0,300);return d};
 let d=norm(PRESETS[0]);
 const fc={h:0,M:0,dT:0};
 const DMG=[0,.05,.15,1];
 const S={N:0,N1:0,Np:0,coll:.5,lit:false,litT:0,starter:false,ign:false,fuel:false,thr:0,fa:0,ab:false,rev:false,fadec:true,dmg:0,broken:false,surge:0,gear:2,T4:288,noz:null,
- out:{thrust:0,fuel:0,Vj:0,egt:288,T3:288,mdot:0,pr:1,shp:0},hist:[],msg:'',msgT:0,flame:0,over:0,ev:[],vib:0,cause:''};
+ out:{thrust:0,fuel:0,Vj:0,egt:288,T3:288,mdot:0,pr:1,shp:0},hist:[],msg:'',msgT:0,flame:0,over:0,ev:[],vib:0,cause:'',
+ oilP:0,oilT:15,oilQty:1,leak:false,fire:0,fireT:0,bottles:2,handle:false,apuN:0,apuOn:false,cart:false,antiIce:false,moist:false,ice:0,rating:'TOGA',flex:0,tvcA:0,bleedOpen:true,fails:false,hung:0,birdT:0,noise:{total:40},emis:{nox:0,co2:0}};
+const RATINGS={TOGA:{n:'Take-off / go-around',k:1},MCT:{n:'Max continuous',k:.97},CLB:{n:'Climb',k:.94},CRZ:{n:'Cruise',k:.88}};
+const needAir=()=>!ram(d.type)&&!shaftT(d.type)&&mdotD(d)>12,apuAvail=()=>S.apuN>.95,airOK=()=>!needAir()||apuAvail()||S.cart;
+function birdStrike(){if(ram(d.type)||S.N<.2){say('Nothing to hit — the engine must be turning');return}S.dmg+=1.1;S.birdT=1.5;S.cause='bird';emit('bird');if(S.N>.7&&S.lit){S.surge=1.2;S.N-=.05}if(Math.random()<.15)startFire('bird strike');say('BIRD STRIKE — fan blades damaged',3)}
+function startFire(why){if(S.fire)return;S.fire=1;S.fireT=0;emit('fire');say('ENGINE FIRE'+(why?' — '+why:''),4)}
+function pullHandle(){if(S.handle&&S.fire){say('Can\'t stow the handle while the fire is burning',2);return}S.handle=!S.handle;if(S.handle){S.fuel=false;S.starter=false;S.ab=false;S.autoFuel=false;S.autoAPU=false;say(S.fire?'Fire handle pulled — fuel and bleed shut off, bottles armed':'Fire handle pulled',2.5)}sync()}
+function bottle(i){if(!S.handle){say('Pull the fire handle first to arm the bottles',2);return}if(S.bottles<=0){say('Both bottles are empty',2);return}S.bottles--;emit('bottle');if(S.fire&&Math.random()<(S.bottles===1?.75:.9)){S.fire=0;say('Fire out',3);goal('firefight')}else if(S.fire)say('Fire still burning'+(S.bottles?' — fire the second bottle':''),3);sync()}
+
 const stage=()=>S.dmg>=4?3:S.dmg>=2.5?2:S.dmg>=1?1:0;
 function say(m,t=3){S.msg=m;S.msgT=t}
 const emit=e=>S.ev.push(e);
+const tvcOn=()=>d.tvc!=='none'&&d.noz==='cd'&&!ram(d.type)&&!shaftT(d.type);
 const abReq=()=>d.ab&&!shaftT(d.type)&&!ram(d.type)&&(S.thr>1.02||(S.ab&&S.thr>=.995));
 
 /* ================= GOALS ================= */
@@ -349,7 +386,10 @@ const GOALS=[
  ['cert','Certified','Pass any contract.'],
  ['flight','Wheels up','Design an airframe and complete a flight test.'],
  ['stars10','Chief engineer','Earn 10 contract stars.'],
- ['scram','Hypersonic','Make positive thrust with a scramjet at Mach 6.']];
+ ['scram','Hypersonic','Make positive thrust with a scramjet at Mach 6.'],
+ ['apu','APU start','Start a big engine (more than 12 kg/s of air) using bleed air from the APU.'],
+ ['firefight','Fire drill','Put out an engine fire: pull the fire handle, then fire the bottles.'],
+ ['tvc','Vectored','Fit a vectoring nozzle (Nozzle sheet) and deflect full-power thrust 15° or more.']];
 let goals=store.get('ggf-goals',{});
 function goal(id){if(goals[id])return;goals[id]=1;store.set('ggf-goals',goals);const g=GOALS.find(g=>g[0]===id);if(g){say('Goal complete — '+g[1],3);emit('goal')}renderGoal()}
 const RANKS=['Bay hand','Technician','Test engineer','Senior engineer','Chief engineer','Legend'];
@@ -370,8 +410,10 @@ function step(dt){
   o.thrust*=1-DMG[stage()];S.out=o;S.vib=.1+(S.lit?.3*S.fa:0)+stage()*.6;
   if(d.type==='scramjet'&&S.lit&&o.thrust>0&&fc.M>=5.9)goal('scram');return}
  const prot=S.fadec&&d.fadecFit,idle=d.idle,span=1-idle,nozA=S.noz||d.throat;
- const sm=surgeMargin(d,fc)-(S.out.abChoke||0)*.01,m=Math.max(0,(S.N-idle)/span),mc=Math.min(1,m),tg=tau(d);
- const base=cycle(d,Math.max(S.N,.05),300,false,fc,S.gear,false,nozA);
+ S.apuN+=((S.apuOn?1:0)-S.apuN)*dt/(S.apuOn?1.8:2.5);if(S.autoAPU&&apuAvail()&&!S.handle){S.autoAPU=false;S.starter=true;S.ign=true;S.autoFuel=true;S.apuStart=true;say('APU bleed available — cranking',2);sync()}
+ S.bleedOpen=S.N<.8;const sys={antiIce:S.antiIce&&S.N>.3,bleedOpen:S.bleedOpen&&S.lit,ice:S.ice};
+ const sm=surgeMargin(d,fc)-(S.out.abChoke||0)*.01+(S.bleedOpen?.08:0)-S.ice*.2,m=Math.max(0,(S.N-idle)/span),mc=Math.min(1,m),tg=tau(d);
+ const base=cycle(d,Math.max(S.N,.05),300,false,fc,S.gear,false,nozA,sys);
  if(S.lit){
   if(!S.fuel){S.lit=false;say('Fuel cut — spooling down')}
   else if(base.dl<.045){S.lit=false;S.flame=3;say('Flameout — air too thin to burn');}
@@ -381,28 +423,38 @@ function step(dt){
   let target=mapAt(d,clamp(S.thr));if(S.rev)target=Math.min(target,.8);
   if(d.type==='turboshaft'){if(prot){S.gov=(S.gov==null?.5:S.gov)+(1-S.Np)*2.5*dt-(S.Np-(S.NpL||S.Np))*1.5;S.gov=clamp(S.gov,0,mapAt(d,clamp(S.thr)));target=S.gov}S.NpL=S.Np}
   const nMax=prot?(rotorLim(d)-.01-idle)/span:9;target=Math.min(target,nMax);
+  if(prot){const rk=RATINGS[S.rating].k*(1-S.flex/100*.45),nR=topN(d)*rk;target=Math.min(target,(nR-idle)/span)}
   if(prot){const up=Math.min(target,mc+clamp(sm-.04,.03,.35)),dn=Math.max(up,mc-.3);S.fa+=(dn-S.fa)*Math.min(1,dt*4)}else S.fa=target;
   const T3=base.T3,match=T3+(d.tit-T3)*(.45+.55*m)+(1/nozA-1)*380;let e=S.fa-m;
   if(prot){const room=(lm*.97-match)/650;if(e>room){e=room;S.fa=m+e}}
   const hot=Math.max(0,idle*.53-S.N)*2600*(prot?.25:1);
-  const T4=match+e*650+hot+(S.surge>0?280:0)+(S.out.abChoke||0)*6;
+  const hung=!S.starter&&S.N<.33&&S.N>.08;S.hung=hung?S.hung+dt:0;
+  const T4=match+e*650+hot+(S.surge>0?280:0)+(S.out.abChoke||0)*6+(S.hung>1?Math.min(400,S.hung*60):0)+(S.antiIce?15:0)+S.ice*60;
+  if(S.hung>1.5&&S.msgT<=0)say('HUNG START — starter cut too early. Shut down and re-crank',2);
   if(S.surge<=0&&S.N<.97&&e>sm+(prot?0:.1)){S.surge=1.2;S.N-=.07;say('COMPRESSOR SURGE',2.5);emit('bang');S.surged=1}
   if(!prot&&e<-.5){S.lit=false;S.flame=3;say('Flameout — throttle chopped too fast')}
   S.T4+=(T4-S.T4)*Math.min(1,dt*5);
-  const Nss=idle+span*Math.max(0,S.fa)-(S.surge>0?.15:0)-(d.type==='turboprop'?(S.gear-1.5)*.02:0);
+  let Nss=idle+span*Math.max(0,S.fa)-(S.surge>0?.15:0)-(d.type==='turboprop'?(S.gear-1.5)*.02:0);if(S.hung>0)Nss=Math.min(Nss,S.N+.001);if(S.bearing)Nss=Math.min(Nss,.2);
   S.N+=(Nss-S.N)*dt/(S.N<idle?1.6:tg);
   if(S.starter&&S.N>idle-.05){S.starter=false;sync()}
   if(S.surged&&S.surge<=0&&S.lit){S.surged=0;goal('surge')}
  }else{
   S.fa=0;S.T4+=(base.Tt2+(S.N>.05?40:0)-S.T4)*Math.min(1,dt*.8);
-  const wind=fc.M>.25?Math.min(.32,fc.M*.3):0,tgt=Math.max(S.starter&&!S.broken?.25:0,wind);
+  if(S.starter&&!airOK()){S.starter=false;say('No start air — start the APU or connect the ground cart',3);sync()}
+  const wind=fc.M>.25?Math.min(.32,fc.M*.3):0,tgt=Math.max(S.starter&&!S.broken?.25:0,wind)*(S.bearing?.3:1);
   S.N+=(tgt-S.N)*dt/(S.starter?2.4:3.2);
   if(S.ign&&S.fuel&&S.N>=.12&&!S.broken&&base.dl>.05){S.litT+=dt;if(S.litT>.5){S.lit=true;S.litT=0;S.T4=Math.max(S.T4,700);
-   if(!S.starter&&wind>.12){say('Airstart — relit on windmill',2);goal('airstart')}else say('Light-off',1.5);emit('light');goal('light')}}else S.litT=0;
+   if(!S.starter&&wind>.12){say('Airstart — relit on windmill',2);goal('airstart')}else say('Light-off',1.5);emit('light');goal('light');if(S.apuStart&&needAir()){goal('apu')}S.apuStart=false}}else S.litT=0;
  }
  S.N=Math.max(0,S.N);if(S.surge>0)S.surge-=dt;if(S.autoFuel&&S.N>=.22&&!S.broken){S.autoFuel=false;S.fuel=true;sync()}if(S.autoFuel&&!S.starter)S.autoFuel=false;
  S.N1=d.spools>=2?S.N1+(S.N-S.N1)*Math.min(1,dt/(tg*.7)):S.N;
- const o=cycle(d,Math.max(S.N,.001),S.T4,abReq()&&S.lit&&S.N>.85,fc,S.gear,S.rev,nozA);
+ const o=cycle(d,Math.max(S.N,.001),S.T4,abReq()&&S.lit&&S.N>.85,fc,S.gear,S.rev,nozA,sys);
+ if(S.moist&&o.Tt2>253&&o.Tt2<280&&S.N>.2){S.ice=S.antiIce?Math.max(0,S.ice-dt*.05):Math.min(1,S.ice+dt*.012*S.N);if(S.ice>.5&&Math.random()<dt*.15){S.dmg+=.4;S.birdT=.8;S.ice=.08;S.cause='bird';say('Ice shed into the fan',2.5);emit('bird')}}else S.ice=Math.max(0,S.ice-dt*.03);
+ {const tq=S.oilQty>.25?1:S.oilQty/.25,tP=S.N>.05?(12+58*Math.min(1.1,S.N))*tq:0;S.oilP+=(tP-S.oilP)*Math.min(1,dt*1.5);const tT=fc.dT+15+(S.N>.05?60*S.N+30:0)+(S.fire?70:0)+(tq<1?40:0)+stage()*8;S.oilT+=(tT-S.oilT)*Math.min(1,dt/18);
+  if(S.leak)S.oilQty=Math.max(0,S.oilQty-dt*.015);if(S.N>.4&&S.oilP<12&&!S.broken){S.dmg+=dt*.35;S.cause='bearing';if(S.dmg>3.2&&!S.bearing){S.bearing=1;say('BEARING SEIZED — spool slowing',4);emit('bang')}}
+  if(S.fails&&!S.leak&&Math.random()<dt*.0006){S.leak=true;say('Oil leak — watch oil pressure',3)}}
+ if(!S.fire&&!S.broken){if(S.lit&&stage()>=2&&Math.random()<dt*.05)startFire('from damage');else if(S.leak&&S.oilT>110&&Math.random()<dt*.03)startFire('oil leak');else if(o.abHot&&o.abOn&&Math.random()<dt*.1)startFire('afterburner liner');else if(S.fails&&S.lit&&Math.random()<dt*.0004)startFire('fuel line')}
+ if(S.fire){S.fireT+=dt;S.dmg+=dt*(S.fuel?.22:.07);S.cause='fire';if(!S.fuel&&S.fireT>28&&Math.random()<dt*.2){S.fire=0;say('Fire burned itself out',3)}}
  S.over=0;const before=stage();
  if(S.T4>lm){S.dmg+=(S.T4-lm)/120*dt;S.over=1;S.cause='turbine'}
  if(o.T3>T3max(d)&&S.N>.3){S.dmg+=(o.T3-T3max(d))/150*dt;S.over=2;S.cause='compressor'}
@@ -414,14 +466,16 @@ function step(dt){
   if(S.Np>1.1){S.dmg+=(S.Np-1.1)*40*dt;S.over=3;S.cause='rotor'}
   if(prot&&S.lit&&Math.abs(S.Np-1)<.02&&S.coll>.75)goal('shaft')}
  const st=stage();
- if(st>before){const nm={turbine:'TURBINE COOKED',compressor:'COMPRESSOR MELTED',rotor:'ROTOR OVERSPEED — DISC BURST',afterburner:'AFTERBURNER LINER BURNED THROUGH'}[S.cause]||'ENGINE FAILED';
+ if(st>before){const nm={turbine:'TURBINE COOKED',compressor:'COMPRESSOR MELTED',rotor:'ROTOR OVERSPEED — DISC BURST',afterburner:'AFTERBURNER LINER BURNED THROUGH',bearing:'BEARING FAILURE',fire:'FIRE DAMAGE',bird:'FAN DESTROYED BY BIRD STRIKE'}[S.cause]||'ENGINE FAILED';
   if(st>=3){S.broken=true;S.lit=false;S.fuel=false;S.starter=false;S.ab=false;say(nm+' — engine destroyed',6);emit('bang');sync()}else say(`${S.cause[0].toUpperCase()+S.cause.slice(1)} over-limit — damage stage ${st}`,3)}
  const k=S.lit?(1-DMG[stage()])*(S.surge>0?.35:1):0;
  if(!S.lit){o.thrust=fc.M>0?-o.mdot*o.V0*.12:Math.max(0,o.thrust)*.05*S.N;o.fuel=0;o.shp=0;o.egt=S.T4;o.abOn=false;o.Vj=0}
  else{o.thrust*=k;o.shp*=k}
  if(d.type==='turboshaft')o.shpOut=shaftLoad/745.7;
- S.vib=.12+S.N*.25+stage()*.7+(S.surge>0?2.5:0)+(S.rev?.15:0)+Math.max(0,S.N-1)*8+(o.abChoke||0)*.05;
- S.out=o;
+ if(S.birdT>0)S.birdT-=dt;
+ S.vib=.12+S.N*.25+stage()*.7+(S.surge>0?2.5:0)+(S.rev?.15:0)+Math.max(0,S.N-1)*8+(o.abChoke||0)*.05+(S.birdT>0?2:0)+S.ice*.8+(S.bearing?2.5:0)+(S.oilP<12&&S.N>.4?1:0);
+ if(tvcOn()&&S.tvcA){const a=S.tvcA*Math.PI/180;o.side=o.thrust*Math.sin(a);o.thrust*=Math.cos(a);if(S.lit&&S.N>.95&&Math.abs(S.tvcA)>=15)goal('tvc')}else o.side=0;
+ S.out=o;S.noise=noiseDB(d,o,S.lit);S.emis=emissions(S.lit?o:null);
  if(S.lit){if(S.N>.97&&S.thr>=.99)goal('full');if(o.abOn)goal('ab');if(o.thrust>=1e5&&fc.h===0&&fc.M===0)goal('kn100');if(S.rev&&o.thrust<-1000)goal('rev')}
 }
 
@@ -429,8 +483,11 @@ function step(dt){
 function initSound(){initAudio()}
 function autoStart(){initSound();if(S.broken){say('Rebuild the engine first');return}
  if(ram(d.type)){if(fc.M<minM(d)){setFC({M:d.type==='scramjet'?6:3,h:Math.max(fc.h,d.type==='scramjet'?20:10)});say('Air supply brought up to light-off speed',2)}S.ign=true;S.fuel=true;S.thr=Math.max(S.thr,.6);sync();return}
- S.thr=0;S.starter=!S.lit;S.ign=true;if(S.lit||S.N>=.22)S.fuel=true;else{S.fuel=false;S.autoFuel=true}if(d.type==='turboshaft')S.thr=1;sync()}
-function stop(){S.autoFuel=false;S.fuel=false;S.ab=false;S.starter=false;S.rev=false;S.thr=0;if(test)endTest('Test aborted — engine shut down');sync()}
+ if(S.handle){if(S.fire){say('Engine fire — put it out first',2);return}S.handle=false}
+ S.thr=0;S.ign=true;if(d.type==='turboshaft')S.thr=1;
+ if(!S.lit&&!airOK()){S.apuOn=true;S.autoAPU=true;say('Starting the APU for start air…',3);sync();return}
+ S.starter=!S.lit;if(S.lit||S.N>=.22)S.fuel=true;else{S.fuel=false;S.autoFuel=true}sync()}
+function stop(){S.autoFuel=false;S.autoAPU=false;S.fuel=false;S.ab=false;S.starter=false;S.rev=false;S.thr=0;if(test)endTest('Test aborted — engine shut down');sync()}
 function setFC(o){Object.assign(fc,o);fc.h=clamp(fc.h,0,30);fc.M=clamp(fc.M,0,8);syncFC();envMark();renderContracts()}
 function toggleRev(){if(!d.rev){say('No reverser fitted');return}if(!S.rev&&S.N>.75&&S.lit){say('Reverser locked — pull back to idle first',2);return}S.rev=!S.rev;sync()}
 function toggleAB(){if(!d.ab||shaftT(d.type)||ram(d.type))return;S.ab=!S.ab;if(S.ab&&S.thr<.995)say('Afterburner armed — it lights at full power',2.5);sync()}
@@ -499,85 +556,117 @@ function evalContract(c,res){const rows=[],fails=[];let mn=Infinity;
 function predict(c){const o=perfMax(d,c.fc,false,S.gear),w=d.ab&&!ram(d.type)?perfMax(d,c.fc,true,S.gear).thrust:0;return {dry:o.thrust,wet:w,sfc:o.thrust>1?o.fuel/o.thrust*1e6:null,spool:ram(d.type)?null:predSpool(d,c.fc),shp:o.shp}}
 
 /* ================= SOUND =================
-   Built from the noise sources a real engine makes:
-   - jet mixing roar: broadband noise peaking at Strouhal f ≈ 0.2·Vjet/Dnozzle (big slow jets rumble, small fast jets tear)
-   - fan / compressor blade-passing tones: shaft rpm × blade count, with harmonics
-   - buzz-saw: shaft-order tones when big fan tips go supersonic
-   - combustion rumble, afterburner roar with random crackle
-   - air starter whine, ignitor ticks, light-off whoomp, surge bang
-   - turboprop blade-pass drone with prop "wop" modulation
-   - everything sent through a synthetic concrete-room reverb */
-let ac=null,A=null,snd=false,tickT=0;
+   Built from the sources a real engine makes, mixed on three buses so the tones aren't buried:
+   - jet bus: two-scale jet mixing noise (Strouhal-pitched), core rumble, afterburner roar + crackle.
+     A dynamic notch carves space around the fan tones (like a mix engineer's ducking).
+   - tone bus: fan blade-pass tone with harmonics and "haystack" noise, buzz-saw engine orders,
+     HP compressor whine with stage-interaction beating, LP turbine whistle, prop/rotor drone.
+   - mech bus: starter, ignitors, APU, fuel pump, reverser hydraulics, fire bell, events.
+   Directivity: fan tones and buzz-saw radiate forward; jet roar radiates aft. The 3D camera angle
+   sets the balance, just like walking from the front of an engine to behind it.
+   Optional recordings: drop clips in sounds/ with sounds/manifest.json (see CLAUDE.md). */
+let ac=null,A=null,snd=false,tickT=0,bellT=0,prevAudio={};
 function initAudio(){if(ac)return;try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
- const sr=ac.sampleRate,mkBuf=pink=>{const len=sr*3,b=ac.createBuffer(1,len,sr),c=b.getChannelData(0);let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
-  for(let i=0;i<len;i++){const w=Math.random()*2-1;if(!pink){c[i]=w;continue}b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;c[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.11;b6=w*.115926}return b};
- A={white:mkBuf(false),pink:mkBuf(true)};
- const F=(type,f,Q)=>{const n=ac.createBiquadFilter();n.type=type;n.frequency.value=f;if(Q)n.Q.value=Q;return n},G=(v=0)=>{const g=ac.createGain();g.gain.value=v;return g};
- const loop=buf=>{const s=ac.createBufferSource();s.buffer=buf;s.loop=true;s.start(0,Math.random()*2.5);return s};
+ const sr=ac.sampleRate,mkBuf=kind=>{const len=sr*4,b=ac.createBuffer(1,len,sr),c=b.getChannelData(0);let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0,br=0;
+  for(let i=0;i<len;i++){const w=Math.random()*2-1;if(kind==='white'){c[i]=w;continue}if(kind==='brown'){br=(br+.02*w)/1.02;c[i]=br*3.5;continue}
+   b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;c[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.11;b6=w*.115926}
+  const f=2048;for(let i=0;i<f;i++){const k=i/f;c[len-f+i]=c[len-f+i]*(1-k)+c[i]*k}return b};
+ A={white:mkBuf('white'),pink:mkBuf('pink'),brown:mkBuf('brown')};
+ const F=(type,f,Q,gain)=>{const n=ac.createBiquadFilter();n.type=type;n.frequency.value=f;if(Q!=null)n.Q.value=Q;if(gain!=null)n.gain.value=gain;return n},G=(v=0)=>{const g=ac.createGain();g.gain.value=v;return g};
+ const loop=buf=>{const s=ac.createBufferSource();s.buffer=buf;s.loop=true;s.start(0,Math.random()*3);return s};
  const chain=(...n)=>{for(let i=0;i<n.length-1;i++)n[i].connect(n[i+1]);return n[n.length-1]};
- A.out=ac.createDynamicsCompressor();A.out.threshold.value=-16;A.out.ratio.value=5;A.out.connect(ac.destination);
- A.master=G(0);A.master.connect(A.out);
- // concrete test-cell reverb (generated impulse with early slap)
- const len=sr*2.2,ir=ac.createBuffer(2,len,sr);for(let ch=0;ch<2;ch++){const c=ir.getChannelData(ch);for(let i=0;i<len;i++){const t=i/sr;c[i]=(Math.random()*2-1)*Math.pow(1-t/2.2,3.2)*(t<.03?.2:1)*((i%Math.round(sr*.047))<40?2.5:1)}}
- A.conv=ac.createConvolver();A.conv.buffer=ir;A.wet=G(.32);chain(A.master,A.conv,A.wet,A.out);
- const shaper=ac.createWaveShaper(),cv=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/512-1;cv[i]=Math.tanh(2.2*x)}shaper.curve=cv;
- A.bus=G(1);chain(A.bus,shaper,A.master);
- A.roarF=F('bandpass',300,.55);A.roarG=G();chain(loop(A.pink),A.roarF,A.roarG,A.bus);
- A.bodyF=F('lowpass',140);A.bodyG=G();chain(loop(A.pink),A.bodyF,A.bodyG,A.bus);
- A.tearF=F('highpass',2500);A.tearG=G();chain(loop(A.white),A.tearF,A.tearG,A.bus);
- A.hissF=F('bandpass',3000,.7);A.hissG=G();chain(loop(A.white),A.hissF,A.hissG,A.bus);
- A.rumbF=F('lowpass',170);A.rumbG=G();chain(loop(A.white),A.rumbF,A.rumbG,A.bus);
- A.abF=F('lowpass',360);A.abG=G();chain(loop(A.pink),A.abF,A.abG,A.bus);
- const pw=(h)=>{const re=new Float32Array(h.length+1),im=new Float32Array(h.length+1);h.forEach((v,i)=>im[i+1]=v);return ac.createPeriodicWave(re,im)};
+ const pw=h=>{const re=new Float32Array(h.length+1),im=new Float32Array(h.length+1);h.forEach((v,i)=>im[i+1]=v);return ac.createPeriodicWave(re,im)};
  const osc=(wave,f)=>{const o=ac.createOscillator();if(typeof wave==='string')o.type=wave;else o.setPeriodicWave(wave);o.frequency.value=f;o.start();return o};
- A.fan=osc(pw([1,.5,.3,.18,.1,.06]),200);A.fanG=G();chain(A.fan,A.fanG,A.master);
- A.buzz=osc('sawtooth',50);A.buzzF=F('bandpass',900,.7);A.buzzG=G();chain(A.buzz,A.buzzF,A.buzzG,A.master);
- A.comp=osc('triangle',3000);A.compG=G();chain(A.comp,A.compG,A.master);
- A.comp2=osc('sine',6000);A.comp2G=G();chain(A.comp2,A.comp2G,A.master);
- A.prop=osc(pw([1,.7,.5,.35,.25,.15,.1,.06]),100);A.propF=F('lowpass',1100);A.propG=G();A.propAM=G(0);chain(A.prop,A.propF,A.propG,A.master);
+ A.out=ac.createDynamicsCompressor();A.out.threshold.value=-14;A.out.knee.value=8;A.out.ratio.value=6;A.out.attack.value=.004;A.out.release.value=.18;A.out.connect(ac.destination);
+ A.master=G(0);A.master.connect(A.out);
+ const len=sr*2.6,ir=ac.createBuffer(2,len,sr);for(let ch=0;ch<2;ch++){const c=ir.getChannelData(ch);for(let i=0;i<len;i++){const t=i/sr;c[i]=(Math.random()*2-1)*Math.pow(1-t/2.6,3.4)*(t<.025?.15:1)*((i%Math.round(sr*(.043+ch*.006)))<50?2.6:1)}}
+ A.conv=ac.createConvolver();A.conv.buffer=ir;A.wet=G(.24);chain(A.master,A.conv,A.wet,A.out);
+ const shaper=ac.createWaveShaper(),cv=new Float32Array(2048);for(let i=0;i<2048;i++){const x=i/1024-1;cv[i]=Math.tanh(1.8*x)}shaper.curve=cv;
+ A.jetBus=G(1);A.notch1=F('peaking',1000,4,0);A.notch2=F('peaking',3000,3,0);chain(A.jetBus,A.notch1,A.notch2,shaper,A.master);
+ A.toneBus=G(1);A.toneLP=F('lowpass',14000,.7);A.tonePan=ac.createStereoPanner?ac.createStereoPanner():G(1);chain(A.toneBus,A.toneLP,A.tonePan,A.master);
+ A.mechBus=G(1);A.mechBus.connect(A.master);
+ A.lsF=F('bandpass',200,.5);A.lsG=G();chain(loop(A.pink),A.lsF,A.lsG,A.jetBus);
+ A.fsF=F('bandpass',900,.9);A.fsG=G();chain(loop(A.pink),A.fsF,A.fsG,A.jetBus);
+ A.tearF=F('highpass',3000,.7);A.tearG=G();chain(loop(A.white),A.tearF,A.tearG,A.jetBus);
+ A.rumF=F('lowpass',120,.8);A.rumG=G();chain(loop(A.brown),A.rumF,A.rumG,A.jetBus);
+ A.abF=F('lowpass',300,.7);A.abG=G();chain(loop(A.brown),A.abF,A.abG,A.jetBus);
+ A.abHiF=F('bandpass',700,.6);A.abHiG=G();chain(loop(A.pink),A.abHiF,A.abHiG,A.jetBus);
+ A.flutF=F('lowpass',6,.5);A.flutG=G(0);chain(loop(A.white),A.flutF,A.flutG,A.lsG.gain);
+ A.fan=osc(pw([1,.55,.3,.16,.08]),200);A.fanG=G();chain(A.fan,A.fanG,A.toneBus);
+ A.fanJit=osc('sine',3.1);A.fanJitG=G(4);chain(A.fanJit,A.fanJitG,A.fan.detune);
+ A.hayF=F('bandpass',200,28);A.hayG=G();chain(loop(A.white),A.hayF,A.hayG,A.toneBus);
+ const eo=[];for(let n=1;n<=48;n++)eo.push((.25+Math.random()*.75)/Math.pow(n,.55)*(n<4?.3:1));
+ A.buzz=osc(pw(eo),40);A.buzzHP=F('highpass',260,.7);A.buzzPk=F('peaking',900,1,6);A.buzzG=G();chain(A.buzz,A.buzzHP,A.buzzPk,A.buzzG,A.toneBus);
+ A.comp=osc(pw([1,.25,.1]),3000);A.compG=G();chain(A.comp,A.compG,A.toneBus);
+ A.comp2=osc('sine',3300);A.comp2G=G();chain(A.comp2,A.comp2G,A.toneBus);
+ A.turb=osc(pw([1,.4]),6000);A.turbG=G();chain(A.turb,A.turbG,A.toneBus);
+ A.prop=osc(pw([1,.8,.6,.45,.32,.22,.15,.1,.07]),100);A.propF=F('lowpass',1200,.7);A.propG=G();chain(A.prop,A.propF,A.propG,A.toneBus);
  A.lfo=osc('sine',20);A.lfoG=G(0);chain(A.lfo,A.lfoG,A.propG.gain);
- A.st=osc('sawtooth',300);A.stF=F('lowpass',2400);A.stG=G();chain(A.st,A.stF,A.stG,A.master);
+ A.gbox=osc('triangle',900);A.gboxG=G();chain(A.gbox,A.gboxG,A.toneBus);
+ A.st=osc('sawtooth',300);A.stF=F('bandpass',2400,1.2);A.stG=G();chain(A.st,A.stF,A.stG,A.mechBus);
+ A.airF=F('bandpass',1600,.8);A.airG=G();chain(loop(A.pink),A.airF,A.airG,A.mechBus);
+ A.apu=osc(pw([1,.4,.2,.1]),380);A.apuG=G();chain(A.apu,A.apuG,A.mechBus);A.apuNF=F('bandpass',2200,.8);A.apuNG=G();chain(loop(A.pink),A.apuNF,A.apuNG,A.mechBus);
+ A.pump=osc('triangle',140);A.pumpG=G();chain(A.pump,A.pumpG,A.mechBus);
+ A.hyd=osc('sawtooth',520);A.hydF=F('bandpass',1200,3);A.hydG=G();chain(A.hyd,A.hydF,A.hydG,A.mechBus);
+ A.grind=osc('sawtooth',61);A.grindF=F('bandpass',1800,2);A.grindG=G();chain(A.grind,A.grindF,A.grindG,A.mechBus);
  A.F=F;A.G=G;
+ loadRecordings();
 }
-function burst(dur,type,f,vol,attack=.002,Q){if(!ac||!snd)return;const t=ac.currentTime,s=ac.createBufferSource();s.buffer=Math.random()<.5?A.white:A.pink;const fl=A.F(type,f,Q),g=A.G(0);
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+attack);g.gain.exponentialRampToValueAtTime(.0005,t+dur);s.connect(fl).connect(g).connect(A.master);s.start(t,Math.random()*2);s.stop(t+dur+.05)}
-function ping(f,dur,vol,f2){if(!ac||!snd)return;const t=ac.currentTime,o=ac.createOscillator(),g=A.G(0);o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0005,t+dur);o.connect(g).connect(A.master);o.start(t);o.stop(t+dur+.02)}
-function soundEvents(){for(const e of S.ev){if(e==='bang'){burst(.9,'lowpass',500,1.6,.003);burst(.25,'bandpass',1500,.8,.002,.6);ping(140,.6,.5,35)}if(e==='light'){burst(1.1,'lowpass',260,1.3,.12);burst(.5,'bandpass',700,.35,.05)}}S.ev.length=0}
-function audio(dt){if(!ac)return;soundEvents();const t=ac.currentTime,o=S.out,isR=ram(d.type),on=snd?1:0,set=(p,v,tc=.08)=>p.setTargetAtTime(v,t,tc);
- set(A.master.gain,on*.85,.15);if(!snd)return;
- const N2=S.N,N1=S.N1,fan=d.type==='turbofan',prop=d.type==='turboprop',lit=S.lit,D=d.D;
+function burst(dur,type,f,vol,attack=.002,Q,bus){if(!ac||!snd)return;const t=ac.currentTime,s=ac.createBufferSource();s.buffer=Math.random()<.5?A.white:A.pink;const fl=A.F(type,f,Q),g=A.G(0);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+attack);g.gain.exponentialRampToValueAtTime(.0005,t+dur);s.connect(fl).connect(g).connect(bus||A.master);s.start(t,Math.random()*3);s.stop(t+dur+.05)}
+function ping(f,dur,vol,f2,type='sine',delay=0){if(!ac||!snd)return;const t=ac.currentTime+delay,o=ac.createOscillator(),g=A.G(0);o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0005,t+dur);o.connect(g).connect(A.master);o.start(t);o.stop(t+dur+.02)}
+function soundEvents(){for(const e of S.ev){
+ if(e==='bang'){burst(1,'lowpass',420,1.6,.003);burst(.3,'bandpass',1400,.9,.002,.6);ping(150,.7,.55,32);setTimeout(()=>{burst(.6,'lowpass',380,1,.003);ping(120,.4,.3,40)},180)}
+ if(e==='light'){burst(1.2,'lowpass',240,1.4,.1);burst(.6,'bandpass',650,.4,.05);ping(70,.8,.35,45)}
+ if(e==='goal'){ping(880,.25,.12,null,'triangle');ping(1320,.35,.1,null,'triangle',.12)}
+ if(e==='bird'){burst(.18,'lowpass',300,1.4,.002);for(let i=0;i<6;i++)setTimeout(()=>burst(.03,'highpass',2500+Math.random()*3000,.6,.001),60+i*45)}
+ if(e==='bottle'){burst(2.2,'bandpass',900,1,.05,.5);burst(2.4,'lowpass',300,.6,.1)}
+ if(e==='fire')bellT=0;
+ if(e==='ab'){burst(.8,'lowpass',160,1.3,.02);ping(55,.6,.5,35)}
+ if(e==='clunk'){burst(.12,'lowpass',500,.9,.002);ping(110,.15,.3,70,'square')}}S.ev.length=0}
+function audio(dt){if(!ac)return;const t=ac.currentTime,o=S.out,isR=ram(d.type),on=snd?1:0,set=(p,v,tc=.08)=>p.setTargetAtTime(v,t,tc);
+ const abNow=!!o.abOn&&S.lit;if(abNow&&!prevAudio.ab)S.ev.push('ab');if(prevAudio.rev!=null&&S.rev!==prevAudio.rev){S.ev.push('clunk');prevAudio.hydT=2.2}prevAudio.ab=abNow;prevAudio.rev=S.rev;
+ soundEvents();set(A.master.gain,on*.9,.15);if(!snd)return;
+ const N2=S.N,N1=S.N1,fan=d.type==='turbofan',prop=d.type==='turboprop',shaft=d.type==='turboshaft',lit=S.lit,D=d.D,rear=S.camRear==null?.5:S.camRear,front=1-rear;
  const dc=D/Math.sqrt(1+(fan?d.bpr:0)),dn=Math.max(.06,dc*.6),Vj=lit?(o.Vj||0):0,Vb=fan&&lit?Math.max(0,(o.Vb||0)-(o.V0||0)):0;
- const rpm1=450/(Math.PI*D)*60*N1,rpm2=430/(Math.PI*Math.max(.08,dc*.75))*60*N2;
- const size=clamp(Math.sqrt(D),.35,1.6);
- // jet mixing roar (core + bypass), louder with velocity^~3, lower with size
- const jl=clamp(Math.pow(Vj/650,3)*size,0,1.4),bl=clamp(Math.pow(Vb/320,2.2)*size*.6,0,.9);
- set(A.roarF.frequency,clamp(.2*Vj/dn,45,2600));set(A.roarG.gain,.55*jl+.25*bl);
- set(A.bodyF.frequency,clamp(.2*Math.max(Vj,Vb*2)/(dn*2.2),35,220));set(A.bodyG.gain,(.35*jl+.5*bl)*size);
- set(A.tearG.gain,.06*clamp((Vj-450)/500)*(o.abOn?1.8:1));
- // inlet / fan airflow hiss
- const flow=isR?clamp(fc.M/6):N1;set(A.hissF.frequency,1800+2500*flow);set(A.hissG.gain,(.02+.09*flow*flow)*(fan?1.5:1)*(S.rev?1.6:1));
- // combustion rumble
- set(A.rumbG.gain,lit?.12+.3*(isR?S.fa:S.fa):0);
- // afterburner / ramjet roar + crackle
- const abOn=!!o.abOn&&lit,abl=abOn?(isR?.6+.4*S.fa:1):0;set(A.abG.gain,.9*abl);set(A.abF.frequency,isR?500:340);
- const crack=abOn?(isR?18:34):Math.max(0,(Vj-720)/12);if(Math.random()<crack*dt)burst(.012+Math.random()*.02,'highpass',1200+Math.random()*2500,.25+Math.random()*.7,.001);
- if(isR){['fanG','buzzG','compG','comp2G','propG','stG'].forEach(k=>set(A[k].gain,0));set(A.lfoG.gain,0);return}
- // fan / first-stage blade-pass tone with harmonics
- const bpf1=rpm1/60*(fan?22:prop?14:18);set(A.fan.frequency,Math.min(bpf1,9000));set(A.fanG.gain,N1*(fan?.055:.03)*(1-.5*clamp(jl)));
- // buzz-saw: supersonic fan tips produce shaft-order harmonics
- const tipM=N1*450/340,bz=fan&&D>.7?clamp((tipM-1)*4)*(.06+.06*clamp(D/2)):0;set(A.buzz.frequency,Math.max(20,rpm1/60));set(A.buzzF.frequency,500+700*N1);set(A.buzzG.gain,bz);
- // HP compressor whine (the classic high-pitched scream), beating second tone
- const bpf2=Math.min(rpm2/60*38,11000);set(A.comp.frequency,bpf2);set(A.comp2.frequency,Math.min(bpf2*2.013,15000));
- set(A.compG.gain,N2>.05?(.022+.03*N2)*(1-.6*clamp(jl)):0);set(A.comp2G.gain,N2>.05?.012*N2:0);
- // turboprop drone with prop rotation modulation
- if(d.type==='turboshaft'){const pr=330*S.Np,bpfP=pr/60*4;set(A.prop.frequency,Math.max(5,bpfP*2));set(A.propG.gain,clamp(S.Np)*.32*(.5+.5*S.coll));set(A.lfo.frequency,Math.max(1,bpfP));set(A.lfoG.gain,.22*clamp(S.Np))}
- else if(prop){const pr=1700*N1*(1-.04*(S.gear-2)),bpfP=pr/60*4;set(A.prop.frequency,Math.max(10,bpfP));set(A.propG.gain,clamp(N1*1.1)*.3*(.7+.15*S.gear));set(A.lfo.frequency,Math.max(1,pr/60));set(A.lfoG.gain,.08*N1)}
- else{set(A.propG.gain,0);set(A.lfoG.gain,0)}
- // air starter whine
- set(A.st.frequency,250+3200*clamp(N2/.3));set(A.stG.gain,S.starter?.07:0,.2);
- // ignitor ticks while ignition is on and the engine is unlit
- if(S.ign&&!S.lit&&!S.broken){tickT-=dt;if(tickT<=0){tickT=.42;burst(.006,'highpass',3500,.7,.0005);ping(2300,.03,.06)}}
-}
+ const rpm1=450/(Math.PI*D)*60*N1,rpm2=430/(Math.PI*Math.max(.08,dc*.75))*60*N2,size=clamp(Math.sqrt(D),.35,1.6);
+ set(A.jetBus.gain,.5+.8*rear);set(A.toneBus.gain,1.35-.85*rear);set(A.toneLP.frequency,14000-9000*rear);if(A.tonePan.pan)set(A.tonePan.pan,(front-.5)*.3);
+ const jl=clamp(Math.pow(Vj/650,3)*size,0,1.4),bl=clamp(Math.pow(Vb/320,2.2)*size*.6,0,.9),fPk=clamp(.2*Vj/dn,40,2400);
+ set(A.lsF.frequency,clamp(fPk*.45,30,900));set(A.lsG.gain,(.55*jl+.32*bl)*1.1);set(A.flutG.gain,.25*jl);
+ set(A.fsF.frequency,clamp(fPk*1.6,120,4000));set(A.fsG.gain,.3*jl+.12*bl);
+ set(A.tearG.gain,.07*clamp((Vj-450)/500)*(o.abOn?1.8:1));
+ set(A.rumF.frequency,60+80*S.fa);set(A.rumG.gain,lit?.22+.35*S.fa:0);
+ const abl=abNow?(isR?.6+.4*S.fa:1):0;set(A.abG.gain,1.1*abl);set(A.abHiG.gain,.35*abl);set(A.abF.frequency,isR?420:300);
+ const crack=abNow?(isR?20:38):Math.max(0,(Vj-720)/12);if(Math.random()<crack*dt)burst(.01+Math.random()*.02,'highpass',1300+Math.random()*2800,(.25+Math.random()*.7)*(.5+rear),.001,null,A.jetBus);
+ set(A.pumpG.gain,(S.fuel&&S.N>.05?.03+.03*N2:0));set(A.pump.frequency,110+80*N2);
+ set(A.apu.frequency,120+420*S.apuN);set(A.apuG.gain,.05*S.apuN);set(A.apuNG.gain,.05*S.apuN);
+ set(A.airG.gain,(S.starter&&needAir()&&airOK())?.07:0,.15);set(A.airF.frequency,1200+1000*clamp(N2/.3));
+ prevAudio.hydT=Math.max(0,(prevAudio.hydT||0)-dt);set(A.hydG.gain,prevAudio.hydT>0?.05:0,.05);
+ set(A.grindG.gain,S.bearing&&S.N>.05?.12*N2:0);set(A.grind.frequency,30+80*N2);
+ if(S.fire){bellT-=dt;if(bellT<=0){bellT=.5;ping(1180,.4,.14,null,'triangle');ping(1580,.3,.08,null,'triangle',.02)}}
+ if(isR){['fanG','hayG','buzzG','compG','comp2G','turbG','propG','gboxG','stG'].forEach(k=>set(A[k].gain,0));set(A.lfoG.gain,0);recordings(dt,{N:0,jl,abl,lit});return}
+ const nf=fan?22:prop||shaft?14:18,bpf1=Math.min(rpm1/60*nf,9000),mask=1-.45*clamp(jl);
+ set(A.fan.frequency,bpf1);set(A.fanG.gain,N1*(fan?.075:.045)*mask);set(A.hayF.frequency,Math.max(60,bpf1));set(A.hayG.gain,N1*(fan?.22:.12)*mask);
+ const tipM=N1*450/340,bz=fan&&D>.7?clamp((tipM-1)*3.5)*(.1+.1*clamp(D/2)):fan?clamp((tipM-1)*3)*.04:0;
+ set(A.buzz.frequency,Math.max(15,rpm1/60));set(A.buzzPk.frequency,500+900*N1);set(A.buzzG.gain,bz*(.6+.8*front));
+ const bpf2=Math.min(rpm2/60*38,11000);set(A.comp.frequency,bpf2);set(A.comp2.frequency,Math.min(rpm2/60*41,12500));
+ set(A.compG.gain,N2>.05?(.028+.03*N2)*mask:0);set(A.comp2G.gain,N2>.05?.012*N2*mask:0);
+ set(A.turb.frequency,Math.min(rpm1/60*64,14000));set(A.turbG.gain,lit?.012*N1*(.4+rear):0);
+ set(A.notch1.frequency,clamp(bpf1,80,9000));set(A.notch1.gain,-9*clamp(N1*1.2));set(A.notch2.frequency,clamp(500+900*N1,300,2500));set(A.notch2.gain,-6*clamp(bz*8));
+ if(shaft){const pr=330*S.Np,bpfP=pr/60*4;set(A.prop.frequency,Math.max(5,bpfP*2));set(A.propG.gain,clamp(S.Np)*.34*(.5+.5*S.coll));set(A.lfo.frequency,Math.max(1,bpfP));set(A.lfoG.gain,.24*clamp(S.Np));set(A.gbox.frequency,Math.max(50,6000*S.Np));set(A.gboxG.gain,.008*S.Np)}
+ else if(prop){const pr=1700*N1*(1-.04*(S.gear-2)),bpfP=pr/60*4;set(A.prop.frequency,Math.max(10,bpfP));set(A.propG.gain,clamp(N1*1.1)*.32*(.7+.15*S.gear));set(A.lfo.frequency,Math.max(1,pr/60));set(A.lfoG.gain,.08*N1);set(A.gbox.frequency,Math.max(50,Math.min(9000,rpm2/60*3)));set(A.gboxG.gain,.01*N1)}
+ else{set(A.propG.gain,0);set(A.lfoG.gain,0);set(A.gboxG.gain,0)}
+ set(A.st.frequency,250+3500*clamp(N2/.3));set(A.stG.gain,S.starter?(needAir()?.06:.09):0,.2);
+ if(S.ign&&!S.lit&&!S.broken&&(S.starter||S.N>.05)){tickT-=dt;if(tickT<=0){tickT=.55;burst(.006,'highpass',3800,.8,.0005,null,A.mechBus);ping(2600,.03,.07)}}
+ recordings(dt,{N:N1,N2,jl,abl,lit,bz})}
+
+/* optional recordings: sounds/manifest.json → {"clips":[{file, role:'idle'|'fan'|'core'|'buzzsaw'|'ab'|'start'|'apu'|'jet', refN:0.6, gain:1}]} */
+let REC=[];
+function loadRecordings(){if(!window.fetch||location.protocol==='file:')return;fetch('sounds/manifest.json').then(r=>r.ok?r.json():null).then(m=>{if(!m||!Array.isArray(m.clips))return;
+ m.clips.forEach(c=>fetch('sounds/'+c.file).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(buf=>{const s=ac.createBufferSource();s.buffer=buf;s.loop=true;const g=A.G(0);s.connect(g).connect(c.role==='jet'||c.role==='ab'||c.role==='core'?A.jetBus:c.role==='start'||c.role==='apu'?A.mechBus:A.toneBus);s.start(0,Math.random()*buf.duration);REC.push({...c,s,g})}).catch(()=>{}))}).catch(()=>{})}
+function recordings(dt,v){if(!REC.length)return;const t=ac.currentTime;REC.forEach(r=>{const ref=r.refN||.6,N=r.role==='core'?(v.N2||v.N):r.role==='apu'?S.apuN:v.N;let lv=0;
+ if(r.role==='idle')lv=S.lit?clamp(1-Math.abs(N-ref)*3):0;else if(r.role==='fan'||r.role==='core')lv=clamp((N-.1)/.5);else if(r.role==='buzzsaw')lv=clamp((v.bz||0)*8);else if(r.role==='ab')lv=v.abl;else if(r.role==='jet')lv=clamp(v.jl);else if(r.role==='start')lv=S.starter?1:0;else if(r.role==='apu')lv=S.apuN;
+ r.g.gain.setTargetAtTime(lv*(r.gain||1),t,.1);if(r.role!=='ab'&&r.role!=='jet')r.s.playbackRate.setTargetAtTime(clamp(N/ref,.4,2.2),t,.1)})}
 
 /* ================= DRAWING: TEST CELL ================= */
 const cv=$('cv');let x=cv.getContext('2d'),VH=400,thermal=false;
@@ -835,7 +924,7 @@ function drawPlume(p){const {x0,len,cy,R,xe,pipeIn,cr,fan,prop,isR,lit,abOn,Vj,o
 }
 
 /* ================= DIALS ================= */
-const DIALS=[{k:'n1',l:'N1',u:'%'},{k:'n2',l:'N2',u:'%'},{k:'tit',l:'TIT',u:'°C'},{k:'ff',l:'FUEL FLOW',u:'kg/h'},{k:'thr',l:'THRUST',u:'kN'},{k:'vib',l:'VIBRATION',u:'ips'}];
+const DIALS=[{k:'n1',l:'N1',u:'%'},{k:'n2',l:'N2',u:'%'},{k:'tit',l:'TIT',u:'°C'},{k:'ff',l:'FUEL FLOW',u:'kg/h'},{k:'thr',l:'THRUST',u:'kN'},{k:'vib',l:'VIBRATION',u:'ips'},{k:'oilp',l:'OIL PRESS',u:'psi'},{k:'oilt',l:'OIL TEMP',u:'°C'},{k:'db',l:'NOISE',u:'dB'}];
 $('dials').innerHTML=DIALS.map(g=>`<canvas id="d_${g.k}" aria-label="${g.l}"></canvas>`).join('');
 const dialV={};
 function dial(id,v,min,max,red,label,unit,txt){const c=$(id),W=c.clientWidth;if(!W)return;const dp=DPR();if(c.width!==Math.round(W*dp)){c.width=Math.round(W*dp);c.height=Math.round(W*dp)}
@@ -852,7 +941,7 @@ function dial(id,v,min,max,red,label,unit,txt){const c=$(id),W=c.clientWidth;if(
  const a=ang(v);g.save();g.shadowColor='rgba(0,0,0,.7)';g.shadowBlur=4;g.shadowOffsetY=2;g.strokeStyle='#ff7a2e';g.lineWidth=Math.max(2,r*.05);g.lineCap='round';g.beginPath();g.moveTo(cx-Math.cos(a)*r*.15,cy-Math.sin(a)*r*.15);g.lineTo(cx+Math.cos(a)*r*.74,cy+Math.sin(a)*r*.74);g.stroke();g.restore();
  g.fillStyle='#2b302d';g.beginPath();g.arc(cx,cy,r*.09,0,7);g.fill();g.fillStyle='rgba(255,255,255,.07)';g.beginPath();g.ellipse(cx,cy-r*.45,r*.55,r*.25,0,0,7);g.fill()}
 function drawDials(dt){const o=S.out,isR=ram(d.type),dm=designMax(),mx=Math.max(1,dm.wet)/1e3,ffm=Math.max(.01,dm.ffMax)*3600;
- const sh=d.type==='turboshaft',tv={n1:isR?fc.M:sh?S.Np*100:S.N1*100,n2:isR?(o.mdot||0):S.N*100,tit:S.T4-273,ff:(o.fuel||0)*3600,thr:sh?(o.shpOut||0):(o.thrust||0)/1e3,vib:S.vib};
+ const sh=d.type==='turboshaft',tv={n1:isR?fc.M:sh?S.Np*100:S.N1*100,n2:isR?(o.mdot||0):S.N*100,tit:S.T4-273,ff:(o.fuel||0)*3600,thr:sh?(o.shpOut||0):(o.thrust||0)/1e3,vib:S.vib,oilp:S.oilP,oilt:S.oilT,db:S.noise.total};
  for(const k in tv){dialV[k]=dialV[k]==null?tv[k]:dialV[k]+(tv[k]-dialV[k])*Math.min(1,dt*7)}
  const v=dialV,lm=(isR?(o.lim||limEff(d)+450):limEff(d))-273;
  dial('d_n1',v.n1,0,isR?8:sh?120:Math.max(110,rotorLim(d)*100+5),isR?null:sh?110:rotorLim(d)*100,isR?'MACH':sh?'ROTOR NP':'N1',isR?'flight':'% rpm',isR?v.n1.toFixed(2):v.n1.toFixed(1));
@@ -860,7 +949,8 @@ function drawDials(dt){const o=S.out,isR=ram(d.type),dm=designMax(),mx=Math.max(
  dial('d_tit',v.tit,0,2400,lm,'TIT','°C',Math.round(v.tit)+'');
  dial('d_ff',v.ff,0,Math.ceil(ffm/100)*100,null,'FUEL FLOW','kg/h',Math.round(v.ff).toLocaleString());
  if(sh)dial('d_thr',v.thr,0,Math.max(100,dm.shp*1.2),null,'SHAFT POWER','hp',Math.round(v.thr).toLocaleString());else dial('d_thr',v.thr,-.3*mx,1.1*mx,null,'THRUST','kN',v.thr.toFixed(mx<10?2:1));
- dial('d_vib',v.vib,0,5,3,'VIBRATION','in/s',v.vib.toFixed(2))}
+ dial('d_vib',v.vib,0,5,3,'VIBRATION','in/s',v.vib.toFixed(2));
+ dial('d_oilp',v.oilp,0,100,null,'OIL PRESS','psi',Math.round(v.oilp)+'');dial('d_oilt',v.oilt,-40,160,130,'OIL TEMP','°C',Math.round(v.oilt)+'');dial('d_db',v.db,40,160,140,'NOISE 100 m','dB',Math.round(v.db)+'')}
 
 /* thrust strip chart */
 const ch=$('chart'),cx2=ch.getContext('2d');
@@ -870,6 +960,253 @@ function drawChart(){const W=ch.clientWidth,H=ch.clientHeight,dp=DPR();if(!W)ret
  cx2.fillStyle='#6a9d7a';cx2.font='12px "Share Tech Mono",monospace';cx2.fillText('THRUST · 30 s',6,13);
  cx2.strokeStyle='#9dffb8';cx2.lineWidth=1.8;cx2.beginPath();h.forEach((v,j)=>{const px=j/299*W,py=H-4-(v/mx)*(H-20);j?cx2.lineTo(px,py):cx2.moveTo(px,py)});cx2.stroke()}
 
+/* ================= 3D TEST CELL (three.js) =================
+   The engine model is generated from the current design. Local engine axis is +Y inside the "axial"
+   group, which is rotated so the engine points along world +X (inlet at -X, exhaust at +X). */
+let G3=null,view3='normal';
+const VIEWS3=[['normal','Normal'],['shell','Shell-less'],['half','Half cutaway'],['thermal','Thermal']];
+function try3D(){if(G3!==null)return G3;if(!window.THREE)return null;try{G3=init3D()}catch(e){console.error(e);G3=false;$('cv').style.display=''}return G3}
+function canvasTex(w,h,fn,rep){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t}
+function init3D(){const T=THREE,bay=$('bay'),canvas=document.createElement('canvas');canvas.id='c3';canvas.setAttribute('aria-label','3D test cell. Drag to orbit, scroll to zoom, double-click to reset.');bay.insertBefore(canvas,bay.firstChild);
+ const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.localClippingEnabled=true;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;renderer.outputColorSpace=T.SRGBColorSpace;
+ const scene=new T.Scene();scene.background=new T.Color(0x0c0e0d);scene.fog=new T.Fog(0x0c0e0d,28,70);
+ // simple studio environment for metal reflections
+ {const env=new T.Scene(),box=new T.Mesh(new T.BoxGeometry(30,14,30),new T.MeshBasicMaterial({color:0x2a2d2b,side:T.BackSide}));env.add(box);
+  [[-6,6,0,8,1,3],[6,6,0,8,1,3],[0,6.5,-8,14,.6,1]].forEach(([x_,y,z,w,h,dd])=>{const p=new T.Mesh(new T.BoxGeometry(w,h,dd),new T.MeshBasicMaterial({color:0xfff2dc}));p.position.set(x_,y,z);env.add(p)});
+  const pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromScene(env,.04).texture;scene.environmentIntensity=.55}
+ const cam=new T.PerspectiveCamera(38,2,.05,400);
+ scene.add(new T.HemisphereLight(0xb9c4bf,0x1c1712,.6));
+ const spots=[];[-5,6].forEach((x_,i)=>{const s=new T.SpotLight(0xffe9c8,520,0,.62,.6,1.6);s.position.set(x_,11,5.5-i*2);s.target.position.set(x_*.3,0,0);s.castShadow=true;s.shadow.mapSize.set(1024,1024);s.shadow.bias=-.0004;scene.add(s,s.target);spots.push(s);
+  const lamp=new T.Mesh(new T.BoxGeometry(1.3,.35,.8),new T.MeshStandardMaterial({color:0x151716,roughness:.6}));lamp.position.copy(s.position);scene.add(lamp);
+  const lens=new T.Mesh(new T.PlaneGeometry(1.1,.6),new T.MeshBasicMaterial({color:0xfff6e0}));lens.rotation.x=Math.PI/2;lens.position.set(s.position.x,s.position.y-.18,s.position.z);scene.add(lens);
+  const cone=new T.Mesh(new T.ConeGeometry(4.6,10.6,32,1,true),new T.MeshBasicMaterial({color:0xffe6bf,transparent:true,opacity:.035,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));cone.position.set(s.position.x+.4,s.position.y-5.3,s.position.z-.2);scene.add(cone)});
+ const fireLight=new T.PointLight(0xff7a2a,0,30,1.6);scene.add(fireLight);
+ // ---- bay ----
+ const concrete=(g,w,h,seed)=>{let sd=seed;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;g.fillStyle='#3a3d3a';g.fillRect(0,0,w,h);for(let i=0;i<w*h/90;i++){const v=r();g.fillStyle=`rgba(${v>.5?255:0},${v>.5?255:0},${v>.5?250:0},${r()*.05})`;g.fillRect(r()*w,r()*h,1+r()*3,1+r()*3)}for(let i=0;i<60;i++){g.fillStyle=`rgba(0,0,0,${.04+r()*.08})`;g.beginPath();g.ellipse(r()*w,r()*h,10+r()*90,6+r()*40,r()*3,0,7);g.fill()}};
+ const floorTex=canvasTex(1024,1024,(g,w,h)=>{concrete(g,w,h,7);g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=3;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*w/4,0);g.lineTo(i*w/4,h);g.stroke();g.beginPath();g.moveTo(0,i*h/4);g.lineTo(w,i*h/4);g.stroke()}g.fillStyle='rgba(30,20,10,.25)';for(let i=0;i<8;i++){g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,40+Math.random()*90,15+Math.random()*30,Math.random()*3,0,7);g.fill()}},[6,6]);
+ const floor=new T.Mesh(new T.PlaneGeometry(120,120),new T.MeshStandardMaterial({map:floorTex,roughness:.85,metalness:0}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+ const wallTex=canvasTex(2048,512,(g,w,h)=>{concrete(g,w,h,3);g.fillStyle='rgba(0,0,0,.5)';for(let x_=0;x_<w;x_+=256)g.fillRect(x_,0,4,h);g.fillRect(0,h/2,w,3);g.fillStyle='rgba(0,0,0,.4)';for(let x_=128;x_<w;x_+=256)for(const y of [h*.25,h*.75]){g.beginPath();g.arc(x_,y,5,0,7);g.fill()}
+  g.font='800 150px "Big Shoulders Stencil Display","Barlow Condensed",sans-serif';g.fillStyle='rgba(225,218,196,.16)';g.fillText('TEST CELL 3',80,190);g.font='700 44px "Barlow Condensed",sans-serif';g.fillStyle='rgba(232,185,35,.5)';g.fillText('DANGER — JET BLAST — HEARING PROTECTION REQUIRED',84,262)});
+ const wall=new T.Mesh(new T.PlaneGeometry(60,15),new T.MeshStandardMaterial({map:wallTex,roughness:.95}));wall.position.set(0,7.5,-9);wall.receiveShadow=true;scene.add(wall);
+ const hz=canvasTex(512,64,(g,w,h)=>{g.fillStyle='#d9ab1f';g.fillRect(0,0,w,h);g.fillStyle='#141414';for(let x_=-64;x_<w+64;x_+=64){g.beginPath();g.moveTo(x_,h);g.lineTo(x_+32,0);g.lineTo(x_+64,0);g.lineTo(x_+32,h);g.fill()}for(let i=0;i<200;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.25})`;g.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*10,2+Math.random()*6)}},[8,1]);
+ const kerb=new T.Mesh(new T.BoxGeometry(60,.25,.5),new T.MeshStandardMaterial({map:hz,roughness:.7}));kerb.position.set(0,.12,-8.7);kerb.receiveShadow=true;scene.add(kerb);
+ const zoneTex=canvasTex(512,512,(g,w,h)=>{g.clearRect(0,0,w,h);g.save();g.beginPath();g.arc(w/2,h/2,w/2-10,0,7);g.clip();g.strokeStyle='rgba(205,45,35,.55)';g.lineWidth=18;for(let i=-w;i<w*2;i+=48){g.beginPath();g.moveTo(i,0);g.lineTo(i+h,h);g.stroke()}g.restore();g.strokeStyle='rgba(220,60,40,.85)';g.lineWidth=10;g.setLineDash([36,22]);g.beginPath();g.arc(w/2,h/2,w/2-12,0,7);g.stroke();g.font='700 46px "Barlow Condensed",sans-serif';g.fillStyle='rgba(240,90,70,.95)';g.textAlign='center';g.fillText('INTAKE DANGER ZONE',w/2,h/2+16)});
+ const zone=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshStandardMaterial({map:zoneTex,transparent:true,roughness:.8,depthWrite:false}));zone.rotation.x=-Math.PI/2;zone.position.y=.012;scene.add(zone);
+ // exhaust collector
+ const coll=new T.Group(),collMat=new T.MeshStandardMaterial({color:0x4a504c,metalness:.6,roughness:.55,side:T.DoubleSide});const tube=new T.Mesh(new T.CylinderGeometry(2.4,2.4,14,48,1,true),collMat);tube.rotation.z=Math.PI/2;tube.position.set(12,2.6,0);tube.castShadow=tube.receiveShadow=true;coll.add(tube);
+ const ring=new T.Mesh(new T.TorusGeometry(2.45,.12,12,48),new T.MeshStandardMaterial({map:hz,roughness:.6}));ring.rotation.y=Math.PI/2;ring.position.set(5,2.6,0);coll.add(ring);
+ const inner=new T.Mesh(new T.CircleGeometry(2.35,40),new T.MeshBasicMaterial({color:0x040505}));inner.rotation.y=-Math.PI/2;inner.position.set(11,2.6,0);coll.add(inner);
+ [7,15].forEach(x_=>{const p=new T.Mesh(new T.BoxGeometry(.6,.3,3.4),new T.MeshStandardMaterial({color:0x2b2f2d,roughness:.7}));p.position.set(x_,.15,0);p.castShadow=true;coll.add(p)});scene.add(coll);
+ // air-supply duct for altitude testing
+ const duct=new T.Group(),dm=new T.MeshStandardMaterial({color:0x5c625e,metalness:.55,roughness:.5,side:T.DoubleSide});const dtube=new T.Mesh(new T.CylinderGeometry(1,1,12,40,1,true),dm);dtube.rotation.z=Math.PI/2;dtube.position.x=-6;dtube.castShadow=true;duct.add(dtube);
+ const dring=new T.Mesh(new T.TorusGeometry(1.02,.08,10,40),new T.MeshStandardMaterial({map:hz}));dring.rotation.y=Math.PI/2;duct.add(dring);scene.add(duct);
+ // scale person (1.8 m)
+ const person=new T.Group();const sbar=new T.Mesh(new T.BoxGeometry(1,.03,.12),new T.MeshStandardMaterial({color:0xd9ab1f,roughness:.6}));sbar.position.y=.02;person.add(sbar);const slab=new T.Mesh(new T.PlaneGeometry(1.6,.4),new T.MeshBasicMaterial({transparent:true,depthWrite:false}));slab.rotation.x=-Math.PI/2;slab.position.set(0,.03,.35);person.add(slab);person.userData={sbar,slab};scene.add(person);
+ // particles
+ const dotTex=canvasTex(64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)});
+ const mkPts=(n,size,blend,col)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('color',new T.BufferAttribute(new Float32Array(n*3),3));const m=new T.PointsMaterial({size,map:dotTex,transparent:true,depthWrite:false,blending:blend,vertexColors:true,color:col||0xffffff,sizeAttenuation:true});const p=new T.Points(g,m);p.frustumCulled=false;scene.add(p);return {p,n,parts:[]}};
+ const P3={smoke:mkPts(220,1.4,T.NormalBlending),fire:mkPts(260,.5,T.AdditiveBlending),spark:mkPts(160,.09,T.AdditiveBlending),trail:mkPts(260,1.1,T.NormalBlending),flow:mkPts(160,.06,T.AdditiveBlending),dust:mkPts(90,.05,T.AdditiveBlending)};
+ // labels overlay
+ const lbl=document.createElement('div');lbl.className='lbl3';bay.appendChild(lbl);
+ // view-mode bar
+ const bar=document.createElement('div');bar.className='viewbar';bar.innerHTML=VIEWS3.map(([k,n])=>`<button data-v3="${k}" aria-pressed="${k===view3}">${n}</button>`).join('')+'<span class="vsep"></span><button data-cam="side">Side</button><button data-cam="front">Front ¾</button><button data-cam="rear">Rear ¾</button>';bay.appendChild(bar);
+ bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v3){view3=b.dataset.v3;thermal=view3==='thermal';bar.querySelectorAll('[data-v3]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v3===view3));applyView()}if(b.dataset.cam)camTo(b.dataset.cam)});
+ const st={renderer,scene,cam,spots,fireLight,floor,zone,coll,duct,person,P3,lbl,canvas,eng:null,key:'',orb:{az:-.62,el:.2,dist:13,tx:0,ty:1.9,taz:-.62,tel:.2,tdist:13},t:0,clip:new T.Plane(new T.Vector3(0,0,-1),0),thermMat:new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),flowT:0};
+ // orbit controls
+ let drag=null;canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});
+ canvas.addEventListener('pointermove',e=>{if(!drag)return;const o=st.orb;o.taz-=(e.clientX-drag.x)*.006;o.tel=clamp(o.tel+(e.clientY-drag.y)*.005,-.15,1.3);drag={x:e.clientX,y:e.clientY}});
+ canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('wheel',e=>{e.preventDefault();st.orb.tdist=clamp(st.orb.tdist*(e.deltaY>0?1.1:.9),4,40)},{passive:false});
+ canvas.addEventListener('dblclick',()=>camTo('front'));
+ $('cv').style.display='none';bay.classList.add('is3d');
+ new ResizeObserver(()=>{const W=bay.clientWidth,H=bay.clientHeight;renderer.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()}).observe(bay);
+ return st}
+function camTo(k){const o=G3.orb;if(k==='side'){o.taz=0;o.tel=.08}else if(k==='front'){o.taz=-.62;o.tel=.2}else{o.taz=.95;o.tel=.22}o.tdist=13}
+
+/* ---- engine model ---- */
+const LEN3=6;
+function engineKey(){return JSON.stringify([d.type,d.D,d.bpr,d.opr,d.ab,d.noz,d.rev,d.tvc,d.spools,d.stages,d.tstages,d.prop,d.inlet,d.chevrons,d.vigv,d.mat])}
+function cutMat(o){const m=new THREE.MeshStandardMaterial({side:THREE.DoubleSide,...o});m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n if(!gl_FrontFacing) diffuseColor.rgb=vec3(.58,.14,.08);')};return m}
+function buildEngine(){const T=THREE,t=d.type,fan=t==='turbofan',hb=fan&&d.bpr>=1.5,isR=ram(t),sh=t==='turboshaft',tp=t==='turboprop';
+ const kL=isR?(t==='scramjet'?6:7):fan?(hb?2.2:3.8):tp?4.2:sh?3.6:3.1,Lreal=d.D*kL,k=LEN3/Lreal,R=d.D/2*k,y0=-LEN3/2,Y=u=>y0+u*LEN3;
+ const root=new T.Group(),ax=new T.Group();ax.rotation.z=-Math.PI/2;root.add(ax);
+ const parts={shell:[],rot1:[],rot2:[],therm:[],hot:[],labels:[]},M=THREE;
+ const mat={casing:cutMat({color:0x9aa5a1,metalness:.85,roughness:.38}),nacelle:cutMat({color:0xb9bfbd,metalness:.45,roughness:.5}),dark:new M.MeshStandardMaterial({color:0x2c3331,metalness:.7,roughness:.5}),
+  blade:new M.MeshStandardMaterial({color:0xb8c2c0,metalness:.9,roughness:.28}),bladeLP:new M.MeshStandardMaterial({color:0xa9bccb,metalness:.85,roughness:.3}),fanB:new M.MeshStandardMaterial({color:0x8e979a,metalness:.95,roughness:.22}),
+  stator:new M.MeshStandardMaterial({color:0x5e6764,metalness:.8,roughness:.45}),hub:new M.MeshStandardMaterial({color:0x6b7471,metalness:.85,roughness:.35}),spin:new M.MeshStandardMaterial({color:0xd5dcda,metalness:.7,roughness:.25}),
+  liner:cutMat({color:0x7d8580,metalness:.6,roughness:.5,emissive:0x000000}),turb:new M.MeshStandardMaterial({color:0x9aa29e,metalness:.85,roughness:.35,emissive:0x000000}),
+  flame:new M.MeshBasicMaterial({color:0xff8a3d,transparent:true,opacity:0,blending:M.AdditiveBlending,depthWrite:false,side:M.DoubleSide}),pipe:new M.MeshStandardMaterial({color:0xb0742a,metalness:.7,roughness:.4}),
+  gear:new M.MeshStandardMaterial({color:0x4a524e,metalness:.6,roughness:.5}),petal:cutMat({color:0x5a5f5c,metalness:.8,roughness:.45}),hz:new M.MeshStandardMaterial({color:0xd9ab1f,roughness:.6})};
+ const add=(mesh,kind,u0,u1,opt={})=>{mesh.castShadow=true;mesh.receiveShadow=true;(opt.parent||ax).add(mesh);mesh.userData={kind,u0,u1,...opt.ud};if(kind==='shell')parts.shell.push(mesh);if(opt.therm!==false)parts.therm.push(mesh);return mesh};
+ const lathe=(pts,seg=64)=>new T.LatheGeometry(pts.map(([r,u])=>new T.Vector2(Math.max(.001,r),Y(u))),seg);
+ const shell=(rFn,u0,u1,th,steps=40)=>{const o=[],i=[];for(let s=0;s<=steps;s++){const u=u0+(u1-u0)*s/steps;o.push([rFn(u),u]);i.push([Math.max(.002,rFn(u)-th),u])}return lathe([...o,...i.reverse(),o[0]])};
+ // profile
+ const PF=hb?[[0,1],[.03,1.04],[.3,1.02],[.48,.92]]:fan?[[0,.86],[.06,.92],[.3,.94],[.7,.94],[.86,.86],[1,.7]]:tp?[[0,.34],[.06,.58],[.6,.62],[.86,.56],[1,.48]]:sh?[[0,.42],[.08,.6],[.62,.62],[.84,.6],[1,.54]]:isR?[[0,.55],[.12,.64],[.84,.64],[.92,.5],[1,.66]]:[[0,.74],[.06,.82],[.25,.84],[.62,.86],[.82,.8],[1,.62]];
+ const prof=u=>R*profAt(PF,u);
+ const z=isR?null:(hb?{fan:[.04,.1],comp:[.2,.52],comb:[.52,.64],turb:[.64,.82],ab:null,noz:[.82,1]}:fan?{fan:[.03,.09],comp:[.12,.46],comb:[.46,.58],turb:[.58,.7],ab:d.ab?[.7,.92]:null,noz:[.7,1]}:zones(d));
+ const coreR=hb?(u=>u<.48?R*Math.max(.42,.62-.0*u):R*(.6-.22*(u-.48)/.52)):(u=>prof(u)*.93);
+ const hubR=u=>{if(isR)return 0;if(u<.07)return R*.32*u/.07;if(z.fan&&u<z.comp[0])return R*.3;if(u<z.comp[1])return R*(hb?.22:.3)+R*.1*(u-z.comp[0])/(z.comp[1]-z.comp[0]);if(u<z.turb[1])return R*.36;return Math.max(.001,R*.36*(1-(u-z.turb[1])/.16))};
+ // ---- casings ----
+ if(isR){add(new T.Mesh(shell(prof,.04,1,R*.05),mat.casing),'shell',0,1);const spike=new T.Mesh(lathe([[.001,-.14],[R*.34,.22],[R*.3,.3],[.001,.34]]),mat.spin);add(spike,'part',0,.3);
+  for(const f of [.4,.46])add(new T.Mesh(new T.TorusGeometry(R*.42,R*.035,8,48).rotateX(Math.PI/2).translate(0,Y(f),0),mat.stator),'part',f,f);
+  add(new T.Mesh(shell(u=>prof(u)*.92,.4,.86,R*.02),mat.liner),'liner',.4,.86);const fl=new T.Mesh(lathe([[R*.05,.42],[R*.55,.5],[R*.58,.84],[R*.45,.95],[.001,1.02]]),mat.flame);add(fl,'flame',.42,1,{therm:false});parts.flame=fl}
+ else{
+  if(hb){const ue=.48,us=.3;add(new T.Mesh(shell(prof,0,us,R*.08),mat.nacelle),'shell',0,us,{ud:{cold:1}});const sleeve=new T.Mesh(shell(prof,us,ue,R*.08),mat.nacelle);add(sleeve,'shell',us,ue,{ud:{cold:1}});parts.sleeve=sleeve;
+   add(new T.Mesh(new T.TorusGeometry(R*1.0,R*.035,8,64).rotateX(Math.PI/2).translate(0,Y(0),0),mat.spin),'shell',0,0,{ud:{cold:1}});
+   if(d.rev){const n=40,vane=new T.BoxGeometry(R*.045,LEN3*.012,R*.03).rotateZ(.5),cas=new T.InstancedMesh(vane,mat.dark,n*4),m4=new T.Matrix4();let i=0;for(let r=0;r<4;r++)for(let j=0;j<n;j++){const a=j/n*Math.PI*2,yy=Y(us+.015+r*.025);m4.makeRotationY(a).setPosition(Math.cos(a)*R*.965,yy,-Math.sin(a)*R*.965);cas.setMatrixAt(i++,m4)}add(cas,'part',us,us+.1);parts.cascade=cas}
+   add(new T.Mesh(shell(u=>coreR(u)*1.04,.48,1,R*.04),mat.casing),'shell',.48,1);
+   // pylon
+   const py=new T.Mesh(new T.BoxGeometry(R*.18,LEN3*.6,R*.9),mat.nacelle);py.position.set(R*1.25,Y(.55),0);add(py,'shell',.3,.8,{ud:{cold:1}})}
+  else add(new T.Mesh(shell(prof,0,1,R*.06),mat.casing),'shell',0,1);
+  // inner duct / core casing (cutaway-visible)
+  if(hb)add(new T.Mesh(shell(u=>R*.58,.12,.48,R*.02),mat.dark),'shell',.12,.48);
+  // hub drum + spinner
+  const hp=[];for(let s=0;s<=60;s++){const u=s/60;hp.push([hubR(u),u])}add(new T.Mesh(lathe(hp),mat.hub),'part',0,1);
+  add(new T.Mesh(lathe([[.001,-.03],[R*.16,.0],[R*.27,.04],[R*.32,.08]]),mat.spin),'part',0,.08);
+  // shafts
+  const shf=new T.Mesh(new T.CylinderGeometry(R*.06,R*.06,LEN3*(z.turb[1]-.05),16).translate(0,Y((z.turb[1]+.05)/2),0),mat.spin);add(shf,'part',.05,z.turb[1]);
+  // blade rows
+  const twistBlade=(span,chord,th,tw0,tw1,seg=6)=>{const g=new T.BoxGeometry(span,chord,th,seg,1,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const x_=p.getX(i),f=(x_/span)+.5,a=tw0+(tw1-tw0)*f,yy=p.getY(i),zz=p.getZ(i);p.setY(i,yy*Math.cos(a)-zz*Math.sin(a));p.setZ(i,yy*Math.sin(a)+zz*Math.cos(a))}g.computeVertexNormals();return g};
+  const row=(u,rh,rt,n,chord,m,grp,stagger=.6,tw=.35,lp)=>{const span=Math.max(.01,rt-rh),g=twistBlade(span,chord,Math.max(.006,chord*.08),stagger-tw,stagger+tw),im=new T.InstancedMesh(g,m,n);
+   for(let i=0;i<n;i++){const a=i/n*Math.PI*2;const r_=new T.Matrix4().makeRotationY(a);r_.setPosition((rh+span/2)*Math.cos(a),Y(u),-(rh+span/2)*Math.sin(a));im.setMatrixAt(i,r_)}
+   im.userData.u=u;im.castShadow=true;if(grp){grp.add(im);im.userData={kind:'blade',u0:u,u1:u};parts.therm.push(im)}else add(im,'stator',u,u);return im};
+  const sp1=new T.Group(),sp2=new T.Group();ax.add(sp1,sp2);parts.rot1.push(sp1);parts.rot2.push(sp2);
+  if(z.fan){const u=(z.fan[0]+z.fan[1])/2;row(u,R*.3,prof(u)*.97,hb?22:20,LEN3*.06,mat.fanB,sp1,.75,.45);if(hb)row(u+.07,R*.6,prof(u+.07)*.97,40,LEN3*.02,mat.stator,null,0,.1)}
+  const nC=clamp(nStages(d),2,20),cw=(z.comp[1]-z.comp[0])/nC;
+  for(let i=0;i<nC;i++){const u=z.comp[0]+cw*(i+.35),lp=(d.spools>=2||fan)&&i<nC*.38,rt=coreR(u)*.97,rh=hubR(u)+R*.01;row(u,rh,rt,lp?18:26,LEN3*cw*.45,lp?mat.bladeLP:mat.blade,lp?sp1:sp2,.55,.2);row(u+cw*.48,rh,rt,lp?20:30,LEN3*cw*.3,mat.stator,null,-.4,.1)}
+  if(d.vigv){const u=z.comp[0]-.012;row(u,hubR(u)+R*.01,coreR(u)*.97,24,LEN3*.012,mat.hz,null,.2,.05)}
+  // combustor
+  const cm=(z.comb[0]+z.comb[1])/2,rO=coreR(cm)*.86,rI=Math.max(hubR(cm)+R*.06,coreR(cm)*.45),c0=z.comb[0]+.01,c1=z.comb[1]-.01;
+  const lp_=[];for(let s=0;s<=24;s++){const a=s/24*Math.PI*2;lp_.push([(rO+rI)/2+Math.cos(a)*(rO-rI)/2,(c0+c1)/2+Math.sin(a)*(c1-c0)/2])}
+  add(new T.Mesh(lathe(lp_,48),mat.liner),'liner',c0,c1);
+  const fl=new T.Mesh(lathe([[rI*1.08,c0+.01],[rO*.95,c0+.02],[rO*.92,c1],[rI*1.1,c1]],48),mat.flame);add(fl,'flame',c0,c1,{therm:false});parts.flame=fl;
+  const nz=new T.InstancedMesh(new T.CylinderGeometry(R*.02,R*.02,LEN3*.04,8),mat.pipe,16),m4=new T.Matrix4();for(let i=0;i<16;i++){const a=i/16*Math.PI*2;m4.makeTranslation(Math.cos(a)*(rO+rI)/2,Y(c0),Math.sin(a)*(rO+rI)/2);nz.setMatrixAt(i,m4)}add(nz,'part',c0,c0);
+  // turbine
+  const nT=d.tstages>0?d.tstages:Math.round(fan?clamp(2+d.bpr*.35,2,6):(tp||sh)?3:clamp(1+d.opr/12,1,3)),tw_=(z.turb[1]-z.turb[0])/nT;
+  for(let i=0;i<nT;i++){const u=z.turb[0]+tw_*(i+.45),lp=(d.spools>=2||fan||tp||sh)&&i>=Math.ceil(nT*.35),rt=coreR(u)*.97,rh=hubR(u)+R*.01;const tm_=mat.turb.clone();parts.hot.push([tm_,i]);row(u-tw_*.4,rh,rt,28,LEN3*tw_*.25,mat.stator,null,.5,.1);row(u,rh,rt,lp?30:36,LEN3*tw_*.4,tm_,lp?sp1:sp2,-.7,.25)}
+  // tail cone
+  add(new T.Mesh(lathe([[hubR(z.turb[1]),z.turb[1]],[R*.2,z.turb[1]+.1],[.001,z.turb[1]+.2]]),mat.hub),'part',z.turb[1],z.turb[1]+.2);
+  // afterburner
+  if(z.ab){add(new T.Mesh(shell(u=>coreR(u)*.9,z.ab[0],z.ab[1],R*.015),mat.liner),'liner',z.ab[0],z.ab[1]);for(const f of [.35,.6,.82])add(new T.Mesh(new T.TorusGeometry(coreR(z.ab[0])*f*.8,R*.025,6,40).rotateX(Math.PI/2).translate(0,Y(z.ab[0]+.03),0),mat.stator),'part',z.ab[0],z.ab[0])}
+  // accessory gearbox + fuel pipe
+  const gu=hb?.6:.25,gx=prof(gu)*(hb?.62:1)+R*.06;const gb=new T.Mesh(new T.BoxGeometry(R*.18,LEN3*.14,R*.5),mat.gear);gb.position.set(-gx*.95,Y(gu),0);add(gb,'shell',gu-.07,gu+.07);
+  const curve=new T.CatmullRomCurve3([new T.Vector3(-gx,Y(gu+.06),0),new T.Vector3(-gx*1.02,Y((gu+z.comb[0])/2+.04),R*.2),new T.Vector3(-coreR(z.comb[0])*1.04,Y(z.comb[0]),R*.3)]);add(new T.Mesh(new T.TubeGeometry(curve,24,R*.025,8),mat.pipe),'shell',gu,z.comb[0]);
+  // propeller / output shaft
+  if(tp){const pg=new T.Group();pg.position.y=Y(-.04);ax.add(pg);parts.prop=pg;const pr=Math.min(d.prop/2*k,1.95);add(new T.Mesh(lathe([[.001,-.16],[R*.25,-.08],[R*.34,-.02],[R*.34,.0]]),mat.spin),'part',-.1,0,{parent:pg});
+   for(let b=0;b<4;b++){const bl=new T.Mesh(twistBlade(pr-R*.3,R*.32,R*.05,.9,.2),new T.MeshStandardMaterial({color:0x2a2e2c,metalness:.3,roughness:.5}));const g2=new T.Group();g2.rotation.y=b*Math.PI/2;bl.position.x=R*.3+(pr-R*.3)/2;const tip=new T.Mesh(new T.BoxGeometry((pr-R*.3)*.08,R*.33,R*.055),mat.hz);tip.position.x=pr-(pr-R*.3)*.04;g2.add(bl,tip);pg.add(g2);bl.castShadow=true}
+   const disc=new T.Mesh(new T.CircleGeometry(pr,48).rotateX(Math.PI/2),new T.MeshBasicMaterial({color:0x9aa29e,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide}));pg.add(disc);parts.disc=disc}
+  if(sh){const so=new T.Mesh(new T.CylinderGeometry(R*.08,R*.08,LEN3*.35,16).translate(0,Y(-.17),0),mat.spin);add(so,'part',-.35,0);const brake=new T.Mesh(new T.BoxGeometry(R*2.4,LEN3*.22,R*2.4),new T.MeshStandardMaterial({color:0x4b524e,metalness:.5,roughness:.6}));brake.position.y=Y(-.45);add(brake,'part',-.55,-.35);parts.brake=brake}
+ }
+ // nozzle: petals for c-d nozzles and afterburners, vectoring group
+ const nozG=new T.Group();nozG.position.y=Y(1);ax.add(nozG);parts.noz=nozG;
+ if(!isR&&(d.noz==='cd'||d.ab)&&!hb&&!tp&&!sh){const n=16,rn=prof(1),pet=new T.Mesh(new T.BoxGeometry(rn*.42,LEN3*.11,R*.025).translate(0,LEN3*.055,0),mat.petal),grp=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2,g2=new T.Group();g2.rotation.y=a;const hinge=new T.Group();hinge.position.x=rn*.98;g2.add(hinge);const p=pet.clone();hinge.add(p);p.castShadow=true;nozG.add(g2);grp.push(hinge);p.userData={kind:'shell',u0:1,u1:1.1};parts.shell.push(p);parts.therm.push(p)}parts.petals=grp}
+ if(d.chevrons&&!isR){const n=12,rn=hb?coreR(1)*1.04:prof(1);for(let i=0;i<n;i++){const a=i/n*Math.PI*2,c=new T.Mesh(new T.ConeGeometry(rn*.14,LEN3*.035,3).rotateX(0),mat.casing);c.position.set(Math.cos(a)*rn,LEN3*.012,-Math.sin(a)*rn);c.rotation.y=a;nozG.add(c)}}
+ // turbojet clamshell reverser buckets
+ if(d.rev&&!hb){const rn=prof(1),bk=[];for(const s of[-1,1]){const piv=new T.Group();piv.position.set(rn*s,0,0);nozG.add(piv);const b=new T.Mesh(new T.LatheGeometry([new T.Vector2(rn*1.02,-LEN3*.05),new T.Vector2(rn*1.05,LEN3*.06)],24,s>0?-Math.PI/2:Math.PI/2,Math.PI),mat.casing);b.position.x=-rn*s;piv.add(b);b.castShadow=true;bk.push([piv,s])}parts.buckets=bk}
+ // scramjet: replace with a wedge body
+ if(t==='scramjet'){ax.clear();parts.shell.length=0;parts.therm.length=0;const s2=new T.Shape(),L=LEN3,h=R*1.2;s2.moveTo(-L/2,0);s2.lineTo(-L*.2,h*.55);s2.lineTo(L*.3,h*.58);s2.lineTo(L/2,h*.9);s2.lineTo(L/2,h*.1);s2.lineTo(L*.28,-h*.18);s2.lineTo(-L*.18,-h*.18);s2.lineTo(-L/2,0);
+  const body=new T.Mesh(new T.ExtrudeGeometry(s2,{depth:R*1.6,bevelEnabled:false}).translate(0,0,-R*.8),mat.casing);body.userData={kind:'shell',u0:0,u1:1};root.add(body);parts.shell.push(body);parts.therm.push(body);
+  const cw2=new T.Shape();cw2.moveTo(-L*.18,-h*.42);cw2.lineTo(L*.28,-h*.42);cw2.lineTo(L*.34,-h*.55);cw2.lineTo(-L*.14,-h*.55);const cowl=new T.Mesh(new T.ExtrudeGeometry(cw2,{depth:R*1.6,bevelEnabled:false}).translate(0,0,-R*.8),mat.casing);cowl.userData={kind:'shell',u0:.3,u1:.8};root.add(cowl);parts.shell.push(cowl);parts.therm.push(cowl);
+  const fl=new T.Mesh(new T.BoxGeometry(L*.42,h*.2,R*1.5),mat.flame);fl.position.set(L*.05,-h*.3,0);root.add(fl);parts.flame=fl;root.userData.scram=1}
+ root.traverse(o=>{if(o.isMesh)o.castShadow=true});
+ // vertex u (axial fraction) for thermal colouring
+ root.updateMatrixWorld(true);const v=new T.Vector3();
+ parts.therm.forEach(m=>{if(m.isInstancedMesh)return;const g=m.geometry,p=g.attributes.position,us=new Float32Array(p.count);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);us[i]=(v.x+LEN3/2)/LEN3}m.userData.us=us;if(!g.attributes.color)g.setAttribute('color',new T.BufferAttribute(new Float32Array(p.count*3),3));m.userData.mat0=m.material});
+ parts.therm.forEach(m=>{if(m.isInstancedMesh){m.userData.mat0=m.material;m.userData.um=(m.userData.u0||0)}});
+ // labels
+ const L3=[];if(t==='scramjet')L3.push(['Compression ramp',.15],['Supersonic combustor',.55],['Expansion ramp',.92]);else if(isR)L3.push(['Inlet spike',.08],['Flameholders',.43],['Combustor',.65],['Nozzle',.95]);else{if(z.fan)L3.push(['Fan',(z.fan[0]+z.fan[1])/2]);L3.push([d.spools===3?'LP / IP / HP compressor':d.spools===2?'LP / HP compressor':'Compressor',(z.comp[0]+z.comp[1])/2],['Combustor',(z.comb[0]+z.comb[1])/2],['Turbine',(z.turb[0]+z.turb[1])/2]);if(z.ab)L3.push(['Afterburner',(z.ab[0]+z.ab[1])/2]);else L3.push(['Nozzle',.95]);if(hb&&d.rev)L3.push(['Reverser cascades',.34])}
+ parts.labels=L3.map(([n,u])=>({n,u,r:isR||t==='scramjet'?R*.8:prof(clamp(u,0,1))}));
+ parts.z=z;parts.R=R;parts.k=k;parts.prof=prof;parts.coreR=coreR;parts.hb=hb;parts.Lreal=Lreal;
+ return {root,parts}}
+function applyView(){if(!G3||!G3.eng)return;const P=G3.eng.parts,half=view3==='half'||view3==='thermal',th=view3==='thermal';
+ P.shell.forEach(m=>{m.visible=view3!=='shell'});
+ const clip=half?[G3.clip]:null;G3.eng.root.traverse(o=>{if(!o.isMesh)return;const k=o.userData.kind;const shellish=k==='shell'||k==='liner';const m0=o.userData.mat0||o.material;
+  if(th&&o.userData.mat0){if(o.isInstancedMesh){o.material=G3.instTherm||(G3.instTherm=new THREE.MeshBasicMaterial({color:0xffffff,clippingPlanes:clip}))}else o.material=G3.thermMat}else if(o.userData.mat0)o.material=m0;
+  {const m=o.material;if(m.clippingPlanes!==clip){m.clippingPlanes=clip;m.needsUpdate=true}}
+  if(!th&&o.isInstancedMesh&&o.instanceColor){const w=new THREE.Color(1,1,1);for(let i=0;i<o.count;i++)o.setColorAt(i,w);o.instanceColor.needsUpdate=true}});
+ G3.thermMat.clippingPlanes=clip;G3.thermMat.needsUpdate=true;if(G3.instTherm){G3.instTherm.clippingPlanes=clip;G3.instTherm.needsUpdate=true}G3.lbl.style.display=view3==='normal'?'none':''}
+function tempAt(u){const o=S.out,Tt2=o.Tt2||atmo(fc.h,fc.dT).T;if(ram(d.type)){return u<.4?Tt2:u<.95?Tt2+(S.T4-Tt2)*clamp((u-.4)/.2):S.T4}const z=G3.eng.parts.z;if(!z)return Tt2;const T3=o.T3||Tt2,T4=S.lit?S.T4:Math.max(Tt2,S.T4),eg=o.egt||Tt2;
+ if(u<z.comp[0])return Tt2+(z.fan?((o.fpr||1)-1)*20:0);if(u<z.comp[1])return Tt2+(T3-Tt2)*(u-z.comp[0])/(z.comp[1]-z.comp[0]);if(u<z.comb[0])return T3;if(u<z.comb[1])return T3+(T4-T3)*Math.min(1,(u-z.comb[0])/((z.comb[1]-z.comb[0])*.5));if(u<z.turb[1])return T4+(eg-T4)*(u-z.comb[1])/(z.turb[1]-z.comb[1]);return o.abOn?Math.max(eg,1900):eg}
+function thermRGB(T,c){const t=clamp((T-250)/1500);c.setHSL((1-t)*.66,.9,.38+.22*t);return c}
+function updateThermal(){const P=G3.eng.parts,c=new THREE.Color(),cold=tempAt(.05);P.therm.forEach(m=>{if(!m.parent||!m.visible)return;if(m.isInstancedMesh){const T_=m.userData.kind==='blade'||m.userData.kind==='stator'?tempAt(m.userData.u0):tempAt(.5);thermRGB(T_,c);for(let i=0;i<m.count;i++)m.setColorAt(i,c);if(m.instanceColor)m.instanceColor.needsUpdate=true;return}
+ const us=m.userData.us;if(!us)return;const col=m.geometry.attributes.color;for(let i=0;i<us.length;i++){const T_=m.userData.cold?cold:tempAt(clamp(us[i],-.1,1.1));thermRGB(T_,c);col.setXYZ(i,c.r,c.g,c.b)}col.needsUpdate=true})}
+
+/* ---- per-frame 3D update ---- */
+function render3D(dt){const g=G3,T=THREE;g.t+=dt;const key=engineKey();
+ if(key!==g.key){if(g.eng){g.scene.remove(g.eng.root);g.eng.root.traverse(o=>{if(o.geometry)o.geometry.dispose()})}g.eng=buildEngine();g.eng.root.position.y=2.1;g.scene.add(g.eng.root);g.key=key;applyView();
+  const P=g.eng.parts;g.zone.scale.set(P.R*5,P.R*5,1);g.zone.position.set(-LEN3/2-P.R*2,.012,0);{const unit=P.k>4?.1:P.k<.6?5:1,L=unit*P.k,ud=g.person.userData;ud.sbar.scale.x=L;ud.sbar.position.x=L/2;ud.slab.position.x=L/2;if(ud.slab.material.map)ud.slab.material.map.dispose();ud.slab.material.map=canvasTex(256,64,(c,w,h)=>{c.font='700 40px "Share Tech Mono",monospace';c.fillStyle='#e8b923';c.textAlign='center';c.fillText(unit<1?'10 cm':unit+' m',w/2,46)});ud.slab.material.needsUpdate=true;g.person.position.set(-LEN3/2,0,P.R+1.2)}
+  if(g.stand)g.scene.remove(g.stand);g.stand=buildStand(P);g.scene.add(g.stand)}
+ const P=g.eng.parts,o=S.out,isR=ram(d.type),lit=S.lit,root=g.eng.root;
+ // spools
+ const w1=S.N1*28,w2=S.N*34;P.rot1.forEach(r=>r.rotation.y+=w1*dt);P.rot2.forEach(r=>r.rotation.y+=w2*dt);
+ if(P.prop){P.prop.rotation.y+=S.N1*24*dt;const bl=clamp(S.N1*1.6-.3);P.prop.children.forEach(c=>{if(c.isGroup)c.visible=bl<.92});if(P.disc){P.disc.material.opacity=.06+.22*bl;P.disc.visible=bl>.05}}
+ // combustor flame
+ if(P.flame){const T4=lit?S.T4:300,col=new T.Color();thermRGB(T4+300,col);const fl=lit?.55+.25*Math.sin(g.t*40)+.1*Math.random():0;P.flame.material.color.copy(col);P.flame.material.opacity=fl;P.flame.visible=lit&&view3!=='thermal'}
+ P.hot.forEach(([m,i])=>{const Tb=(lit?S.T4:S.T4)-i*120,c=new T.Color();if(Tb>800){thermRGB(Tb+200,c);m.emissive.copy(c);m.emissiveIntensity=clamp((Tb-800)/900)*1.4}else m.emissiveIntensity=0});
+ // reverser
+ const revK=S.rev?1:0;g.revA=(g.revA||0)+(revK-(g.revA||0))*Math.min(1,dt*2.2);
+ if(P.sleeve)P.sleeve.position.y=g.revA*LEN3*.12;
+ if(P.buckets)P.buckets.forEach(([piv,s])=>{piv.rotation.z=-s*g.revA*1.15});
+ // nozzle petals: open on afterburner / manual nozzle, vectoring tilt
+ if(P.petals){const open=(o.abOn?d.abOpen/100*.5:0)+((S.noz||d.throat)-1)*.6;g.petA=(g.petA||0)+(open-(g.petA||0))*Math.min(1,dt*3);P.petals.forEach(h=>h.rotation.z=.2-g.petA*.45)}
+ if(P.noz){const a=tvcOn()?S.tvcA*Math.PI/180:0;g.tvA=(g.tvA||0)+(a-(g.tvA||0))*Math.min(1,dt*4);P.noz.rotation.x=g.tvA}
+ // thermal colours
+ if(view3==='thermal'&&(g.thT=(g.thT||0)+dt)>.12){g.thT=0;updateThermal()}
+ // plume
+ updatePlume(dt,P);
+ // scene bits
+ const alt=fc.h>0||fc.M>0;g.duct.visible=alt;g.zone.visible=!alt&&!isR;if(alt){const r_=P.R*1.15;g.duct.scale.set(1,r_,r_);g.duct.position.set(-LEN3/2-.1,2.1,0)}
+ const glow=(o.abOn&&lit?1:0)+(lit?clamp((o.egt-700)/900)*.3:0)+(S.fire?1:0)+(S.surge>0?1.5:0);g.fireLight.intensity=glow*(60+30*Math.random())*Math.max(.4,P.R);g.fireLight.position.set(LEN3/2+P.R*1.2,2.1,0);if(S.fire)g.fireLight.position.set(0,2.1+P.R,0);
+ // particles
+ updateParticles3(dt,P);
+ // camera
+ const ob=g.orb;ob.az+=(ob.taz-ob.az)*Math.min(1,dt*5);ob.el+=(ob.tel-ob.el)*Math.min(1,dt*5);ob.dist+=(ob.tdist-ob.dist)*Math.min(1,dt*5);const shake=S.vib>1.2?(Math.random()-.5)*.02*S.vib:0;
+ g.cam.position.set(ob.tx+Math.sin(ob.az)*Math.cos(ob.el)*ob.dist+shake,ob.ty+Math.sin(ob.el)*ob.dist+shake,Math.cos(ob.az)*Math.cos(ob.el)*ob.dist);g.cam.lookAt(ob.tx+(tvcOn()?0:0),ob.ty,0);
+ g.clip.normal.set(-Math.sin(ob.az)*0,0,-Math.sign(Math.cos(ob.az))||-1);g.clip.constant=0;
+ g.renderer.render(g.scene,g.cam);
+ // labels
+ if(view3!=='normal'){const W=g.canvas.clientWidth,H=g.canvas.clientHeight;let html='';const v3=g.v3||(g.v3=new THREE.Vector3());const pl=[];P.labels.forEach(L=>{v3.set(-LEN3/2+L.u*LEN3,2.1+L.r+.25,0).project(g.cam);if(v3.z>=1)return;const x_=(v3.x+1)/2*W,w=L.n.length*7.2+16;let y=(1-v3.y)/2*H;for(let k=0;k<6;k++){if(pl.some(p=>Math.abs(p.x-x_)<(p.w+w)/2&&Math.abs(p.y-y)<20))y-=22;else break}pl.push({x:x_,y,w});html+=`<span style="left:${x_.toFixed(0)}px;top:${y.toFixed(0)}px">${L.n}</span>`});if(g.lbl._h!==html){g.lbl.innerHTML=html;g.lbl._h=html}}
+ // sound directivity: 0 = looking at the inlet, 1 = behind the exhaust
+ S.camRear=clamp((Math.sin(ob.az)+1)/2)}
+function buildStand(P){const T=THREE,g=new T.Group(),m=new T.MeshStandardMaterial({color:0x474e4a,metalness:.7,roughness:.45}),hzM=new T.MeshStandardMaterial({color:0xd9ab1f,roughness:.6}),top=2.1-P.R*.62;
+ [-.2,.25].forEach(u=>{const x_=u*LEN3;[-1,1].forEach(s=>{const leg=new T.Mesh(new T.BoxGeometry(.16,top+.3,.16),m);leg.position.set(x_,top/2,s*P.R*.55);leg.rotation.x=s*-.22;leg.castShadow=true;g.add(leg)});
+  const base=new T.Mesh(new T.BoxGeometry(.9,.1,P.R*1.9+.6),hzM);base.position.set(x_,.05,0);base.receiveShadow=true;g.add(base)});
+ const beam=new T.Mesh(new T.BoxGeometry(LEN3*.55,.14,.3),m);beam.position.set(.02*LEN3,top,0);beam.castShadow=true;g.add(beam);
+ const cell=new T.Mesh(new T.BoxGeometry(.5,.3,.4),new T.MeshStandardMaterial({color:0x1d201e}));cell.position.set(LEN3*.33,top,0);g.add(cell);return g}
+function updatePlume(dt,P){const g=G3,T=THREE,o=S.out,lit=S.lit;if(!g.plume){const mk=(blend,col)=>{const m=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:blend,side:T.DoubleSide,uniforms:{col:{value:new T.Color(col)},a:{value:0},t:{value:0},diam:{value:0}},
+  vertexShader:'varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){vUv=uv;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'uniform vec3 col;uniform float a;uniform float t;uniform float diam;varying vec2 vUv;varying vec3 vN;varying vec3 vV;float h(float n){return fract(sin(n)*43758.5453);}void main(){float edge=pow(abs(dot(vN,vV)),1.6);float s=1.-vUv.y;float fade=pow(1.-s,1.3);float flick=.82+.18*sin(t*55.+s*40.)*sin(t*31.+vUv.x*20.);float dm=diam*pow(max(0.,sin(s*38.+1.)),10.)*smoothstep(.5,.0,s);gl_FragColor=vec4(col*(1.+dm*2.),(a*fade*edge*flick)+dm*a*.6);}'});return m};
+  const core=new T.Mesh(new T.CylinderGeometry(1,1.8,1,40,24,true).translate(0,-.5,0),mk(T.AdditiveBlending,0xffa050)),byp=new T.Mesh(new T.CylinderGeometry(1,1.5,1,40,8,true).translate(0,-.5,0),mk(T.NormalBlending,0xdde8f0)),rev=new T.Mesh(new T.ConeGeometry(1,1,24,1,true).translate(0,-.5,0),mk(T.NormalBlending,0xdde8f0));
+  core.rotation.z=Math.PI/2;byp.rotation.z=Math.PI/2;g.plume={core,byp,rev};g.scene.add(core,byp);g.scene.add(rev)}
+ const pl=g.plume,root=g.eng.root,R=P.R,hb=P.hb,isR=ram(d.type),scr=d.type==='scramjet';
+ const rn=scr?R*.35:hb?P.coreR(1)*1.02:isR?R*.66:P.prof(1)*.95,Vj=lit?(o.Vj||0):0,ab=o.abOn&&lit,ex=LEN3/2,cy=2.1;
+ const L=clamp((Vj-(o.V0||0)*.4)/1400,0,1.4)*LEN3*(ab?1.25:.9)+rn,spread=1+fc.h/18;
+ pl.core.position.set(ex+(scr?-.3:0),cy+(scr?-R*.3:0),0);pl.core.scale.set(rn*spread,L,rn*spread);pl.core.rotation.set(0,0,Math.PI/2+(g.tvA||0));
+ const u=pl.core.material.uniforms;u.t.value=g.t;u.diam.value=(ab||isR||(d.noz==='cd'&&Vj>650))?1:0;
+ if(ab||(isR&&lit)){u.col.value.setRGB(1,.62,.32);u.a.value=.95}else{const hc=clamp((o.egt-900)/600);u.col.value.setRGB(1,.75-.25*hc,.55-.35*hc);u.a.value=lit?.08+.28*hc+.06*clamp(Vj/900):0}
+ pl.core.visible=lit&&Vj>30&&view3!=='thermal';
+ // bypass stream
+ const ub=pl.byp.material.uniforms,bv=d.type==='turbofan'&&S.N1>.1&&!S.rev;pl.byp.visible=bv&&view3!=='thermal';if(bv){const bx=hb?-LEN3/2+.48*LEN3:ex;pl.byp.position.set(bx,cy,0);pl.byp.scale.set(R*.98,LEN3*(hb?1.3:.7),R*.98);ub.a.value=clamp((o.Vb||0)/420)*.12;ub.t.value=g.t;ub.diam.value=0}
+ // reverse thrust efflux
+ const rv=S.rev&&lit&&d.rev;pl.rev.visible=rv;if(rv){const rx=hb?-LEN3/2+.38*LEN3:ex;pl.rev.position.set(rx,cy,0);pl.rev.scale.set(R*1.9,LEN3*.5,R*1.9);pl.rev.rotation.set(0,0,-Math.PI/2);const ur=pl.rev.material.uniforms;ur.a.value=.06+.18*clamp(S.N1);ur.t.value=g.t}}
+function updateParticles3(dt,P){const g=G3,o=S.out,lit=S.lit,ex=LEN3/2,cy=2.1,R=P.R,Q=g.P3;
+ const push=(sys,p)=>{if(sys.parts.length<sys.n)sys.parts.push(p)};
+ if(lit&&stage()>0&&Math.random()<.4*stage())push(Q.smoke,{x:ex,y:cy+R*.3,z:0,vx:1.5+Math.random(),vy:.6,vz:(Math.random()-.5)*.4,l:3,L:3,c:[.12,.12,.12]});
+ if(S.broken&&Math.random()<.25)push(Q.smoke,{x:(Math.random()-.3)*LEN3*.6,y:cy+R,z:0,vx:.2,vy:.8,vz:0,l:3.5,L:3.5,c:[.08,.08,.08]});
+ if(S.flame>0&&Math.random()<.4)push(Q.smoke,{x:ex,y:cy,z:0,vx:1.4,vy:.3,vz:0,l:2.5,L:2.5,c:[.75,.75,.72]});
+ if(S.fire)for(let i=0;i<4;i++)push(Q.fire,{x:(Math.random()-.5)*LEN3*.5,y:cy+R*(.6+Math.random()*.5),z:(Math.random()-.5)*R,vx:(Math.random()-.5)*.3,vy:1.2+Math.random()*1.2,vz:0,l:.9,L:.9,c:[1,.45+Math.random()*.25,.1]});
+ if(S.fire&&Math.random()<.5)push(Q.smoke,{x:(Math.random()-.5)*LEN3*.4,y:cy+R*1.4,z:0,vx:.3,vy:1.2,vz:0,l:3,L:3,c:[.1,.09,.08]});
+ if(S.surge>1.05)for(let i=0;i<8;i++){push(Q.fire,{x:-LEN3/2,y:cy+(Math.random()-.5)*R,z:(Math.random()-.5)*R,vx:-3-Math.random()*4,vy:(Math.random()-.5)*2,vz:(Math.random()-.5)*2,l:.4,L:.4,c:[1,.6,.2]});push(Q.spark,{x:ex,y:cy,z:0,vx:4+Math.random()*4,vy:(Math.random()-.5)*3,vz:(Math.random()-.5)*3,l:.6,L:.6,c:[1,.8,.4]})}
+ if(S.birdT>1.3)for(let i=0;i<6;i++)push(Q.spark,{x:-LEN3/2+.2,y:cy+(Math.random()-.5)*R,z:(Math.random()-.5)*R,vx:-1-Math.random()*2,vy:Math.random()*2,vz:(Math.random()-.5)*2,l:.8,L:.8,c:[1,.9,.6]});
+ // contrail at altitude: cold air and hot wet exhaust
+ const at=atmo(fc.h,fc.dT);if(lit&&fc.h>=8&&at.T<235&&!ram(d.type))for(let i=0;i<2;i++)push(Q.trail,{x:ex+LEN3*.5+Math.random()*.5,y:cy+(Math.random()-.5)*R*.6,z:(Math.random()-.5)*R*.6,vx:2.5+Math.random(),vy:(Math.random()-.5)*.1,vz:(Math.random()-.5)*.1,l:4,L:4,c:[.92,.94,.96]});
+ // inflow streaks (air supply at speed, or intake suction)
+ const sp=(fc.M>0?fc.M*5:0)+S.N1*6;if(sp>.5&&Math.random()<sp*.15)push(Q.flow,{x:-LEN3/2-4-Math.random()*4,y:cy+(Math.random()-.5)*R*2.2,z:(Math.random()-.5)*R*2.2,vx:sp,vy:0,vz:0,l:2,L:2,c:[.55,.75,.95],flow:1});
+ if(Math.random()<.3)push(Q.dust,{x:(Math.random()-.5)*16,y:6+Math.random()*3,z:(Math.random()-.5)*8,vx:(lit?clamp((o.Vj||0)/800)*.6:0),vy:-.15,vz:0,l:12,L:12,c:[1,.95,.85]});
+ for(const k in Q){const s=Q[k],pos=s.p.geometry.attributes.position,col=s.p.geometry.attributes.color;s.parts=s.parts.filter(p=>(p.l-=dt)>0);
+  s.parts.forEach((p,i)=>{if(p.flow){p.vy+=((cy)-p.y)*dt*.8;p.vz+=(0-p.z)*dt*.8;if(p.x>-LEN3/2)p.l=0}p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;pos.setXYZ(i,p.x,p.y,p.z);const f=k==='smoke'||k==='trail'?1:p.l/p.L;col.setXYZ(i,p.c[0]*f,p.c[1]*f,p.c[2]*f)});
+  for(let i=s.parts.length;i<s.n;i++)pos.setXYZ(i,0,-50,0);pos.needsUpdate=true;col.needsUpdate=true;s.p.geometry.setDrawRange(0,s.n)}}
+
 /* ================= UI ================= */
 let dmCache=null;
 function designMax(){if(dmCache)return dmCache;let dry,wet,sfc,ffMax,shp=0,sfcShaft=0;
@@ -877,8 +1214,10 @@ function designMax(){if(dmCache)return dmCache;let dry,wet,sfc,ffMax,shp=0,sfcSh
  else{const N=topN(d),o=cycle(d,N,T4cap(d),false,SL_,S.gear);dry=Math.max(1,o.thrust);sfc=o.fuel/dry*1e6;shp=o.shp;sfcShaft=shp>0?o.fuel/(shp*.7457)*3.6e6:0;const ow=d.ab&&!shaftT(d.type)?cycle(d,N,T4cap(d),true,SL_,S.gear):o;wet=Math.max(1,ow.thrust);ffMax=ow.fuel*1.25}
  return dmCache={dry,wet,sfc,ffMax,shp,sfcShaft}}
 const ANN=[['STARTER','a',()=>S.starter],['IGNITION','a',()=>S.ign&&!S.lit],['FUEL','g',()=>S.fuel],['FADEC','g',()=>S.fadec&&d.fadecFit],
- ['REHEAT','g',()=>!!S.out.abOn&&S.lit&&!ram(d.type)],['REVERSER','a',()=>S.rev],['WINDMILL','a',()=>!S.lit&&fc.M>.25&&S.N>.1],['TEST','a',()=>!!test],
- ['SURGE','r',()=>S.surge>0],['OVERTEMP','r',()=>S.over===1||S.over===2||S.over===4],['OVERSPEED','r',()=>S.over===3],['DAMAGE',null,()=>stage()>0]];
+ ['REHEAT','g',()=>!!S.out.abOn&&S.lit&&!ram(d.type)],['REVERSER','a',()=>S.rev],['APU AVAIL','g',()=>apuAvail()],['START AIR','g',()=>needAir()&&airOK()],
+ ['BLEED VLV','a',()=>S.bleedOpen&&S.N>.1&&!ram(d.type)],['ANTI-ICE','g',()=>S.antiIce],['ICE','a',()=>S.ice>.15],['OIL PRESS','r',()=>S.N>.3&&S.oilP<15&&!ram(d.type)],
+ ['FIRE','r',()=>!!S.fire],['SURGE','r',()=>S.surge>0],['OVERTEMP','r',()=>S.over===1||S.over===2||S.over===4],['OVERSPEED','r',()=>S.over===3],
+ ['WINDMILL','a',()=>!S.lit&&fc.M>.25&&S.N>.1],['VECTOR','g',()=>tvcOn()&&Math.abs(S.tvcA)>0],['TEST','a',()=>!!test],['DAMAGE',null,()=>stage()>0]];
 $('ann').innerHTML=ANN.map((a,i)=>`<div id="an${i}">${a[0]}</div>`).join('');
 function updateUI(){const o=S.out,isR=ram(d.type),th=o.thrust||0,w=weight(d),sh=d.type==='turboshaft';
  if(sh){$('bigT').textContent=Math.round(o.shpOut||0).toLocaleString()+' hp';$('bigL').textContent='rotor '+Math.round(S.Np*100)+'% · collective '+Math.round(S.coll*100)+'%'}
@@ -886,19 +1225,23 @@ function updateUI(){const o=S.out,isR=ram(d.type),th=o.thrust||0,w=weight(d),sh=
  ANN.forEach((a,i)=>{const on=a[2](),el=$('an'+i);const cls=on?(a[1]||(stage()>=3?'r':'a')):'';if(el.className!==cls)el.className=cls});
  const sfc=th>50&&o.fuel>0?o.fuel/th*1e6:0;
  const rows=[sh?['Shaft SFC',o.shp>1&&o.fuel>0?(o.fuel/(o.shp*.7457)*3.6e6).toFixed(0)+' g/kWh':'—']:['TSFC',sfc?sfc.toFixed(1)+' g/kN·s':'—'],sh?['Available',Math.round(o.shp||0).toLocaleString()+' hp']:['TSFC',sfc?(sfc*.0353).toFixed(3)+' lb/lbf·h':'—'],['EGT',Math.round((o.egt||288)-273)+' °C'],['Comp exit T3',Math.round((o.T3||288)-273)+' °C'],
-  ['Airflow',(o.mdot||0).toFixed((o.mdot||0)<10?2:0)+' kg/s'],['Pressure ratio',(o.pr||1).toFixed(1)+' : 1'],sh?['Rotor (Np)',Math.round(S.Np*100)+' %']:['Thrust/weight',(th/(w*9.81)).toFixed(2)],d.type==='turboprop'?['Shaft power',Math.round(o.shp||0).toLocaleString()+' hp']:['Jet velocity',Math.round(o.Vj||0)+' m/s']];
+  ['Airflow',(o.mdot||0).toFixed((o.mdot||0)<10?2:0)+' kg/s'],['Pressure ratio',(o.pr||1).toFixed(1)+' : 1'],['Noise at 100 m',Math.round(S.noise.total)+' dB'],['NOx · CO₂',S.emis.nox>0?(S.emis.nox).toFixed(1)+' g/s · '+S.emis.co2.toFixed(2)+' kg/s':'—'],sh?['Rotor (Np)',Math.round(S.Np*100)+' %']:['Thrust/weight',(th/(w*9.81)).toFixed(2)],d.type==='turboprop'?['Shaft power',Math.round(o.shp||0).toLocaleString()+' hp']:['Jet velocity',Math.round(o.Vj||0)+' m/s']];
  $('lcd').innerHTML=rows.map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('');
  thrUI();
  let st=S.broken?'Engine destroyed — rebuild it':S.surge>0?'SURGE':S.lit?(isR?'Burning':S.N<d.idle-.02?'Accelerating to idle':o.abOn?'Afterburner lit':S.rev?'Reverse thrust':sh?(S.fadec&&d.fadecFit?'Governor holding rotor':'Manual fuel — watch the rotor'):'Running'):S.N>.02?(S.starter?'Cranking':fc.M>.25?'Windmilling':'Spooling down'):isR?(fc.M>0?'Air supply running — cold':'Cold — ramjets need airflow'):'Cold and dark';
  if(S.msgT>0)st=S.msg;const se=$('status');const txt=st+(stage()&&!S.broken?` · damage ${stage()}/3`:'');if(se.textContent!==txt){se.textContent=txt;se.className='status'+(/SURGE|COOKED|MELTED|BURNED|BURST|Flameout|damage|destroyed|over-limit/i.test(txt)?' bad':'')}
+ $('apuLcd').textContent=`APU ${Math.round(S.apuN*100)}%${apuAvail()?' · bleed available':''} · ${needAir()?(airOK()?'start air ready':'start air needed'):'electric starter'}`;
+ $('iceLcd').textContent=`Inlet ice ${Math.round(S.ice*100)}% · oil ${Math.round(S.oilP)} psi ${Math.round(S.oilT)} °C${S.leak?' · LEAK':''}`;$('tvcV').textContent=(S.tvcA>0?'+':'')+S.tvcA+'°'+(S.out.side?' · '+(S.out.side/1e3).toFixed(1)+' kN side':'');
+ $('bBot1').disabled=S.bottles<2;$('bBot2').disabled=S.bottles<1;$('bHandle').textContent=S.handle?'FIRE handle — pulled':'FIRE handle — pull';
  $('bRepair').hidden=!(S.broken||S.dmg>0);const abl=S.ab&&!S.out.abOn?'Afterburner armed':'Afterburner';if($('bAB').textContent!==abl)$('bAB').textContent=abl;$('bAB').setAttribute('aria-pressed',S.ab||S.thr>1.02)}
 function sync(){const isR=ram(d.type),sh=d.type==='turboshaft';[['bStart',S.starter],['bIgn',S.ign],['bFuel',S.fuel],['bAB',S.ab||S.thr>1.02],['bRev',S.rev],['bFadec',S.fadec&&d.fadecFit],['bSnd',snd],['bTherm',thermal],['bNozAuto',!S.noz]].forEach(([id,v])=>$(id).setAttribute('aria-pressed',v));
  $('bStart').disabled=isR;$('bAB').disabled=!d.ab||shaftT(d.type)||isR;$('bRev').disabled=!d.rev||isR;$('bFadec').disabled=!d.fadecFit;$('bFadec').textContent=sh?'Governor':'FADEC';$('bAuto').textContent=isR?'Light up':'Auto start';$('bAB').textContent=S.ab&&!S.out.abOn?'Afterburner armed':'Afterburner';
  $('pitchRow').hidden=!shaftT(d.type);$('pitchLbl').textContent=sh?'Collective':'Prop pitch';$('pitchV').textContent=sh?Math.round(S.coll*100)+'%':S.gear+1;$('nozRow').hidden=isR||shaftT(d.type);$('abGate').style.visibility=d.ab&&!isR?'visible':'hidden';
- $('nozA').disabled=!S.noz;$('nozV').textContent='×'+(S.noz||d.throat).toFixed(2);
+ $('nozA').disabled=!S.noz;[['bApu',S.apuOn],['bCart',S.cart],['bAnti',S.antiIce],['bMoist',S.moist],['bHandle',S.handle],['bFails',S.fails]].forEach(([id,v])=>$(id).setAttribute('aria-pressed',v));$('tvcRow').hidden=!tvcOn();
+ $('ratings').innerHTML=Object.keys(RATINGS).map(k=>`<button data-rt="${k}" aria-pressed="${S.rating===k}" title="${RATINGS[k].n}">${k}</button>`).join('');$('nozV').textContent='×'+(S.noz||d.throat).toFixed(2);
  $('bDyno').textContent=test&&!test.contract?'Abort dyno':'Run dyno';$('engName').textContent=`${d.name||'Custom engine'} · ${TYPES[d.type]}`}
 function syncFC(){$('alt').value=fc.h;$('mach').value=fc.M;$('altV').textContent=fc.h.toFixed(1)+' km';$('machV').textContent=fc.M.toFixed(2);const o=[...$('amb').options].find(o=>+o.value===fc.dT);$('amb').value=o?o.value:'0'}
-function coldStart(){Object.assign(S,{autoFuel:false,dmg:0,broken:false,N:0,N1:0,Np:0,gov:null,lit:false,starter:false,ign:false,fuel:false,thr:0,fa:0,ab:false,rev:false,surge:0,noz:null,T4:atmo(fc.h,fc.dT).T,hist:[],flame:0});S.fadec=d.fadecFit;if(test)endTest('Test aborted — engine changed')}
+function coldStart(){Object.assign(S,{oilP:0,oilQty:1,leak:false,fire:0,fireT:0,bottles:2,handle:false,ice:0,bearing:0,hung:0,tvcA:0,birdT:0,autoAPU:false,autoFuel:false,dmg:0,broken:false,N:0,N1:0,Np:0,gov:null,lit:false,starter:false,ign:false,fuel:false,thr:0,fa:0,ab:false,rev:false,surge:0,noz:null,T4:atmo(fc.h,fc.dT).T,hist:[],flame:0});S.fadec=d.fadecFit;if(test)endTest('Test aborted — engine changed')}
 const specHTML=items=>items.map(([a,b,bad])=>`<div${bad?' class="bad"':''}><small>${a}</small><b>${b}</b></div>`).join('');
 $('fcPresets').innerHTML=FCP.map(([n],i)=>`<button data-f="${i}">${n}</button>`).join('');
 const enc=o=>{try{return btoa(unescape(encodeURIComponent(JSON.stringify(o))))}catch(e){return ''}},dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.trim()))));
@@ -983,7 +1326,7 @@ const tog=k=>()=>{initSound();S[k]=!S[k];sync()};
 $('bStart').onclick=()=>{if(!S.broken)tog('starter')()};$('bIgn').onclick=tog('ign');$('bFuel').onclick=tog('fuel');$('bFadec').onclick=()=>{if(d.fadecFit)tog('fadec')()};
 $('bAB').onclick=()=>{initSound();toggleAB()};$('bRev').onclick=()=>{initSound();toggleRev()};
 $('bSnd').onclick=()=>{initAudio();snd=!snd;try{ac&&ac.resume()}catch(e){}sync()};
-$('bTherm').onclick=()=>{thermal=!thermal;sync()};
+const togTherm=()=>{thermal=!thermal;const b3=document.querySelector(`[data-v3="${thermal?'thermal':'normal'}"]`);if(window.THREE&&b3)b3.click();sync()};$('bTherm').onclick=togTherm;
 $('bNozAuto').onclick=()=>{S.noz=S.noz?null:d.throat;$('nozA').value=Math.round((S.noz||d.throat)*100);sync()};
 $('nozA').oninput=e=>{if(S.noz){S.noz=+e.target.value/100;sync()}};
 $('bAuto').onclick=()=>{if(!snd){initAudio();snd=true;try{ac&&ac.resume()}catch(e){}}autoStart()};$('bStop').onclick=stop;
@@ -995,11 +1338,20 @@ $('runs').onclick=e=>{if(e.target.id==='bClr'){runs=[];store.set('ggf-runs',runs
 document.addEventListener('keydown',e=>{if(e.target.matches('input[type=text],textarea,select'))return;if(e.target.matches('input[type=range]')&&e.key.startsWith('Arrow'))return;const k=e.key;let h=true;
  if(k==='s'||k==='S'){if(!snd){initAudio();snd=true;try{ac.resume()}catch(_){}}autoStart()}else if(k==='x'||k==='X')stop();
  else if(k==='ArrowUp')setThr(S.thr*100+(e.shiftKey?1:5));else if(k==='ArrowDown')setThr(S.thr*100-(e.shiftKey?1:5));else if(k==='End')setThr(100);else if(k==='Home')setThr(0);
- else if(k==='PageUp'){initSound();toggleAB()}else if(k==='r'||k==='R'){initSound();toggleRev()}else if(k==='t'||k==='T'){thermal=!thermal}
+ else if(k==='PageUp'){initSound();toggleAB()}else if(k==='r'||k==='R'){initSound();toggleRev()}else if(k==='t'||k==='T'){togTherm()}
  else if(k==='e'||k==='E')setFC({M:Math.round((fc.M+.1)*100)/100});else if(k==='q'||k==='Q')setFC({M:Math.round((fc.M-.1)*100)/100});
  else if(k==='w'||k==='W')setFC({h:fc.h+.5});else if(k==='a'||k==='A')setFC({h:fc.h-.5});
  else if(k===']')pitch(1);else if(k==='[')pitch(-1);else h=false;
  if(h&&e.target.matches('input[type=range]')&&k.startsWith('Arrow'))return;if(h)e.preventDefault();sync()});
+
+/* systems panel */
+$('bApu').onclick=()=>{initSound();S.apuOn=!S.apuOn;sync()};$('bCart').onclick=()=>{S.cart=!S.cart;sync()};
+$('bAnti').onclick=()=>{S.antiIce=!S.antiIce;sync()};$('bMoist').onclick=()=>{S.moist=!S.moist;sync()};
+$('ratings').onclick=e=>{const b=e.target.closest('[data-rt]');if(b){S.rating=b.dataset.rt;sync()}};
+$('flex').oninput=e=>{S.flex=+e.target.value;$('flexV').textContent=S.flex+'%'};
+$('tvc').oninput=e=>{S.tvcA=+e.target.value;sync()};
+$('bHandle').onclick=()=>{initSound();pullHandle()};$('bBot1').onclick=()=>bottle(1);$('bBot2').onclick=()=>bottle(2);
+$('bBird').onclick=()=>{initSound();birdStrike()};$('bFails').onclick=()=>{S.fails=!S.fails;say(S.fails?'Random failures on: oil leaks and fuel-line fires can happen':'Random failures off',2.5);sync()};
 
 /* ================= LOOP ================= */
 let last=performance.now(),acc=0,uiAcc=0;
@@ -1007,7 +1359,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  try{for(let i=0;i<4;i++)step(dt/4);testStep(dt)}catch(e){console.error(e)}if(S.msgT>0)S.msgT-=dt;
  acc+=dt;if(acc>.1){acc=0;const dm=designMax();S.hist.push(d.type==='turboshaft'?(S.out.shpOut||0)/Math.max(1,dm.shp)*dm.wet:(S.out.thrust||0));if(S.hist.length>300)S.hist.shift();drawChart()}
  uiAcc+=dt;if(uiAcc>.05){uiAcc=0;updateUI()}
- try{draw(dt)}catch(e){console.error(e)}try{drawDials(dt)}catch(e){console.error(e)}try{audio(dt)}catch(e){console.error(e)}
+ try{const g3=try3D();if(g3)render3D(dt);else draw(dt)}catch(e){console.error(e)}try{drawDials(dt)}catch(e){console.error(e)}try{audio(dt)}catch(e){console.error(e)}
  if(!$('p-design').hidden){try{drawOffice()}catch(e){console.error(e)}}
  requestAnimationFrame(loop)}
 
@@ -1073,7 +1425,7 @@ function sheetHTML(){const s=STEPS[stepI].id,t=d.type,isR=ram(t);
  case 'noz':return `<p class="lead">The nozzle turns hot pressure into speed. The throat sets the back-pressure: smaller squeezes out more thrust but heats the turbine; larger runs cool and gives some thrust up.</p>
   ${sec('7.1','Nozzle shape')}${picks('noz',[{v:'conv',l:'Convergent',d:'Simple cone. Fine below about Mach 1.5.'},{v:'cd',l:'Convergent–divergent',d:'Expands the jet past sonic. Heavier, better when fast or with a burner.'}])}
   ${isR?'':sld('throat','Nozzle throat area',.7,1.3,.01,v=>'× '+(+v).toFixed(2),'Smaller raises back-pressure and turbine temperature and eats surge margin. Larger gives up thrust.')}
-  ${(t==='turbojet'||t==='turbofan')?togK('rev','Thrust reverser',t==='turbofan'?'Cascade reverser on the fan duct. Turns bypass air forward for braking.':'Clamshell buckets behind the nozzle.'):''}`;
+  ${(t==='turbojet'||t==='turbofan')?togK('rev','Thrust reverser',t==='turbofan'?'Cascade reverser on the fan duct. The sleeve slides back to uncover the cascades and turn bypass air forward.':'Clamshell buckets swing shut behind the nozzle.'):''}${(t==='turbojet'||t==='turbofan')?togK('chevrons','Noise-reducing chevrons','Saw-tooth edges on the nozzle mix the jet more gently: about 3 dB quieter for about half a percent of thrust.'):''}${(t==='turbojet'||t==='turbofan')&&d.noz==='cd'?sec('7.2','Thrust vectoring')+picks('tvc',[{v:'none',l:'Fixed nozzle',d:'Thrust goes straight back.'},{v:'pitch',l:'2D pitch vectoring',d:'Nozzle tilts up and down, F-22 style. Adds weight and cost.'},{v:'3d',l:'3D vectoring',d:'Axisymmetric nozzle that tilts any way, Su-35 and Su-47 style. Heaviest.'}]):(t==='turbojet'||t==='turbofan')?'<p class="help">Thrust vectoring needs a convergent–divergent nozzle.</p>':''}`;
  case 'ab':if(!(t==='turbojet'||t==='turbofan'))return na('Afterburners only fit turbojets and turbofans.');
   return `<p class="lead">Burn extra fuel behind the turbine for a big kick. Too rich and the liner burns through; too little nozzle opening and it chokes the turbine.</p>
   ${togK('ab','Afterburner fitted','Adds about a quarter to the weight. Light it in the test cell by pushing the throttle past the 100% gate.')}
@@ -1136,7 +1488,7 @@ office.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)r
  if(b.dataset.step!=null){stepI=+b.dataset.step;renderSheet();return}
  if(b.id==='stPrev'){stepI=Math.max(0,stepI-1);renderSheet();return}if(b.id==='stNext'){if(stepI<STEPS.length-1){stepI++;renderSheet()}else location.hash='contracts';return}
  if(b.dataset.n){const k=b.dataset.n,f=FMT[k],v=clamp(+getK(k)+(+b.dataset.d)*f.st,f.min,f.max);setK(k,+(Math.round(v/f.st)*f.st).toFixed(4));renderSheet();return}
- if(b.dataset.pk){const k=b.dataset.pk,cur=getK(k),v=typeof cur==='number'?+b.dataset.pv:b.dataset.pv;if(k==='type'&&v!==d.type){const base=PRESETS.find(p=>p.type===v);d=norm({...base,name:d.name,notes:d.notes,af:d.af});designChanged('type')}else setK(k,v);renderSheet();return}
+ if(b.dataset.pk){const k=b.dataset.pk,cur=getK(k),v=typeof cur==='number'?+b.dataset.pv:typeof cur==='boolean'?b.dataset.pv==='true':b.dataset.pv;if(k==='af.cat'&&v!==d.af.cat){const f=FRAMES.find(f=>f.af.cat===v);d.af={...AF0,...(f?f.af:{}),cat:v};designChanged('af');renderSheet();return}if(k==='type'&&v!==d.type){const base=PRESETS.find(p=>p.type===v);d=norm({...base,name:d.name,notes:d.notes,af:d.af});designChanged('type')}else setK(k,v);renderSheet();return}
  if(b.dataset.preset!=null){d=norm(PRESETS[b.dataset.preset]);designChanged('type');S.gear=2;if(ram(d.type)&&fc.M<minM(d))setFC({M:d.type==='scramjet'?6:3,h:d.type==='scramjet'?20:10});renderSheet();return}
  if(b.id==='toFan'){d=norm({...PRESETS.find(p=>p.name==='Bizjet cruiser'),name:d.name,notes:d.notes,af:d.af});designChanged('type');renderSheet();return}
  if(b.id==='mapReset'){d.map=[...DEF.map];designChanged('map');return}
@@ -1204,7 +1556,15 @@ ofDia.addEventListener('pointerup',()=>{if(mapDrag>0){mapDrag=-1;designChanged('
 
 /* ================= AIRFRAME + FLIGHT TEST ================= */
 const AFM={al:{n:'Al-Li alloy',d:'Light and cheap. Softens with heat, good to about Mach 2.2.',w:1,c:1,Tlim:400,g:7.5,q:70},ti:{n:'Titanium',d:'Heavy and very costly. Keeps its strength past Mach 3.',w:1.35,c:2.8,Tlim:720,g:9,q:95},cf:{n:'Carbon composite',d:'Lightest by far. The resin limits skin heat to about Mach 1.9.',w:.72,c:2.2,Tlim:380,g:9,q:65}};
+const CATS={fighter:{n:'Fighter / trainer',d:'Speed, climb and agility.',pay:'Weapons / pilot'},airliner:{n:'Airliner',d:'Narrowbody passenger jet.',pay:'Passengers and bags'},widebody:{n:'Widebody airliner',d:'Long-haul twin-aisle jet.',pay:'Passengers and bags'},cargo:{n:'Cargo freighter',d:'Heavy lifter with a big hold.',pay:'Cargo'},bizjet:{n:'Private jet',d:'Fast, high and comfortable.',pay:'Passengers and bags'},prop:{n:'Prop plane',d:'Commuter or utility turboprop.',pay:'Passengers / freight'},ag:{n:'Crop duster',d:'Topdressing and spraying, low and slow.',pay:'Hopper load'}};
+const MOUNTS={body:{n:'In the fuselage',d:'Buried in the body. Fighters and trainers.',max:2},wing:{n:'Under-wing pods',d:'On pylons under the wing. Airliners and freighters.',max:4},rear:{n:'Rear fuselage pods',d:'Either side of the tail. Business jets.',max:3},nose:{n:'Nose propeller',d:'Single turboprop in the nose. Crop dusters.',max:1}};
 const FRAMES=[
+ {n:'Narrowbody airliner',d:'Twin under-wing fans, swept low wing, about 150 seats.',af:{cat:'airliner',S:122,sweep:27,AR:9.5,taper:.24,wpos:.45,L:37.5,FD:3.95,fuel:18000,mat:'al',eng:2,mount:'wing',wingPos:'low',ttail:false,payload:15000,tail:'tail',tailA:25,tailSweep:30,fins:1,finA:18,cant:0}},
+ {n:'Widebody airliner',d:'Two big fans, twin aisles, long range. Needs about 300 kN per engine.',af:{cat:'widebody',S:430,sweep:33,AR:9.3,taper:.22,wpos:.45,L:63,FD:6,fuel:100000,mat:'al',eng:2,mount:'wing',wingPos:'low',ttail:false,payload:35000,tail:'tail',tailA:23,tailSweep:33,fins:1,finA:14,cant:0}},
+ {n:'Cargo freighter',d:'High wing, T-tail, four engines, 60 t hold.',af:{cat:'cargo',S:350,sweep:25,AR:7.8,taper:.3,wpos:.42,L:50,FD:6.5,fuel:55000,mat:'al',eng:4,mount:'wing',wingPos:'high',ttail:true,payload:60000,tail:'tail',tailA:25,tailSweep:30,fins:1,finA:20,cant:0}},
+ {n:'Private jet',d:'Rear-mounted twin engines and a T-tail.',af:{cat:'bizjet',S:45,sweep:30,AR:8,taper:.3,wpos:.48,L:20,FD:2.1,fuel:6500,mat:'al',eng:2,mount:'rear',wingPos:'low',ttail:true,payload:1200,tail:'tail',tailA:22,tailSweep:32,fins:1,finA:20,cant:0}},
+ {n:'Commuter prop',d:'Straight wing, twin turboprops, T-tail, 19 seats.',af:{cat:'prop',S:28,sweep:2,AR:10.5,taper:.5,wpos:.42,L:17.6,FD:1.8,fuel:1000,mat:'al',eng:2,mount:'wing',wingPos:'low',ttail:true,payload:1900,tail:'tail',tailA:22,tailSweep:10,fins:1,finA:20,cant:0}},
+ {n:'Crop duster',d:'Single nose turboprop, low straight wing, big hopper.',af:{cat:'ag',S:28,sweep:0,AR:7.5,taper:.7,wpos:.36,L:10,FD:1.3,fuel:500,mat:'al',eng:1,mount:'nose',wingPos:'low',ttail:false,payload:1500,tail:'tail',tailA:22,tailSweep:5,fins:1,finA:14,cant:0}},
  {n:'Stealth twin-fin (F-22 style)',d:'Diamond wing, big canted twin fins, tail. Supersonic and agile.',af:{S:78,sweep:42,AR:2.4,taper:.12,wpos:.55,L:19,FD:2.4,fuel:8000,mat:'cf',eng:2,tail:'tail',tailA:21,tailSweep:42,fins:2,finA:22,cant:28}},
  {n:'Single-engine stealth (F-35 style)',d:'Compact trapezoid wing, twin canted fins, one big engine.',af:{S:43,sweep:35,AR:2.7,taper:.2,wpos:.52,L:15.7,FD:2.2,fuel:8000,mat:'cf',eng:1,tail:'tail',tailA:22,tailSweep:40,fins:2,finA:18,cant:25}},
  {n:'Tailless delta (Mirage style)',d:'Big 60° delta, no tailplane, single fin. Fast and simple.',af:{S:41,sweep:58,AR:1.9,taper:0,wpos:.6,L:14.4,FD:1.6,fuel:3200,mat:'al',eng:1,tail:'none',tailA:0,tailSweep:45,fins:1,finA:16,cant:0}},
@@ -1214,31 +1574,32 @@ const FRAMES=[
 function airframe(){const a=d.af,g=9.81,m=AFM[a.mat]||AFM.al,eng=a.eng,rad=Math.PI/180;
  const b=Math.sqrt(a.AR*a.S),lam=a.taper,cr=2*a.S/(b*(1+lam)),ct=cr*lam,mac=2/3*cr*(1+lam+lam*lam)/(1+lam),tLE=Math.tan(a.sweep*rad);
  const tc4=tLE-(1-lam)/(a.AR*(1+lam)),sw4=Math.atan(tc4),cs=Math.cos(sw4),fwd=a.sweep<0,delta=lam<.15&&a.sweep>=45;
- const Deng=d.type==='turboprop'?d.D*1.4:d.type==='turboshaft'?d.D*1.6:d.D*1.08,engW=weight(d)*eng;
+ const Deng=d.type==='turboprop'?d.D*1.4:d.type==='turboshaft'?d.D*1.6:d.D*1.08,mount=MOUNTS[a.mount]?a.mount:'body',pod=mount==='wing'||mount==='rear',engW=weight(d)*eng*(pod?1.08:1);
  const Sh=a.tail==='none'?0:a.S*a.tailA/100,Sv=a.S*a.finA/100;
  const div=fwd?(a.mat==='cf'?1+Math.abs(a.sweep)/150:1+Math.abs(a.sweep)/35):1;
- const wingM=a.S*(16+2.4*a.AR)*(1+Math.abs(a.sweep)/120)*m.w*div,tailM=(Sh+Sv)*22*m.w*(a.fins===2?1.08:1),fusM=Math.PI*a.FD*a.L*20*m.w,empty=wingM+tailM+fusM+600+(eng===2?250:0),payload=600;
+ const wingM=a.S*(16+2.4*a.AR)*(1+Math.abs(a.sweep)/120)*(1+a.S/400)*m.w*div,tailM=(Sh+Sv)*22*m.w*(a.fins===2?1.08:1)*(a.ttail?1.06:1),fusM=Math.PI*a.FD*a.L*(14+5*a.FD)*m.w,empty=wingM+tailM+fusM+600+(eng-1)*250,payload=Math.max(0,+a.payload||0);
  const fuelCap=Math.PI*(a.FD/2)**2*a.L*.33*800+a.S*cr*.04*.5*800,fuel=Math.min(a.fuel,fuelCap),TOW=empty+engW+fuel+payload;
  // stability: tail and fin volume coefficients
  const yb=b/2*(1+2*lam)/(3*(1+lam)),rootLE=a.wpos*a.L-cr/2,xac=rootLE+tLE*yb+.25*mac;
  const xt=a.L*.88,xc=a.L*.16,armT=xt-xac,armC=xac-xc;
- const Vh=a.tail==='tail'?Sh*armT/(a.S*mac):a.tail==='canard'?Sh*armC/(a.S*mac):a.tail==='both'?Sh*.5*(armT+armC)/(a.S*mac):0;
+ const Vh=(a.ttail&&a.tail!=='canard'&&a.tail!=='none'?1.12:1)*(a.tail==='tail'?Sh*armT/(a.S*mac):a.tail==='none'?0:a.tail==='canard'?Sh*armC/(a.S*mac):Sh*.5*(armT+armC)/(a.S*mac));
  const Vv=Sv*Math.cos(a.cant*rad)*(a.L*.86-xac)/(a.S*b);
  const pitchOK=a.tail==='none'?delta:Vh>=.18&&xac<a.L*.85,yawOK=Vv>=.035;
- const fits=[[`Engine diameter (≤ ${(a.FD*(eng===2?.48:.9)).toFixed(2)} m)`,Deng.toFixed(2)+' m',Deng<=a.FD*(eng===2?.48:.9)],[`Engine mass (≤ 40% of take-off)`,Math.round(engW).toLocaleString()+' kg',engW<=TOW*.4],[`Fuel (≤ ${Math.round(fuelCap).toLocaleString()} kg tankage)`,Math.round(a.fuel).toLocaleString()+' kg',a.fuel<=fuelCap],
+ const dLim=mount==='body'?a.FD*(eng>=2?.48:.9):mount==='rear'?a.FD*.75:mount==='nose'?a.FD*.9:a.FD*(a.wingPos==='high'?1.5:1.15);
+ const fits=[[`Engine diameter (≤ ${dLim.toFixed(2)} m, ${MOUNTS[mount].n.toLowerCase()})`,Deng.toFixed(2)+' m',Deng<=dLim],[`Engines for this mount (≤ ${MOUNTS[mount].max}${mount==='wing'?', even':''})`,eng+'',eng<=MOUNTS[mount].max&&!(mount==='wing'&&eng%2)&&!(mount==='nose'&&!shaftT(d.type))],[`Engine mass (≤ 40% of take-off)`,Math.round(engW).toLocaleString()+' kg',engW<=TOW*.4],[`Fuel (≤ ${Math.round(fuelCap).toLocaleString()} kg tankage)`,Math.round(a.fuel).toLocaleString()+' kg',a.fuel<=fuelCap],
   [a.tail==='none'?'Pitch stability (tailless needs a delta: taper < 0.15, sweep ≥ 45°)':'Pitch stability (tail volume ≥ 0.18)',a.tail==='none'?(delta?'delta, elevons':'not a delta'):Vh.toFixed(2),pitchOK],['Yaw stability (fin volume ≥ 0.035)',Vv.toFixed(3),yawOK]];
  if(fwd)fits.push(['Wing divergence (forward sweep beyond 10° needs carbon composite)',AFM[a.mat].n,a.mat==='cf'||Math.abs(a.sweep)<=10]);
- const Swf=Math.PI*a.FD*a.L*.9,Sww=2.05*(a.S+Sh+Sv),Cf=.0032,CD0=Cf*(Swf+Sww)/a.S*1.1*(eng===2?1.08:1)*(a.fins===2?1.03:1);
+ const Swf=Math.PI*a.FD*a.L*.9,Sww=2.05*(a.S+Sh+Sv),Cf=.0032,CD0=(Cf*(Swf+Sww)/a.S*1.1*(mount==='body'&&eng===2?1.08:1)*(a.fins===2?1.03:1))+(pod?Cf*1.3*Math.PI*Deng*Deng*2.3*eng/a.S:0)+(mount==='nose'?.002:0);
  let e=clamp(1.78*(1-.045*Math.pow(a.AR,.68))-.64,.55,.9),K=1/(Math.PI*a.AR*e),CLmax=1.45*Math.sqrt(cs)+.15;
  if(fwd){CLmax+=.12;K*=.95}if(a.tail==='none')K*=1.12;if(a.tail==='canard')CLmax+=.1;if(a.tail==='both'){CLmax+=.15;K*=.97}if(delta)CLmax=Math.max(CLmax,1.15);
  const fin=a.L/a.FD,CDwPk=(18/(fin*fin))*(Math.PI*a.FD*a.FD/4)/a.S*1.5+.02*Math.pow(cs,2.5)*(delta?.7:1)+(Sh+Sv)/a.S*.004;
  const Mdd=CL=>clamp(.87/cs-.1/(cs*cs)-CL/(10*cs*cs*cs)+(delta?.03:0),.55,.99);
  const CDw=(M,CL)=>{const Mc=Mdd(CL)-.08;if(M<=Mc)return 0;if(M<1.2){const s=clamp((M-Mc)/(1.2-Mc));return CDwPk*(s*s*(3-2*s))*(1+.25*Math.sin(s*Math.PI))}return CDwPk*Math.pow(1.2/M,.5)};
  const CD=(M,CL)=>CD0*(M>1?1.15:1)+K*CL*CL+CDw(M,CL);
- const rho0=1.225,Vs=Math.sqrt(2*TOW*g/(rho0*a.S*CLmax));
+ const flaps=(a.cat||'fighter')!=='fighter',CLto=CLmax+(flaps?.75*cs:0),rho0=1.225,Vs=Math.sqrt(2*TOW*g/(rho0*a.S*CLto));
  const at11=atmo(11,0),Mskin=Math.sqrt(Math.max(0,((m.Tlim)/(at11.T*.92)-1)/.2)),Mq=Math.sqrt(m.q*1000*2/(1.4*at11.p)),Mlim=Math.min(Mskin,Mq*1.6,4);
  const cst=(wingM+fusM+tailM)*1.4*m.c+cost(d)*eng;
- return {a,TOW,empty,engW,fuel,fuelCap,fits,CD0,K,e,CLmax,Mdd,CD,CDw,Vs,b,cr,ct,mac,tLE,sw4,Mlim,Mskin,m,eng,cost:cst,wingM,fusM,tailM,payload,Sh,Sv,Vh,Vv,stable:pitchOK&&yawOK,xac,rootLE,fwd,delta}}
+ return {flaps,CLto,mount,pod,Deng,a,TOW,empty,engW,fuel,fuelCap,fits,CD0,K,e,CLmax,Mdd,CD,CDw,Vs,b,cr,ct,mac,tLE,sw4,Mlim,Mskin,m,eng,cost:cst,wingM,fusM,tailM,payload,Sh,Sv,Vh,Vv,stable:pitchOK&&yawOK,xac,rootLE,fwd,delta}}
 
 function perfAt(A,h,M,ab,W){const at=atmo(h,0),V=Math.max(1,M*at.a),q=.5*at.rho*V*V,CL=W*9.81/(q*A.a.S),D=q*A.a.S*A.CD(M,CL);let Th=0,ff=0;
  if(!ram(d.type)){const o=cycle(d,topN(d),T4cap(d),ab,{h,M,dT:0},S.gear);Th=Math.max(0,o.thrust)*A.eng;ff=o.fuel*A.eng;if(d.type==='turboshaft'){Th=Math.min(o.shp*745.7*.7/Math.max(V,30),o.shp*745.7*.7/30);}}
@@ -1251,25 +1612,25 @@ function afPerf(){const A=airframe(),Wm=A.TOW-A.fuel*.5,dry=topSpeed(A,11,false,
 function airframeHTML(){const A=airframe(),P_=afPerf(),r=v=>Math.round(v).toLocaleString(),a=d.af;
  const row=(l,v,ok)=>`<li><span>${l}</span><b class="${ok==null?'':ok?'okc':'bad'}">${ok==null?'':ok?'✓ ':'✗ '}${v}</b></li>`;
  return `<p class="lead">Design an aircraft around the engine: wing, tail, fins, fuselage, fuel, structure and engine mount. Everything updates live, and the flight test flies it from brake release to top speed.</p>
- ${sec('12.0','Start from a frame')}<div class="picks">${FRAMES.map((f,i)=>`<button class="pick" data-frame="${i}"><b>${f.n}</b><small>${f.d}</small></button>`).join('')}</div>
+ ${sec('12.0','Aircraft type')}${picks('af.cat',Object.entries(CATS).map(([k,c])=>({v:k,l:c.n,d:c.d})))}${sec('12.0b','Start from a frame')}<div class="picks">${FRAMES.map((f,i)=>`<button class="pick" data-frame="${i}"><b>${f.n}</b><small>${f.d}</small></button>`).join('')}</div>
  <div class="two2" style="margin-top:8px"><div>
-  ${sec('12.1','Wing')}${sld('af.S','Wing area',8,150,1,fx(0,'m²'),'')}${sld('af.sweep','Leading-edge sweep',-45,70,1,v=>v<0?Math.abs(Math.round(v))+'° forward':Math.round(v)+'° back','Back-sweep delays the drag rise near Mach 1. Forward sweep does too, and keeps the ailerons working at high angles of attack — but the wing wants to twist off unless it is carbon composite.')}
-  ${sld('af.AR','Aspect ratio',1.5,10,.1,fx(1),'Long thin wings glide and turn well; short stubby ones are light and slick when fast.')}${sld('af.taper','Taper (tip ÷ root chord)',0,1,.02,fx(2),'0 makes a pointed delta. Low taper with sweep makes a diamond like the F-22.')}${sld('af.wpos','Wing position along the body',.3,.75,.01,v=>Math.round(v*100)+' %','Further aft suits deltas and canards. The tail needs room behind the wing to work.')}
+  ${sec('12.1','Wing')}${sld('af.S','Wing area',8,500,1,fx(0,'m²'),'')}${sld('af.sweep','Leading-edge sweep',-45,70,1,v=>v<0?Math.abs(Math.round(v))+'° forward':Math.round(v)+'° back','Back-sweep delays the drag rise near Mach 1. Forward sweep does too, and keeps the ailerons working at high angles of attack — but the wing wants to twist off unless it is carbon composite.')}
+  ${sld('af.AR','Aspect ratio',1.5,14,.1,fx(1),'Long thin wings glide and turn well; short stubby ones are light and slick when fast.')}${sld('af.taper','Taper (tip ÷ root chord)',0,1,.02,fx(2),'0 makes a pointed delta. Low taper with sweep makes a diamond like the F-22.')}${sld('af.wpos','Wing position along the body',.3,.75,.01,v=>Math.round(v*100)+' %','Further aft suits deltas and canards. The tail needs room behind the wing to work.')}
   ${sec('12.2','Tail')}${picks('af.tail',[{v:'tail',l:'Conventional tail',d:'Tailplane at the back. Stable and simple.'},{v:'canard',l:'Canards',d:'Foreplanes ahead of the wing. They lift instead of push down.'},{v:'both',l:'Canards + tail',d:'Three surfaces. Most lift and agility, more weight.'},{v:'none',l:'Tailless',d:'No tailplane — only works on a delta wing.'}])}
   ${a.tail!=='none'?sld('af.tailA','Tailplane / canard area',4,40,1,v=>Math.round(v)+' % of wing','Bigger surfaces give more pitch authority, at a cost in drag and weight.')+sld('af.tailSweep','Tailplane sweep',0,65,1,fx(0,'°'),''):''}
-  ${sec('12.3','Vertical fins')}${picks('af.fins',[{v:1,l:'Single fin',d:'One fin on the centreline. Light and simple.'},{v:2,l:'Twin fins',d:'Two fins, often canted. Keeps working at high angle of attack.'}])}
+  ${a.tail==='tail'||a.tail==='both'?picks('af.ttail',[{v:false,l:'Low tail',d:'Tailplane on the fuselage.'},{v:true,l:'T-tail',d:'On top of the fin, out of the wing and engine wash. Needs a stronger fin.'}]):''}${sec('12.3','Vertical fins')}${picks('af.fins',[{v:1,l:'Single fin',d:'One fin on the centreline. Light and simple.'},{v:2,l:'Twin fins',d:'Two fins, often canted. Keeps working at high angle of attack.'}])}
   ${sld('af.finA','Total fin area',4,40,1,v=>Math.round(v)+' % of wing','Too little and the aircraft weathervanes badly or departs.')}${a.fins===2?sld('af.cant','Fin cant',0,45,1,fx(0,'° outward'),'Canting the fins hides them from radar but each degree takes away some yaw authority.'):''}
-  ${sec('12.4','Fuselage and fuel')}${sld('af.L','Fuselage length',5,45,.5,fx(1,'m'),'')}${sld('af.FD','Fuselage diameter',.6,5,.05,fx(2,'m'),'')}${sld('af.fuel','Fuel',200,40000,100,v=>r(v)+' kg','A long slim body has low supersonic drag. A wide one carries more fuel and bigger engines.')}
-  ${sec('12.5','Structure')}${picks('af.mat',Object.entries(AFM).map(([k,m])=>({v:k,l:m.n,d:m.d})))}
-  ${sec('12.6','Engines')}${picks('af.eng',[{v:1,l:'Single engine',d:'One engine in the fuselage. Simple and light.'},{v:2,l:'Twin engine',d:'Two side by side. Twice the thrust, each gets half the room.'}])}
+  ${sec('12.4','Fuselage and fuel')}${sld('af.L','Fuselage length',5,75,.5,fx(1,'m'),'')}${sld('af.FD','Fuselage diameter',.6,7,.05,fx(2,'m'),'')}${sld('af.fuel','Fuel',200,160000,100,v=>r(v)+' kg','A long slim body has low supersonic drag. A wide one carries more fuel and bigger engines.')}
+  ${sld('af.payload',CATS[a.cat||'fighter'].pay,0,120000,50,v=>r(v)+' kg'+(['airliner','widebody','bizjet','prop'].includes(a.cat)?' · about '+Math.floor(v/100)+' seats':''),'Passengers are counted at 100 kg each with bags. Payload adds weight, so it costs take-off run, climb and range.')}${sec('12.5','Structure')}${picks('af.mat',Object.entries(AFM).map(([k,m])=>({v:k,l:m.n,d:m.d})))}
+  ${picks('af.wingPos',[{v:'low',l:'Low wing',d:'Under the cabin. Airliners and fighters.'},{v:'mid',l:'Mid wing',d:'Through the body. Lowest drag, eats cabin space.'},{v:'high',l:'High wing',d:'Over the cabin. Freighters and turboprops — clears the ground for big engines and rough strips.'}])}${sec('12.6','Engines')}${picks('af.mount',Object.entries(MOUNTS).map(([k,m])=>({v:k,l:m.n,d:m.d+' Up to '+m.max+'.'})))}${picks('af.eng',[1,2,3,4].map(n=>({v:n,l:['Single','Twin','Three','Four'][n-1]+' engine'+(n>1?'s':''),d:['One engine. Simple and light.','Two engines. The most common setup.','Three engines, as on old trijets and some business jets.','Four engines for the heaviest freighters and airliners.'][n-1]})))}
  </div><div>
   <div class="seg" style="margin:4px 0 10px"><button class="go" id="ftRun" ${ram(d.type)?'disabled':''}>${ft&&ft.anim?'Flying…':'Flight test this aircraft'}</button><button id="afReset">Reset airframe</button></div>
   ${ram(d.type)?'<p class="help">Ramjet and scramjet aircraft need a rocket booster to get going, so they can\'t take off for a flight test. Try a turbo engine.</p>':''}
   ${ftResultsHTML()}
   ${sec('12.7','Fit and stability')}<ul class="kv">${A.fits.map(f=>row(f[0],f[1],f[2])).join('')}</ul>
-  ${sec('12.8','Mass')}<ul class="kv">${row('Wing · tail and fins',r(A.wingM)+' · '+r(A.tailM)+' kg')}${row('Airframe, empty',r(A.empty)+' kg')}${row('Engines',r(A.engW)+' kg')}${row('Fuel',r(A.fuel)+' kg')}${row('Take-off mass',r(A.TOW)+' kg')}${row('Wing loading',r(A.TOW/a.S)+' kg/m²')}${row('Thrust/weight',P_.TWd.toFixed(2)+' dry'+(d.ab?' · '+P_.TWw.toFixed(2)+' reheat':''))}${row('Span · stall speed',A.b.toFixed(1)+' m · '+Math.round(A.Vs*1.944)+' kt')}${row('Cost, airframe + engines',money(A.cost))}</ul>
+  ${sec('12.8','Mass')}<ul class="kv">${row('Wing · tail and fins',r(A.wingM)+' · '+r(A.tailM)+' kg')}${row('Airframe, empty',r(A.empty)+' kg')}${row('Engines',r(A.engW)+' kg')}${row('Fuel',r(A.fuel)+' kg')}${row('Take-off mass',r(A.TOW)+' kg')}${row('Wing loading',r(A.TOW/a.S)+' kg/m²')}${row('Thrust/weight',P_.TWd.toFixed(2)+' dry'+(d.ab?' · '+P_.TWw.toFixed(2)+' reheat':''))}${row('Span · stall speed'+(A.flaps?' (flaps down)':''),A.b.toFixed(1)+' m · '+Math.round(A.Vs*1.944)+' kt')}${row('Cost, airframe + engines',money(A.cost))}</ul>
   ${sec('12.9','Aerodynamics')}<ul class="kv">${row('Quarter-chord sweep',Math.round(A.sw4*180/Math.PI)+'°'+(A.fwd?' (forward)':'')+(A.delta?' · delta':''))}${row('Zero-lift drag CD0',A.CD0.toFixed(4))}${row('Induced drag K · Oswald e',A.K.toFixed(3)+' · '+A.e.toFixed(2))}${row('Max lift CL · L/D at M0.9 5 km',A.CLmax.toFixed(2)+' · '+P_.LD.toFixed(1))}${row('Drag-rise Mach (CL 0.2)',A.Mdd(.2).toFixed(2))}</ul>
-  ${sec('12.10','Performance with this engine')}<ul class="kv">${row('Supercruise (above Mach 1 dry)',P_.dry>1?'Yes, Mach '+P_.dry.toFixed(2):'No',P_.dry>1)}${row('Top speed at 11 km',P_.wet?'Mach '+Math.min(P_.wet,A.Mlim).toFixed(2)+(d.ab?' with reheat':''):'Can\'t hold level flight',P_.wet>0)}${row('Climb rate, M0.9 at 5 km',Math.round(P_.Ps)+' m/s'+(d.ab?' · '+Math.round(P_.Psw)+' reheat':''))}${row('Load limit · dynamic pressure',A.m.g+' g · '+A.m.q+' kPa')}${row('Skin-heat speed limit',`Mach ${A.Mskin.toFixed(1)} · ${A.m.Tlim-273} °C`)}</ul>
+  ${missionHTML(A)}${sec('12.10','Performance with this engine')}<ul class="kv">${row('Supercruise (above Mach 1 dry)',P_.dry>1?'Yes, Mach '+P_.dry.toFixed(2):'No',P_.dry>1)}${row('Top speed at 11 km',P_.wet?'Mach '+Math.min(P_.wet,A.Mlim).toFixed(2)+(d.ab?' with reheat':''):'Can\'t hold level flight',P_.wet>0)}${row('Climb rate, M0.9 at 5 km',Math.round(P_.Ps)+' m/s'+(d.ab?' · '+Math.round(P_.Psw)+' reheat':''))}${row('Load limit · dynamic pressure',A.m.g+' g · '+A.m.q+' kPa')}${row('Skin-heat speed limit',`Mach ${A.Mskin.toFixed(1)} · ${A.m.Tlim-273} °C`)}</ul>
  </div></div>`}
 
 function drawPlan(g,W,H){g.fillStyle='#0f1311';g.fillRect(0,0,W,H);grid(g,W,H);const A=airframe(),a=A.a,b=A.b,rad=Math.PI/180;
@@ -1287,14 +1648,18 @@ function drawPlan(g,W,H){g.fillStyle='#0f1311';g.fillRect(0,0,W,H);grid(g,W,H);c
  g.fillStyle='rgba(94,224,240,.25)';g.beginPath();g.ellipse(X(a.L*.17),Y(0),a.L*.06*sc,r*.45*sc,0,0,7);g.fill();
  // engines
  const el=Math.min(a.L*.35,d.D*4.5+1),ed=Math.min(a.FD*.9,d.D*1.08);g.strokeStyle=A.fits[0][2]?'#5ee0f0':'#ff6b5e';g.fillStyle='rgba(94,224,240,.18)';
- (a.eng===2?[-1,1]:[0]).forEach(s=>{const oy=s*a.FD*.24,h=(a.eng===2?Math.min(ed,a.FD*.46):ed);g.beginPath();g.rect(X(a.L-el-.2),Y(oy-h/2),el*sc,h*sc);g.fill();g.stroke()});
+ {const mt=A.mount,n=a.eng,pl=[];if(mt==='body'){(n>=2?[-1,1]:[0]).forEach(s_=>pl.push([a.L-el-.2,s_*(n>=2?a.FD*.24:0),el,n>=2?Math.min(ed,a.FD*.46):ed]))}
+  else if(mt==='rear'){const L2=Math.min(d.D*3+1,a.L*.22),D2=Math.min(A.Deng,a.FD*.8);[-1,1].slice(0,Math.min(2,n)).forEach(s_=>pl.push([a.L*.7,s_*(a.FD/2+D2/2+.2),L2,D2]));if(n===3)pl.push([a.L*.72,0,L2,D2*.9])}
+  else if(mt==='nose'){pl.push([-.25,0,Math.max(.25,a.L*.03),Math.min(Math.max(d.D*2.6,2),a.L*.3)])}
+  else{const L2=Math.max(d.D*2.6,1.4),stations=n>=4?[.35,.65]:[.35];for(const s_ of[-1,1])stations.slice(0,n>=2?stations.length:0).forEach(f=>{const y=s_*(a.FD/2+(b/2-a.FD/2)*f),le=A.rootLE+Math.tan(a.sweep*rad)*Math.abs(y);pl.push([le-L2*.7,y,L2,A.Deng])});if(n===1||n===3)pl.push([a.L*.82,0,L2,Math.min(A.Deng,a.FD*.7)])}
+  pl.forEach(([x,y,l,h])=>{g.beginPath();g.rect(X(x),Y(y-h/2),l*sc,h*sc);g.fill();g.stroke()})}
  // fins seen from above (cant shows as width)
  const finH=Math.sqrt(A.Sv/a.fins*1.4),finC=A.Sv/a.fins/finH,fx0=a.L*.97-finC*1.3;g.fillStyle='rgba(232,185,35,.35)';g.strokeStyle='#e8b923';
  (a.fins===2?[-1,1]:[0]).forEach(s=>{const y0=s*r*.75,w=Math.max(.06,finH*Math.sin(a.cant*rad))*s||.06,sw_=Math.tan(Math.max(a.tailSweep,30)*rad)*finH*Math.cos(a.cant*rad);g.beginPath();g.moveTo(X(fx0),Y(y0));g.lineTo(X(fx0+sw_),Y(y0+(a.fins===2?w:0)-(a.fins===1?.06:0)));g.lineTo(X(fx0+sw_+finC*.4),Y(y0+(a.fins===2?w:0)+(a.fins===1?.06:0)));g.lineTo(X(fx0+finC),Y(y0));g.closePath();g.fill();g.stroke()});
  // fuel and centre of lift
  g.strokeStyle='#e8b923';g.setLineDash([5,4]);const fl=clamp(A.fuel/A.fuelCap,.05,1)*a.L*.4;g.strokeRect(X(a.L*.24),Y(-r*.55),fl*sc,r*1.1*sc);g.setLineDash([]);
  g.fillStyle=A.stable?'#63e08b':'#ff6b5e';g.beginPath();g.arc(X(A.xac),Y(0),5,0,7);g.fill();
- T(g,`Wing ${a.S} m² · ${a.sweep<0?Math.abs(a.sweep)+'° forward':a.sweep+'°'} · AR ${a.AR.toFixed(1)} · ${a.tail==='none'?'tailless':a.tail==='both'?'canard + tail':a.tail} · ${a.fins===2?'twin fins':'single fin'}`,12,20,12,'#e8b923','left');
+ T(g,`${CATS[a.cat||'fighter'].n} · ${a.eng}× ${MOUNTS[A.mount].n.toLowerCase()}${a.ttail?' · T-tail':''}`,12,38,12,'#9ba39d','left');T(g,`Wing ${a.S} m² · ${a.sweep<0?Math.abs(a.sweep)+'° forward':a.sweep+'°'} · AR ${a.AR.toFixed(1)} · ${a.tail==='none'?'tailless':a.tail==='both'?'canard + tail':a.tail} · ${a.fins===2?'twin fins':'single fin'}`,12,20,12,'#e8b923','left');
  T(g,`Span ${b.toFixed(1)} m · length ${a.L} m · ${AFM[a.mat].n}`,12,H-10,12,'#9ba39d','left');T(g,A.stable?'● lift centre · stable':'● lift centre · UNSTABLE',W-12,H-10,12,A.stable?'#63e08b':'#ff6b5e','right')}
 
 function drawDrag(g,W,H){g.fillStyle='#0f1311';g.fillRect(0,0,W,H);grid(g,W,H);const A=airframe(),X=M=>40+(M-.3)/(2.7)*(W-60);let mx=.01;const pts=[];for(let M=.3;M<=3.001;M+=.02){const v=A.CD0*(M>1?1.15:1)+A.CDw(M,.2);pts.push([M,v]);mx=Math.max(mx,v)}
@@ -1303,12 +1668,12 @@ function drawDrag(g,W,H){g.fillStyle='#0f1311';g.fillRect(0,0,W,H);grid(g,W,H);c
  [.5,1,1.5,2,2.5,3].forEach(m=>T(g,'M'+m,X(m),H-10,11,'#9ba39d'));T(g,'CD '+(mx).toFixed(3),8,16,11,'#9ba39d','left')}
 let ft=null;
 function runFlightTest(){if(ram(d.type))return;const A=airframe(),g=9.81,pts=[];let W=A.TOW,fuel=A.fuel,t=0,h=0,M=0,x_=0,V=0,phase='Take-off roll',res={};
- const at0=atmo(0,0),Vlof=A.Vs*1.2,ab=d.ab;if(!A.stable)res.fail=A.fits.slice(3).find(f=>!f[2])[0].startsWith('Pitch')?'Departed in pitch right after lift-off — needs more tail or a delta wing':A.fits.slice(3).find(f=>!f[2])[0].startsWith('Yaw')?'Departed in yaw — needs more fin area':'Wing twisted off in the first turn — forward sweep needs carbon composite';
+ const at0=atmo(0,0),Vlof=A.Vs*1.2,ab=d.ab;if(!A.fits[1][2])res.fail='That many engines won\'t fit this mount — check the Engines section';else if(!A.stable)res.fail=A.fits.slice(4).find(f=>!f[2])[0].startsWith('Pitch')?'Departed in pitch right after lift-off — needs more tail or a delta wing':A.fits.slice(4).find(f=>!f[2])[0].startsWith('Yaw')?'Departed in yaw — needs more fin area':'Wing twisted off in the first turn — forward sweep needs carbon composite';
  // take-off roll
  while(!res.fail&&V<Vlof&&t<240){const p=perfAt(A,0,Math.max(V/at0.a,.01),ab,W),qS=.5*at0.rho*V*V*A.a.S,Dg=qS*(A.CD0+A.K*.04+.012),acc=(p.T-Dg-.03*Math.max(0,W*g-qS*.4))/W;if(acc<=.05){res.fail='Not enough thrust to take off';break}V+=acc;x_+=V;fuel-=p.ff;W-=p.ff;t+=1;pts.push([t,0,V/at0.a,'Take-off roll'])}
  res.roll=x_;
  if(!res.fail){// climb to 11 km at best of M0.6–0.9
-  const Mc=clamp(topSpeed(A,5,false,W)*.85,.45,.9);let stall=0;
+  const Mc=clamp(topSpeed(A,5,false,W)*.85,shaftT(d.type)?.25:.45,.9);let stall=0;
   while(h<11000&&t<3600&&fuel>0){const hk=h/1000,p=perfAt(A,hk,Mc,false,W),Ps=(p.T-p.D)*p.V/(W*g);if(Ps<1.5){stall++;if(stall>5){res.ceiling=h;break}}h+=Math.max(0,Ps)*5;fuel-=p.ff*5;W-=p.ff*5;t+=5;pts.push([t,h,Mc,'Climb'])}
   res.tClimb=h>=11000?t:null;if(!res.ceiling)res.ceiling=h;
   // accelerate at the top
@@ -1328,6 +1693,13 @@ function drawFlight(g,W,H){const P=ft.pts;if(!P.length){ft.anim=false;return}con
  T(g,`${cur[3]} · ${(cur[1]/1000).toFixed(1)} km · Mach ${cur[2].toFixed(2)} · ${Math.round(cur[0]/60)}:${String(Math.round(cur[0]%60)).padStart(2,'0')}`,W/2,22,14,'#ffd9a8');
  T(g,'— altitude',W-140,H-8,11,'#e8b923','left');T(g,'- - Mach',W-70,H-8,11,'#5ee0f0','left');
  if(k>=1&&ft.anim){ft.anim=false;renderSheet()}}
+function missionHTML(A){const a=A.a,c=a.cat||'fighter',r=v=>Math.round(v).toLocaleString(),row=(l,v,ok)=>`<li><span>${l}</span><b${ok===false?' class="bad"':''}>${v}</b></li>`,res=ft&&!ft.anim&&ft.res&&!ft.res.fail?ft.res:null;let rows='';
+ const seats=Math.floor(A.payload/100);
+ if(['airliner','widebody','bizjet','prop'].includes(c)){rows=row('Seats (100 kg each with bags)',r(seats))+row('Range with full cabin',res&&res.range?r(res.range)+' km':'Run a flight test')+(res&&res.range&&seats?row('Fuel per seat per 100 km',(A.fuel/0.8/seats/(res.range/100)).toFixed(2)+' L (full tanks over the range)'):'')}
+ else if(c==='cargo'){rows=row('Cargo',(A.payload/1000).toFixed(1)+' t')+row('Range with full hold',res&&res.range?r(res.range)+' km':'Run a flight test')+(res&&res.range?row('Work per trip',r(A.payload/1000*res.range)+' tonne-km'):'')}
+ else if(c==='ag'){const ha=A.payload/250,V=Math.max(A.Vs*1.6,40),swath=Math.max(12,A.b*1.1),work=swath*V*3600/1e4;rows=row('Hopper load',r(A.payload)+' kg')+row('Topdressing per load (250 kg/ha)',ha.toFixed(1)+' ha')+row('Working speed · swath',Math.round(V*3.6)+' km/h · '+Math.round(swath)+' m')+row('Time to empty the hopper',Math.max(1,Math.round(ha/work*60))+' min')+row('Low and slow (stall under 135 km/h)',Math.round(A.Vs*3.6)+' km/h',A.Vs*3.6<135)}
+ else rows=row('Payload',r(A.payload)+' kg');
+ return `${sec('12.9b','Mission · '+CATS[c].n)}<ul class="kv">${rows}</ul>`}
 function ftResultsHTML(){if(!ft)return '';const r=ft.res,row=(l,v)=>`<li><span>${l}</span><b>${v}</b></li>`;
  return `${sec('Flight test','Results')}<ul class="kv">${r.fail?row('Result','<span class="bad">'+r.fail+'</span>'):row('Take-off roll',Math.round(r.roll).toLocaleString()+' m')+row('Time to 11 km',r.tClimb?Math.floor(r.tClimb/60)+' min '+Math.round(r.tClimb%60)+' s':'Ceiling '+(r.ceiling/1000).toFixed(1)+' km')+row('Top speed',r.top?'Mach '+r.top.toFixed(2)+' · '+Math.round(r.top*atmo(11,0).a*3.6).toLocaleString()+' km/h'+(r.limited?' (structure limit)':''):'—')+row('Cruise range',r.range?Math.round(r.range).toLocaleString()+' km':'—')+row('Fuel used on the test',Math.round(r.fuelUsed||0).toLocaleString()+' kg')}</ul>`}
 

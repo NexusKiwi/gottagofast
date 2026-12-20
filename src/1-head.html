@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gotta Go Fast — Engine Test Cell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Big+Shoulders+Stencil+Display:wght@800&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE: gritty industrial — a concrete engine test cell at night, loud and hot.
+   IDEA: the control room: blast window onto the bay, steel console with dials and annunciators.
+   PICTURE: live cutaway engine on its stand under floodlights, plume roaring into the exhaust collector.
+   COLOUR and TYPE: wet concrete greys, hazard yellow trim, flame orange; Big Shoulders (stencil) + Barlow.
+   LAYOUT: bay full width, console beneath, flight condition, then tabbed design office / contracts / envelope / dyno. */
+:root{color-scheme:dark;--bg:#121413;--plate:#232826;--plate2:#2c322f;--ink:#ebe8df;--mute:#9ba39d;--line:#3b433f;--hz:#e8b923;--hot:#ff6a1a;--red:#ff3b2f;--grn:#63e08b;--amb:#ffb02e}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg) radial-gradient(1200px 500px at 50% -10%,#232826,transparent);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.05;text-wrap:balance}
+h1{font:800 clamp(34px,5vw,52px)/1 "Big Shoulders Stencil Display","Big Shoulders Display","Barlow Condensed",sans-serif;letter-spacing:.02em}
+h3{font:700 15px "Barlow Condensed",sans-serif;color:var(--mute);margin:0 0 10px;padding-left:14px}
+.wrap{max-width:1360px;margin:0 auto;padding:0 max(3vw,12px)}
+.hz{height:9px;background:repeating-linear-gradient(-45deg,var(--hz) 0 12px,#141414 12px 24px);opacity:.9}
+.hd{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;padding-top:16px;padding-bottom:12px}
+.sub{margin:4px 0 0;color:var(--mute)}
+.rep{text-align:right;font-family:"Barlow Condensed",sans-serif}.rep b{display:block;font:800 30px "Big Shoulders Display","Barlow Condensed",sans-serif;color:var(--hz)}.rep span{color:var(--mute);font-size:14px}
+.bay{position:relative;aspect-ratio:2.3/1;border:2px solid #000;border-radius:6px;overflow:hidden;background:#111;box-shadow:0 0 0 6px #1c201e,0 10px 30px #000}
+.bay canvas{position:absolute;inset:0;width:100%;height:100%}
+.status{position:absolute;left:12px;top:10px;font:700 19px "Barlow Condensed",sans-serif;padding:3px 10px;border-radius:4px;background:rgba(10,12,11,.75);border:1px solid #000}
+.status.bad{background:var(--red);color:#fff;animation:blink .5s steps(2) infinite}
+.big{position:absolute;right:12px;top:10px;text-align:right;font-family:"Share Tech Mono",monospace;background:rgba(5,9,7,.8);border:1px solid #000;padding:6px 12px;border-radius:4px;color:#ffd9a8}
+.big b{font-size:clamp(26px,3.4vw,40px);display:block;line-height:1;font-weight:400}.big span{color:#a3907a;font-size:14px;white-space:nowrap}
+.testbadge{position:absolute;left:12px;bottom:10px;font:700 16px "Barlow Condensed",sans-serif;background:var(--hz);color:#111;padding:3px 10px;border-radius:3px}
+@keyframes blink{50%{opacity:.55}}
+.console{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.1fr);gap:14px;margin-top:20px}
+.plate{background:linear-gradient(180deg,var(--plate2),var(--plate));border:1px solid #000;border-radius:8px;padding:14px;position:relative;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 3px 0 #000}
+.plate::before,.plate::after{content:'';position:absolute;top:8px;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#9aa19d,#2a2e2c 70%)}
+.plate::before{left:8px}.plate::after{right:8px}
+.dials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dials canvas{width:100%;aspect-ratio:1;display:block}
+.ann{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.ann div{font:700 12px "Barlow Condensed",sans-serif;letter-spacing:.03em;text-align:center;padding:7px 2px;border-radius:3px;background:#121513;color:#4d5650;border:1px solid #000;white-space:nowrap;overflow:hidden}
+.ann .g{background:#163a23;color:#8dffb2;box-shadow:0 0 12px rgba(99,224,139,.35)}.ann .a{background:#3e2c08;color:#ffcd6b;box-shadow:0 0 12px rgba(255,176,46,.35)}.ann .r{background:#4a0f0b;color:#ff8d84;box-shadow:0 0 14px rgba(255,59,47,.5);animation:blink .5s steps(2) infinite}
+.lcd{font:15px/1.5 "Share Tech Mono",monospace;background:#08100b;color:#9dffb8;border:1px solid #000;border-radius:4px;padding:8px 10px;margin-top:10px;display:grid;grid-template-columns:auto auto;gap:0 12px;box-shadow:inset 0 0 18px rgba(0,0,0,.8)}
+.lcd span{color:#6a9d7a}.lcd b{font-weight:400;text-align:right;white-space:nowrap}
+#chart{width:100%;height:64px;display:block;margin-top:10px;background:#08100b;border:1px solid #000;border-radius:4px}
+.ctlgrid{display:grid;grid-template-columns:minmax(0,1fr) 164px;gap:12px}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-content:start}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 10px;border-radius:5px;border:1px solid #000;background:linear-gradient(180deg,#3d4440,#262b28);cursor:pointer;font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.03em;color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 0 #000}
+button:active{transform:translateY(1px)}
+button[aria-pressed=true]{background:linear-gradient(180deg,#5c4512,#3a2b0a);color:#ffd98a;box-shadow:inset 0 0 12px rgba(255,176,46,.35),0 2px 0 #000}
+button.go{background:linear-gradient(180deg,#ff7d33,#c8470c);color:#1b0b02}button.kill{background:linear-gradient(180deg,#d8352a,#8f1a12);color:#fff}
+button.hzb{background:repeating-linear-gradient(-45deg,#e8b923 0 10px,#c99c14 10px 20px);color:#111}
+button:disabled{opacity:.35;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--hz);outline-offset:2px}
+.quad{user-select:none;-webkit-user-select:none;display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;background:#151816;border:1px solid #000;border-radius:6px;padding:10px 8px}
+.lever{position:relative;height:330px;touch-action:none;cursor:ns-resize;outline:none}.lever:focus-visible{outline:3px solid var(--hz);outline-offset:2px;border-radius:6px}
+.ltrack{position:absolute;left:50%;top:14px;bottom:14px;width:16px;margin-left:-8px;background:#0a0c0b;border:1px solid #000;border-radius:8px;box-shadow:inset 0 2px 6px #000}
+.lfill{position:absolute;left:0;right:0;bottom:0;border-radius:8px;background:linear-gradient(0deg,#c8470c,#ff8a3d)}
+.lgate{position:absolute;left:-14px;right:-14px;top:0;border-bottom:3px solid var(--hot);background:repeating-linear-gradient(-45deg,rgba(255,106,26,.35) 0 6px,transparent 6px 12px);border-radius:6px 6px 0 0}.lgate span{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font:700 11px "Barlow Condensed",sans-serif;color:var(--hot)}
+.lticks{position:absolute;inset:0}.lticks i{position:absolute;left:-12px;width:8px;height:1px;background:#6d7671}.lticks i.mj{width:12px;left:-16px;background:#b9c1bc}.lticks i.mj+i{}
+.lticks em{position:absolute;left:24px;font:11px "Share Tech Mono",monospace;color:#8a938f;font-style:normal;transform:translateY(-50%)}
+.lhandle{position:absolute;left:2px;right:2px;height:30px;margin-top:-15px;border-radius:5px;background:linear-gradient(180deg,#ff9a55,#c8470c);border:1px solid #000;box-shadow:0 3px 6px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.lhandle b{font:16px "Share Tech Mono",monospace;color:#1b0b02;font-weight:400}
+.ldet{display:flex;flex-direction:column;gap:5px}.ldet button{min-height:40px;padding:0 6px;font-size:14px}.ldet button.on{background:linear-gradient(180deg,#5c4512,#3a2b0a);color:#ffd98a}
+.lfine{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:auto}.lfine button{min-height:44px;font:16px "Share Tech Mono",monospace}
+.row2{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;color:var(--mute);font:600 15px "Barlow Condensed",sans-serif}.row2 b{color:var(--ink);min-width:3.5em;text-align:center}
+.fcp{margin-top:14px}.fcgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr);gap:16px;align-items:end}
+label.row{display:block;margin:6px 0}label.row span{display:flex;justify-content:space-between;font:600 15px "Barlow Condensed",sans-serif;color:var(--mute)}label.row span b{color:var(--ink);white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--hot);height:32px}
+select,input[type=text],textarea{width:100%;min-height:44px;border-radius:5px;border:1px solid #000;background:#151816;padding:6px 10px;color:var(--ink)}
+textarea{font:13px "Share Tech Mono",monospace;min-height:64px;overflow-wrap:anywhere}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.tabs{display:flex;gap:6px;margin:28px 0 0;flex-wrap:wrap;border-bottom:3px solid var(--hz)}
+.tabs a{font:800 20px "Big Shoulders Display","Barlow Condensed",sans-serif;color:var(--mute);text-decoration:none;padding:10px 16px;border-radius:6px 6px 0 0;background:#1b1f1d;border:1px solid #000;border-bottom:0}
+.tabs a[aria-current=page]{background:var(--hz);color:#111}
+.tab{padding:18px 0 8px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:7px}
+.spec div{background:#151816;border:1px solid #000;border-radius:5px;padding:7px 10px}.spec small{display:block;color:var(--mute);font-size:13px}.spec b{font:19px "Share Tech Mono",monospace;font-weight:400;color:#ffd9a8;display:block;overflow-wrap:anywhere}
+.spec .bad b{color:var(--red)}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:4px 14px}
+.checks label{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}.checks input{width:22px;height:22px;accent-color:var(--hot)}
+.list{list-style:none;padding:0;margin:8px 0 0}.list li{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);padding:7px 0;flex-wrap:wrap}.list li span{flex:1 1 160px}
+.note{color:var(--mute);font-size:14px}kbd{font:13px "Share Tech Mono",monospace;border:1px solid var(--line);border-radius:3px;padding:0 5px;background:#151816}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:14px}
+.card h4{font:800 23px "Big Shoulders Display","Barlow Condensed",sans-serif;margin:0 0 2px;padding:0 14px}.card .cl{color:var(--mute);font-size:14px;margin:0 0 8px;padding:0 14px}
+.card p{margin:0 0 8px}.stars{color:var(--hz);font-size:20px;letter-spacing:2px}.stars i{color:#3f4843;font-style:normal}
+.req{list-style:none;margin:0 0 10px;padding:0;font-size:15px}.req li{display:flex;justify-content:space-between;gap:8px;border-top:1px dashed var(--line);padding:4px 0}
+.req .ok{color:var(--grn)}.req .no{color:var(--red)}.req b{font-family:"Share Tech Mono",monospace;font-weight:400;white-space:nowrap}
+.fig{position:relative;height:440px;background:#0b0e0c;border:1px solid #000;border-radius:6px}.fig canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.resline{font:15px "Share Tech Mono",monospace;color:#ffd9a8;min-height:24px}
+.office{padding:14px 14px 18px}.offbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-bottom:10px}.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:14px "Share Tech Mono",monospace;color:var(--mute);background:#101412;border:1px solid #000;border-radius:4px;padding:6px 10px;white-space:nowrap}.chip b{color:#ffd9a8;font-weight:400}.chip.ok{color:var(--grn)}.chip.bad{color:#fff;background:#6d1810}
+.steps{display:flex;gap:4px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:thin}
+.steps button{flex:none;min-height:48px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:4px 12px;font-size:14px;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%,8px 50%);padding-left:16px}
+.steps button small{font:11px "Share Tech Mono",monospace;color:var(--mute)}.steps button[aria-current=step]{background:var(--hz);color:#111}.steps button[aria-current=step] small{color:#3b2f05}.steps button.dim{opacity:.45}
+.offgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.office.wide .offgrid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+.drawing{background:#0f1311;border:1px solid #000;border-radius:6px;display:flex;flex-direction:column;min-height:520px;position:sticky;top:8px;align-self:start}
+#ofCut{width:100%;height:300px;display:block}#ofDia{width:100%;height:220px;display:block;border-top:1px dashed #2b332f;touch-action:none}.office.wide #ofCut{height:380px}
+.titleblock{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;border-top:1px solid #3b433f}.titleblock div{padding:6px 10px;border-right:1px solid #3b433f}.titleblock div:last-child{border:0}.titleblock small{display:block;font:11px "Share Tech Mono",monospace;color:var(--mute)}.titleblock b{font:14px "Share Tech Mono",monospace;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.sheethd{display:flex;align-items:center;gap:12px;margin-bottom:8px}.sheettag{font:12px "Share Tech Mono",monospace;color:var(--hz);border:1px solid var(--hz);padding:2px 8px;border-radius:3px}.sheet h4{font:800 28px "Big Shoulders Display","Barlow Condensed",sans-serif;margin:0}
+.plateD{background:repeating-linear-gradient(90deg,#1b211e 0 2px,#1e2522 2px 4px);border:1px solid #000;border-radius:6px;padding:10px 16px;margin:6px 0 12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}.plateD small{display:block;font:12px "Share Tech Mono",monospace;color:var(--hz)}.plateD b{font:400 clamp(30px,4vw,44px)/1.1 "Share Tech Mono",monospace;color:#fff;margin-right:8px;word-break:break-word}.plateD span{font:14px "Share Tech Mono",monospace;color:var(--mute)}
+.lead{margin:0 0 10px;color:#cfccc3}.help{margin:2px 0 8px;font-size:13px;color:var(--mute)}.sheet h5{font:600 13px "Share Tech Mono",monospace;color:var(--mute);margin:16px 0 6px;font-weight:400}
+.ctl{margin:6px 0 10px}.cl{display:flex;justify-content:space-between;gap:8px;font:600 15px "Barlow Condensed",sans-serif;color:#cfccc3}.cl b{font:15px "Share Tech Mono",monospace;font-weight:400;color:var(--hz);white-space:nowrap}
+.sr{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center}.nud{padding:0;font-size:20px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.pick{min-height:64px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:8px 10px;gap:2px}.pick b{font-size:15px}.pick small{font:500 13px Barlow,sans-serif;letter-spacing:0;color:var(--mute);line-height:1.3}.pick[aria-pressed=true] small{color:#e8cf8f}
+.tg{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600;margin-top:6px}.tg input{width:22px;height:22px;accent-color:var(--hot)}
+.bigname{font:400 28px "Share Tech Mono",monospace!important;border-width:0 0 2px!important;border-color:var(--hz)!important;background:transparent!important;border-radius:0!important}
+.na{background:#151917;border:1px dashed #3b433f;border-radius:6px;padding:14px;color:#cfccc3}.navb{margin-top:18px}.wide{width:100%;margin-top:6px}
+.lcdline{font:14px "Share Tech Mono",monospace;background:#08100b;color:#9dffb8;border:1px solid #000;border-radius:4px;padding:8px 10px;margin-top:6px}.bad{color:#ff7b70}.okc{color:var(--grn)}.warnc{color:var(--amb)}
+.probs{list-style:none;padding:0;margin:0}.probs li{padding:8px 10px;border-left:4px solid;margin:6px 0;background:#151917;border-radius:0 4px 4px 0}.probs .bad{border-color:var(--red);color:#ffb3ad}.probs .warn{border-color:var(--amb);color:#ffe0a8}.probs .info{border-color:#5c8f6c;color:#cfccc3}.probs .ok{border-color:var(--grn);color:#bff5d0}
+.btnlink{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:5px;border:1px solid #000;background:#262b28;color:var(--ink);text-decoration:none;font:700 15px "Barlow Condensed",sans-serif}
+.two2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.kv{list-style:none;padding:0;margin:0;font-size:14px}.kv li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #2b332f;padding:4px 0}.kv b{font:14px "Share Tech Mono",monospace;font-weight:400;text-align:right}
+.goalcard{position:absolute;right:12px;bottom:10px;max-width:min(320px,60%);background:rgba(10,12,11,.86);border:1px solid #000;border-left:4px solid var(--hz);border-radius:4px;padding:8px 10px;font-size:14px}.goalcard small{font:12px "Share Tech Mono",monospace;color:var(--hz);display:flex;justify-content:space-between;gap:8px}.goalcard b{display:block;font:700 17px "Barlow Condensed",sans-serif}.goalcard p{margin:2px 0 0;color:#cfccc3}.goalcard button{min-height:28px;padding:0 8px;font-size:12px}
+.gate{position:relative}.gatelbl{font:11px "Share Tech Mono",monospace;color:var(--hot)}
+@media(max-width:1000px){.offgrid,.office.wide .offgrid,.two2{grid-template-columns:minmax(0,1fr)}.drawing{position:static;min-height:0}}
+.bay #c3{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}.bay #c3:active{cursor:grabbing}
+.viewbar{position:absolute;left:12px;bottom:10px;display:flex;gap:4px;flex-wrap:wrap;max-width:calc(100% - 24px)}.viewbar button{min-height:34px;padding:0 10px;font-size:13px;background:rgba(20,23,21,.82)}.viewbar button[aria-pressed=true]{background:var(--hz);color:#111}.vsep{width:8px}
+.lbl3{position:absolute;inset:0;pointer-events:none}.lbl3 span{position:absolute;transform:translate(-50%,-100%);font:600 13px "Barlow Condensed",sans-serif;color:#fff;background:rgba(10,12,11,.7);border-left:3px solid var(--hz);padding:1px 6px;white-space:nowrap}
+.bay.is3d .testbadge{left:50%;transform:translateX(-50%);bottom:auto;top:10px}
+.sysp{margin-top:14px}.sysgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.sysgrid h5{font:600 13px "Share Tech Mono",monospace;color:var(--mute);margin:0 0 6px;font-weight:400}.sysgrid .seg button{min-height:40px;font-size:14px}
+.firebtn{background:linear-gradient(180deg,#e0342a,#7d1410)!important;color:#fff!important;font-size:16px!important;min-height:48px!important;width:100%;border:2px solid #000;box-shadow:0 0 0 3px #d9ab1f,0 3px 0 #000!important}.firebtn[aria-pressed=true]{transform:translateY(3px);box-shadow:0 0 0 3px #d9ab1f!important}
+.minilcd{font:14px "Share Tech Mono",monospace;color:#9dffb8;background:#08100b;border:1px solid #000;border-radius:4px;padding:4px 8px;margin-top:6px}
+@media(max-width:1000px){.sysgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.sysgrid{grid-template-columns:minmax(0,1fr)}.viewbar button{font-size:12px;padding:0 7px}.goalcard{bottom:auto;top:58px;right:8px;max-width:62%;font-size:12px;padding:6px 8px}}
+@media(max-width:1000px){.bay{aspect-ratio:1.7/1}.console{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctlp{grid-column:1/-1}}
+@media(max-width:700px){.ctlgrid{grid-template-columns:minmax(0,1fr)}.quad{grid-template-columns:90px minmax(0,1fr)}.console,.two,.fcgrid{grid-template-columns:minmax(0,1fr)}.bay{aspect-ratio:1.15/1;min-height:0}.fig{height:320px}.ann{grid-template-columns:repeat(3,minmax(0,1fr))}.tabs a{font-size:17px;padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){.status.bad,.ann .r{animation:none}}
+</style>
+</head>
+<body>
+<header><div class="hz"></div>
+ <div class="hd wrap"><div><h1>GOTTA GO FAST</h1><p class="sub">Engine test cell 3 · <span id="engName">Engine</span></p></div>
+ <div class="rep"><b id="stars">★ 0</b><span>contract stars earned</span></div></div>
+</header>
+<main class="wrap">
+ <div class="bay" id="bay"><canvas id="cv"></canvas><div class="status" id="status">Cold and dark</div><div class="big"><b id="bigT">0.0 kN</b><span id="bigL">0 lbf</span></div><div class="testbadge" id="testBadge" hidden></div><div class="goalcard" id="goalCard" hidden></div></div>
+
+ <div class="console">
+  <div class="plate"><h3>Instruments</h3><div class="dials" id="dials"></div></div>
+  <div class="plate"><h3>Annunciators</h3><div class="ann" id="ann"></div><div class="lcd" id="lcd"></div><canvas id="chart"></canvas></div>
+  <div class="plate ctlp"><h3>Controls</h3>
+   <div class="ctlgrid">
+    <div class="btns">
+     <button id="bStart" aria-pressed="false">Starter</button>
+     <button id="bIgn" aria-pressed="false">Ignition</button>
+     <button id="bFuel" aria-pressed="false">Fuel pump</button>
+     <button id="bAuto" class="go">Auto start</button>
+     <button id="bAB" aria-pressed="false">Afterburner</button>
+     <button id="bRev" aria-pressed="false">Reverser</button>
+     <button id="bFadec" aria-pressed="true">FADEC</button>
+     <button id="bSnd" aria-pressed="false">Sound</button>
+     <button id="bStop" class="kill">Shutdown</button>
+     <button id="bTherm" aria-pressed="false">Thermal view</button>
+     <button id="bRepair" class="hzb" hidden>Rebuild engine</button>
+    </div>
+    <div class="quad">
+     <div class="lever" id="lever" role="slider" tabindex="0" aria-label="Throttle" aria-valuemin="0" aria-valuemax="120" aria-valuenow="0">
+      <div class="ltrack"><div class="lgate" id="abGate"><span>Reheat</span></div><div class="lfill" id="lfill"></div><div class="lticks" id="lticks"></div></div>
+      <div class="lhandle" id="lhandle"><b id="thrV">0%</b></div>
+     </div>
+     <div class="ldet" id="ldet"><button data-tv="115" id="detAB">Reheat</button><button data-tv="100">100</button><button data-tv="75">75</button><button data-tv="50">50</button><button data-tv="25">25</button><button data-tv="0">Idle</button>
+      <div class="lfine"><button data-tf="-1" aria-label="Throttle down 1%">−1</button><button data-tf="1" aria-label="Throttle up 1%">+1</button></div></div>
+    </div>
+   </div>
+   <div class="row2" id="pitchRow"><span id="pitchLbl">Prop pitch</span> <button id="bDn" aria-label="Lower">−</button><b id="pitchV">3</b><button id="bUp" aria-label="Raise">+</button></div>
+   <div class="row2" id="nozRow">Nozzle <button id="bNozAuto" aria-pressed="true">Auto</button><input type="range" id="nozA" min="70" max="130" value="100" aria-label="Nozzle area" style="flex:1;min-width:120px"><b id="nozV">×1.00</b></div>
+  </div>
+ </div>
+
+ <div class="plate sysp"><h3>Engine systems</h3>
+  <div class="sysgrid">
+   <div><h5>APU and start air</h5><div class="seg"><button id="bApu" aria-pressed="false">APU</button><button id="bCart" aria-pressed="false">Ground cart</button></div><div class="minilcd" id="apuLcd">APU 0% · start air not needed</div></div>
+   <div><h5>Thrust rating</h5><div class="seg" id="ratings"></div><label class="row"><span>Flex derate <b id="flexV">0%</b></span><input type="range" id="flex" min="0" max="25" step="1" value="0"></label></div>
+   <div><h5>Bleed and weather</h5><div class="seg"><button id="bAnti" aria-pressed="false">Anti-ice</button><button id="bMoist" aria-pressed="false">Visible moisture</button></div><div class="minilcd" id="iceLcd">Inlet ice 0%</div>
+    <div id="tvcRow"><label class="row"><span>Thrust vectoring <b id="tvcV">0°</b></span><input type="range" id="tvc" min="-20" max="20" step="1" value="0"></label></div></div>
+   <div><h5>Fire and failures</h5><button class="firebtn" id="bHandle" aria-pressed="false">FIRE handle — pull</button><div class="seg" style="margin-top:6px"><button id="bBot1">Bottle 1</button><button id="bBot2">Bottle 2</button></div>
+    <div class="seg" style="margin-top:6px"><button id="bBird">Bird strike</button><button id="bFails" aria-pressed="false">Random failures</button></div></div>
+  </div>
+ </div>
+
+ <div class="plate fcp"><h3>Flight condition — test cell air supply</h3>
+  <div class="fcgrid">
+   <label class="row"><span>Altitude <b id="altV">0.0 km</b></span><input type="range" id="alt" min="0" max="30" step="0.5" value="0"></label>
+   <label class="row"><span>Mach <b id="machV">0.00</b></span><input type="range" id="mach" min="0" max="8" step="0.05" value="0"></label>
+   <label class="row"><span>Day</span><select id="amb"><option value="0">Standard day</option><option value="25">Hot day (+25 °C)</option><option value="-55">Arctic (−55 °C)</option></select></label>
+  </div>
+  <div class="seg" id="fcPresets" style="margin-top:8px"></div>
+ </div>
+
+ <nav class="tabs" id="tabs"><a href="#design">Design office</a><a href="#contracts">Contracts</a><a href="#envelope">Flight envelope</a><a href="#dyno">Dyno &amp; runs</a></nav>
+
+ <section class="tab" id="p-design">
+  <div class="plate office" id="office">
+   <div class="offbar"><h3 style="margin:0">Design office</h3><span class="chips"><span class="chip">Cost <b id="chipCost">—</b></span><span class="chip">Weight <b id="chipW">—</b></span><span class="chip">Max <b id="chipT">—</b></span><span class="chip ok" id="chipP">OK</span></span><button class="go" id="bSave">Save engine</button></div>
+   <nav class="steps" id="steps" aria-label="Design sheets"></nav>
+   <div class="offgrid">
+    <div class="drawing"><canvas id="ofCut"></canvas><canvas id="ofDia"></canvas>
+     <div class="titleblock"><div><small>Title</small><b id="tbTitle"></b></div><div><small>Type</small><b id="tbType"></b></div><div><small>Drawing</small><b>GGF-3</b></div><div><small>Sheet</small><b id="tbSheet"></b></div></div></div>
+    <div class="sheet" id="sheet"></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="tab" id="p-contracts" hidden>
+  <p class="note" style="margin-top:0">Design an engine that meets the brief, then run certification. The test cell sets the flight condition, runs the engine through its paces and grades it: one star to pass, two with a 5% margin on everything, three with 15%. Predicted figures update live as you change the design.</p>
+  <div class="resline" id="certMsg"></div>
+  <div class="cards" id="contracts"></div>
+ </section>
+
+ <section class="tab" id="p-envelope" hidden>
+  <div class="plate"><h3>Max net thrust across altitude and Mach — click the map to test there</h3>
+   <div class="seg" style="margin-bottom:10px;align-items:center"><label style="display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600"><input type="checkbox" id="envAB" style="width:22px;height:22px;accent-color:var(--hot)"> With afterburner</label><span class="resline" id="envHover"></span></div>
+   <div class="fig"><canvas id="env"></canvas></div>
+   <p class="note">Grey: the engine can't light or stay lit there. Red hatching: air leaving the compressor is too hot for the blades. Dark: no positive thrust. The crosshair is the current test condition.</p>
+  </div>
+ </section>
+
+ <section class="tab" id="p-dyno" hidden><div class="two">
+  <div class="plate"><h3>Dyno</h3><p class="note" style="margin:0 0 10px">Automatic test at the current flight condition: start, idle hold, slam to full power to time spool-up, economy sweep, then afterburner if fitted.</p>
+   <div class="seg"><button id="bDyno" class="go">Run dyno</button><span class="note" id="dynoMsg" style="align-self:center"></span></div>
+   <div class="spec" id="dynoRes" style="margin-top:10px"></div></div>
+  <div class="plate"><h3>Records on this device</h3><ul class="kv" id="records" style="margin-bottom:14px"></ul><h3>My runs</h3><ul class="list" id="runs"></ul></div>
+ </div></section>
+
+ <p class="note" style="margin:18px 0 30px">Keys: <kbd>S</kbd> auto start · <kbd>X</kbd> shutdown · <kbd>↑</kbd>/<kbd>↓</kbd> throttle ±5 (hold Shift for ±1, or scroll on the lever) · <kbd>End</kbd> full power · <kbd>PgUp</kbd> afterburner · <kbd>R</kbd> reverser · <kbd>E</kbd>/<kbd>Q</kbd> Mach up/down · <kbd>W</kbd>/<kbd>A</kbd> altitude up/down · <kbd>[</kbd>/<kbd>]</kbd> prop pitch or collective · <kbd>T</kbd> thermal view. Push the throttle past 100% for the afterburner. In the 3D bay: drag to orbit, scroll to zoom, double-click to reset. The physics is a simplified gas-path model built for fun, not certification.</p>
+</main>
+
+<script type="module">import * as THREE from './three.module.min.js';window.THREE=THREE;</script>
+<script>
+{

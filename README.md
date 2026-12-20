@@ -1,17 +1,20 @@
 # Gotta Go Fast: engine test cell
 
-A browser jet engine simulator in one file. You design an engine, bolt it to the stand in a gritty concrete test cell and run it. Everything is unlocked: there are no accounts, paywalls or tracking.
+A browser jet engine simulator. You design an engine, bolt it to the stand in a gritty concrete 3D test cell and run it, then design an aircraft around it. Everything is unlocked: there are no accounts, paywalls or tracking.
 
 ## Play
 
 **Play it now: https://nexuskiwi.github.io/gottagofast/**
 
-Or download `index.html` and open it in any modern browser. It needs no build step and no server. Saved engines, stars and records stay in the browser you play in, and build codes move designs between browsers.
+To run it yourself, download `index.html` and `three.module.min.js` together and serve the folder (for example `python3 -m http.server`). Opened straight from disk, the page falls back to the flat 2D test cell, because browsers block module scripts on file://. Saved engines, stars and records stay in the browser you play in, and build codes move designs between browsers.
 
 ## Features
 
 ### Test cell
-- A live cutaway of the engine on its thrust stand. The fan, compressor and turbine blades actually spin, the combustor glows with turbine temperature, and the plume roars into the exhaust collector.
+- A 3D engine on its thrust stand, built from your design. Drag to orbit, scroll to zoom, double-click to reset, or use the side, front ¾ and rear ¾ cameras.
+- Four views: normal, shell-less, half cutaway and thermal (metal temperature from inlet to nozzle).
+- Moving parts: the fan, compressor and turbine blades spin, airliner reversers slide back to open the cascades, fighter reversers swing clamshell buckets, afterburner nozzle petals open and close, and vectoring nozzles swivel.
+- An exhaust plume with shock diamonds and an afterburner glow that lights up the room.
 - The bay has floodlights, hazard stripes and an intake danger zone. The afterburner glow lights up the room, and the cell shakes when something goes wrong.
 - A console with analogue dials (N1, N2, turbine temperature, fuel flow, thrust, vibration), warning lights, a green-screen readout, a thrust trace and a throttle lever.
 
@@ -46,17 +49,31 @@ A step-by-step build across 13 sheets. Each sheet has a live cutaway with that p
   - Wing: area, sweep (from 45° forward to 70° back), aspect ratio, taper (down to a pure delta) and position along the body.
   - Tail: conventional tail, canards, canards plus tail, or tailless delta, with tail area and sweep.
   - Fins: single or twin, with fin area and cant angle.
-  - Fuselage, fuel, structure (forward sweep needs carbon composite) and single or twin engines.
+  - Aircraft types: fighter or trainer, airliner, widebody, cargo freighter, private jet, prop plane and crop duster, each with its own starting frame.
+  - Fuselage, fuel, payload, structure (forward sweep needs carbon composite), low, mid or high wing, and a T-tail option.
+  - One to four engines, in the fuselage, in under-wing pods, in rear fuselage pods, or as a nose propeller.
+  - Mission figures for each type: seats, range with a full cabin and fuel per seat; cargo tonne-km; hectares per hopper load for a crop duster.
   - Checks for engine fit plus pitch, yaw and wing-twist stability, then mass, drag polar and performance figures.
-  - Frame presets in F-22, F-35, Mirage and Su-47 style.
+  - Frame presets in F-22, F-35, Mirage and Su-47 style, plus narrowbody, widebody, freighter, private jet, commuter prop and crop duster frames.
   - An animated flight test: take-off roll, climb to 11 km, top speed and range. An unstable design departs instead.
 - **Review:** a list of design problems.
+
+### Engine systems
+- **APU and bleed start:** big engines need start air. Start the APU (or plug in the ground cart), wait for bleed air, then crank. Hung starts happen if the air is weak.
+- **Oil system:** pressure, temperature and quantity. A leak starves the bearings until they seize.
+- **Fire:** pull the fire handle, then fire bottle 1 and, if needed, bottle 2.
+- **Icing:** anti-ice costs a little thrust but stops ice building up in visible moisture. Ice sheds with a bang.
+- **Bird strikes** and **random failures**.
+- **Thrust ratings:** TOGA, max continuous, climb and cruise, plus a flex (derate) take-off.
+- **Bleed valves** open at low spool speed for surge margin.
+- **Thrust vectoring:** pitch-only or 3D nozzles on convergent–divergent designs.
+- **Noise and emissions:** noise at 100 m (chevron nozzles take about 3 dB off the jet noise), NOx and CO₂.
 
 ### Helicopter turboshaft
 The turboshaft drives a water-brake dyno. The governor holds the rotor at 100% while you raise the collective. Turn the governor off and you have to stop the rotor overspeeding yourself.
 
 ### Goals and records
-- 13 goals with ranks, from first light to hypersonic.
+- 16 goals with ranks, from first light to hypersonic.
 - Records kept on this device: most thrust, best thrust/weight, lowest fuel burn, quickest spool-up, most shaft power and fastest flight test.
 
 ### Flight envelope
@@ -69,7 +86,7 @@ The turboshaft drives a water-brake dyno. The governor holds the rotor at 100% w
 Thirteen contracts, from a flight school trainer and a topdressing plane to an interceptor, a ramjet missile and a hypersonic demonstrator. Each one has requirements on thrust, fuel burn, weight, cost, spool-up time, shaft power, bleed air or a reverser. Run certification and the cell flies the test for you, then grades it from 1 to 3 stars.
 
 ### Sound
-The engine sound is synthesised from the noise sources real engines make:
+The engine sound is synthesised from the noise sources real engines make. Each source has its own mix bus, and the jet roar is notched and compressed so the tones cut through it. The sound also changes with the camera: the buzz-saw and fan tones are loudest from the front, the roar from behind.
 - jet mixing roar, pitched by jet speed and nozzle size
 - fan and compressor blade-passing tones
 - buzz-saw tones when big fan tips go supersonic
@@ -78,6 +95,7 @@ The engine sound is synthesised from the noise sources real engines make:
 - the air starter whine and ignitor ticks
 - the light-off "whoomp" and the surge bang
 - the turboprop's blade-pass drone
+- the APU, fuel pumps, reverser hydraulics, the fire bell, bird strikes and bearing grind
 
 Everything plays through a concrete-room reverb.
 
@@ -100,5 +118,9 @@ Everything plays through a concrete-room reverb.
 | `W` / `A` | Altitude up / down |
 | `[` / `]` | Prop pitch or collective |
 | `T` | Thermal view |
+
+## Building from source
+
+The page is built from the parts in `src/`. Edit those, then run `sh build.sh`. `CLAUDE.md` has notes for working on it with Claude Code, including how to add real engine recordings in `sounds/`.
 
 The physics is a simplified gas-path model. It aims for believable numbers and is meant for fun, not engineering.
