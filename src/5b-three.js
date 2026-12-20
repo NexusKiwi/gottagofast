@@ -37,6 +37,26 @@ function mkTextures3(){const T=THREE,X={};
  X.dot=canvasTex(64,64,(g)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.4,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)});
  X.smoke=canvasTex(128,128,(g,w,h)=>{const r=rng3(21);for(let i=0;i<26;i++){const a=r()*6.28,d_=r()*26,x_=64+Math.cos(a)*d_,y=64+Math.sin(a)*d_,rr=18+r()*26,gr=g.createRadialGradient(x_,y,0,x_,y,rr);gr.addColorStop(0,`rgba(255,255,255,${.22+r()*.2})`);gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)}
   const id=g.getImageData(0,0,w,h),p=id.data;for(let i=0;i<p.length;i+=4){const x_=(i/4)%w-64,y=Math.floor(i/4/w)-64,f=Math.max(0,1-Math.sqrt(x_*x_+y*y)/64);p[i+3]*=Math.min(1,f*1.6)}g.putImageData(id,0,0)});
+ // tileable value noise (periodic lattice, several octaves) for surface finish maps
+ const vnoise=(w,seed,oct)=>{const out=new Float32Array(w*w),r=rng3(seed);let amp=1,tot=0;for(const p of oct){const L=new Float32Array(p*p).map(()=>r());const c=w/p,sm=t=>t*t*(3-2*t);
+   for(let y=0;y<w;y++){const gy=y/c,j=Math.floor(gy),fy=sm(gy-j);for(let x_=0;x_<w;x_++){const gx=x_/c,i=Math.floor(gx),fx=sm(gx-i),i1=(i+1)%p,j1=(j+1)%p,a=L[i%p+(j%p)*p],b=L[i1+(j%p)*p],cc=L[i%p+j1*p],dd=L[i1+j1*p];
+    out[x_+y*w]+=amp*(a+(b-a)*fx+(cc-a)*fy+(a-b-cc+dd)*fx*fy)}}tot+=amp;amp*=.55}for(let i=0;i<out.length;i++)out[i]/=tot;return out};
+ const fromNoise=(w,fn,rep,lin)=>canvasTex(w,w,(g)=>{const id=g.createImageData(w,w),p=id.data;for(let i=0;i<w*w;i++){const c=fn(i%w,(i/w)|0,i);p[i*4]=c[0];p[i*4+1]=c[1];p[i*4+2]=c[2];p[i*4+3]=255}g.putImageData(id,0,0)},rep,lin);
+ {const w=256,n=vnoise(w,11,[4,8,16,32,64]),sp=vnoise(w,12,[8,32,128]),r=rng3(13),scr=new Float32Array(w*w);
+  for(let k=0;k<70;k++){let x_=r()*w,y=r()*w;const a=r()*6.28,l=6+r()*40,dx=Math.cos(a),dy=Math.sin(a),v=.25+r()*.5;for(let t=0;t<l;t++){scr[((x_+dx*t+w)%w|0)+((y+dy*t+w)%w|0)*w]=v}}
+  // roughness: smudges and handling marks, fine scratches catch the light
+  X.grime=fromNoise(w,(x_,y,i)=>{const v=clamp(.6+.45*(n[i]-.5)+.25*Math.max(0,sp[i]-.62)-scr[i]*.12,.2,1)*255|0;return[v,v,v]},[3,3],true);
+  // colour: faint dirt and oil staining in the low spots
+  X.grimeC=fromNoise(w,(x_,y,i)=>{const dirt=clamp((n[i]-.5)*1.3+Math.max(0,sp[i]-.7)*1.2),v=255-dirt*30;return[v|0,(v-dirt*4)|0,(v-dirt*9)|0]},[3,3]);
+  // cast or forged relief: fine pitting over a gentle waviness
+  const pit=vnoise(w,14,[64,128]);X.cast=fromNoise(w,(x_,y,i)=>{const v=clamp(.5+.25*(n[i]-.5)+.5*(pit[i]-.5))*255|0;return[v,v,v]},[4,4],true);
+  X.bump=fromNoise(w,(x_,y,i)=>{const v=clamp(.5+.7*(n[i]-.5))*255|0;return[v,v,v]},[3,3],true)}
+ // blades (u across the chord from the leading edge, v from root to tip): soot towards the root, eroded leading edge, polishing marks along the span
+ {const w=128,n=vnoise(w,21,[4,8,32]),r=rng3(22);const st=new Float32Array(w);for(let i=0;i<w;i++)st[i]=r();
+  X.bladeC=fromNoise(w,(x_,y,i)=>{const u=x_/w,v=1-y/w,root=clamp(1-v*3.5)*.35,le=clamp(1-u*14)*.22,m=(n[i]-.5)*.18,k=1-root+le*.6+m+(st[x_]-.5)*.05,c=clamp(k)*255;return[c|0,(c*.99)|0,(c*.96)|0]},[1,1]);
+  X.bladeR=fromNoise(w,(x_,y,i)=>{const u=x_/w,v=1-y/w,le=clamp(1-u*14),c=clamp(.62+.35*(n[i]-.5)+.3*le+.25*clamp(1-v*3)+(st[x_]-.5)*.12)*255|0;return[c,c,c]},[1,1],true);
+  // thermal barrier coating on turbine vanes and blades: mottled, burnt towards the tip and trailing edge
+  X.tbc=fromNoise(w,(x_,y,i)=>{const u=x_/w,v=1-y/w,burn=clamp((n[i]-.35)*1.6)*clamp(v*1.4)*.5+clamp(u-.75)*.6,c=[236-burn*120,226-burn*140,206-burn*150];return c.map(q=>clamp(q,0,255)|0)},[1,1])}
  X.brushed=canvasTex(256,256,(g,w,h)=>{const r=rng3(4);g.fillStyle='#808080';g.fillRect(0,0,w,h);for(let i=0;i<500;i++){const v=110+r()*60|0;g.fillStyle=`rgba(${v},${v},${v},.35)`;g.fillRect(0,r()*h,w,1+r()*1.5)}},[1,1],true);
  X.liner=canvasTex(256,128,(g,w,h)=>{g.fillStyle='#9a9a92';g.fillRect(0,0,w,h);const r=rng3(8);for(let i=0;i<40;i++){g.fillStyle=`rgba(${120+r()*60|0},${80+r()*30|0},40,.12)`;g.fillRect(r()*w,0,6+r()*30,h)}g.fillStyle='rgba(20,18,15,.75)';for(let y=6;y<h;y+=10)for(let x_=(y/10%2)*5;x_<w;x_+=10)g.fillRect(x_,y,2,2)},[16,3]);
  X.swirl=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#2b2e31';g.fillRect(0,0,w,h);const id=g.getImageData(0,0,w,h),p=id.data;for(let y=0;y<h;y++)for(let x_=0;x_<w;x_++){const v=1-y/h,u=x_/w,s=((u-v*.95)%1+1)%1,on=(s<.09&&v>.08)||v<.07;if(on){const i=(y*w+x_)*4;p[i]=p[i+1]=p[i+2]=235}}g.putImageData(id,0,0)});
@@ -127,12 +147,12 @@ function engineKey(){return JSON.stringify([d.type,d.D,d.bpr,d.opr,d.ab,d.noz,d.
 function cutMat(o,phys){const m=phys?new THREE.MeshPhysicalMaterial({side:THREE.DoubleSide,...o}):new THREE.MeshStandardMaterial({side:THREE.DoubleSide,...o});m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n if(!gl_FrontFacing) diffuseColor.rgb=vec3(.58,.14,.08);')};return m}
 // airfoil blade: span along +X from the root, chord along the engine axis (Y), thickness along Z
 function bladeGeo(o){const ns=o.ns||6,nc=o.nc||7,pos=[],idx=[],row=2*(nc+1);
- for(let i=0;i<=ns;i++){const f=i/ns,x_=o.span*f,c=o.c0+(o.c1-o.c0)*f,st=o.s0+(o.s1-o.s0)*Math.pow(f,o.tp||1),sw=(o.sweep||0)*f*f,ln=(o.lean||0)*f*f,cs=Math.cos(st),sn=Math.sin(st),cam=(o.cam0!=null?o.cam0+(o.cam1-o.cam0)*f:(o.cam||0));
+ const uv=[];for(let i=0;i<=ns;i++){const f=i/ns,x_=o.span*f,c=o.c0+(o.c1-o.c0)*f,st=o.s0+(o.s1-o.s0)*Math.pow(f,o.tp||1),sw=(o.sweep||0)*f*f,ln=(o.lean||0)*f*f,cs=Math.cos(st),sn=Math.sin(st),cam=(o.cam0!=null?o.cam0+(o.cam1-o.cam0)*f:(o.cam||0));
   for(let s=0;s<2;s++)for(let j=0;j<=nc;j++){const xc=(1-Math.cos(j/nc*Math.PI))/2,tk=5*o.th*(.2969*Math.sqrt(xc)-.126*xc-.3516*xc*xc+.2843*xc*xc*xc-.1036*xc*xc*xc*xc),cm=cam*4*xc*(1-xc),zz=(cm+(s?-tk:tk))*c,yy=(xc-.5)*c;
-   pos.push(x_,yy*cs-zz*sn+sw,yy*sn+zz*cs+ln)}}
+   pos.push(x_,yy*cs-zz*sn+sw,yy*sn+zz*cs+ln);uv.push(xc,f)}}
  for(let i=0;i<ns;i++)for(let s=0;s<2;s++)for(let j=0;j<nc;j++){const a=i*row+s*(nc+1)+j,b=a+row;if(s)idx.push(a,a+1,b,a+1,b+1,b);else idx.push(a,b,a+1,b,b+1,a+1)}
  const tb=ns*row;for(let j=0;j<nc;j++){const a=tb+j,b=tb+nc+1+j;idx.push(a,b,a+1,a+1,b,b+1)}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g}
 
 function buildEngine(){const T=THREE,t=d.type,fan=t==='turbofan',hb=fan&&d.bpr>=1.5,lbf=fan&&!hb,isR=ram(t),scr=t==='scramjet',sh=t==='turboshaft',tp=t==='turboprop',shaft=sh||tp;
  const kL=isR?(scr?6:7):hb?2.2:lbf?3.8:tp?4.2:sh?3.6:3.1,Lreal=d.D*kL,k=LEN3/Lreal,R=d.D/2*k,y0=-LEN3/2,Y=u=>y0+u*LEN3,du=l=>l/LEN3;
@@ -165,6 +185,14 @@ function buildEngine(){const T=THREE,t=d.type,fan=t==='turbofan',hb=fan&&d.bpr>=
   screen:mk(new T.MeshStandardMaterial({color:0xc8ccc8,metalness:.8,roughness:.4,map:G3.TX.screen,transparent:true,alphaTest:.3,side:T.DoubleSide,depthWrite:false})),
   propB:mk(new T.MeshStandardMaterial({color:0x26292a,metalness:.3,roughness:.5,side:T.DoubleSide}))};
  parts.mats.push(mat.turb);
+ const fin=(m,o={})=>{if(!m)return;const X=G3.TX;if(!m.roughnessMap)m.roughnessMap=o.rm||X.grime;if(!m.map&&o.col!==false)m.map=o.col||X.grimeC;m.bumpMap=o.bump||X.bump;m.bumpScale=o.bs!=null?o.bs:.2;
+  m.roughness=Math.min(1,m.roughness*(o.rk||1.5));if(o.met!=null)m.metalness=o.met;if(m.envMapIntensity!=null)m.envMapIntensity=o.env||.85;m.needsUpdate=true};
+ fin(mat.lip,{col:false,rk:1.4,bs:.08});['ti','tiP','barrel','dark','darkP','hub','pipe','bolt','petal','flap','stator'].forEach(k=>fin(mat[k]));
+ fin(mat.casing,{bump:G3.TX.cast,bs:.12,rk:1.25});fin(mat.gear,{bump:G3.TX.cast,bs:.45,rk:1.3});fin(mat.gearP,{bump:G3.TX.cast,bs:.45,rk:1.3});fin(mat.copper,{rk:1.4});
+ ['paint','paintGrey','paintGreyP'].forEach(k=>fin(mat[k],{bs:.12,rk:1.2}));fin(mat.liner,{bump:G3.TX.cast,bs:.3,rk:1.2});
+ ['blade','bladeLP','fanB'].forEach(k=>fin(mat[k],{col:G3.TX.bladeC,rm:G3.TX.bladeR,bump:G3.TX.bladeR,bs:.15,rk:1.35}));
+ fin(mat.turb,{col:G3.TX.bladeC,rm:G3.TX.bladeR,bump:G3.TX.bladeR,bs:.2,rk:1.3});fin(mat.ngv,{col:G3.TX.tbc,rm:G3.TX.bladeR,bs:.25,rk:1.1});
+ fin(mat.propB,{col:G3.TX.bladeC,rm:G3.TX.bladeR,bs:.1,rk:1.2});
  const add=(mesh,kind,opt={})=>{mesh.castShadow=mesh.receiveShadow=true;(opt.parent||ax).add(mesh);mesh.userData={kind,...(opt.ud||{})};if(kind==='shell')parts.shell.push(mesh);if(opt.therm!==false)parts.therm.push(mesh);return mesh};
  // lathe from [r,u] points; v of the uv runs along the engine axis so axial textures line up
  const lathe=(pts,seg=72)=>{const g=new T.LatheGeometry(pts.map(([r,u])=>new T.Vector2(Math.max(.0005,r),Y(u))),seg),p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setY(i,(p.getY(i)-y0)/LEN3);return g};
@@ -186,7 +214,7 @@ function buildEngine(){const T=THREE,t=d.type,fan=t==='turbofan',hb=fan&&d.bpr>=
   im.castShadow=im.receiveShadow=true;im.userData={kind,u0:u,u1:u};parts.therm.push(im);
   // rotor rows turn on their own, so each can be held below the speed where its blades would strobe; past that a blur band fades in
   if(grp===sp1||grp===sp2||grp===sp3){const rg=new T.Group(),bm=new T.MeshBasicMaterial({color:m.color.clone().multiplyScalar(.85),transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide});parts.mats.push(bm);
-   const bl=new T.Mesh(lathe([[rh,u-hu*.8],[rt,u-hu*.8],[rt,u+hu*.8],[rh,u+hu*.8],[rh,u-hu*.8]],Math.max(48,n*2)),bm);bl.visible=false;bl.userData={kind:'blur',u0:u,u1:u};rg.add(im,bl);ax.add(rg);parts.rows.push({g:rg,n,sp:grp===sp1?1:grp===sp3?3:2,bl,a:0});return im}
+   const bl=new T.Mesh(lathe([[rh,u-hu*.8],[rt,u-hu*.8],[rt,u+hu*.8],[rh,u+hu*.8],[rh,u-hu*.8]],Math.max(48,n*2)),bm);bl.visible=false;bl.userData={kind:'blur',u0:u,u1:u};rg.add(im,bl);ax.add(rg);parts.rows.push({g:rg,n,sp:grp===sp1?1:grp===sp3?3:2,bl,a:0,u,y:Y(u),rh,rt,hot:parts.hot.some(h=>h[0]===m),hu});return im}
   (grp||ax).add(im);return im};
  const ring=(n,geo,m,place,kind='part',u=.5)=>{const im=new T.InstancedMesh(geo,m,n),mx=new T.Matrix4();for(let i=0;i<n;i++){place(mx,i);im.setMatrixAt(i,mx)}im.castShadow=true;im.receiveShadow=true;ax.add(im);im.userData={kind,u0:u,u1:u};parts.therm.push(im);if(kind==='shell')parts.shell.push(im);return im};
  const boltRing=(r,u,n,size=R*.012,kind='shell')=>ring(n,new T.CylinderGeometry(size,size,size*1.4,6),mat.bolt,(mx,i)=>{const a=i/n*Math.PI*2;mx.makeTranslation(r*Math.sin(a),Y(u),r*Math.cos(a))},kind,u);
@@ -226,7 +254,7 @@ function buildEngine(){const T=THREE,t=d.type,fan=t==='turbofan',hb=fan&&d.bpr>=
   const cb0=zc.comb[0]+.008,cb1=zc.comb[1]-.006,cm=(cb0+cb1)/2,rO=fo(cm)-R*.035,rI=hub(cm)+R*.035,rM=(rO+rI)/2,hh=(rO-rI)/2,lp_=[];
   for(let s=0;s<=14;s++){const a=Math.PI/2+s/14*Math.PI;lp_.push([rM+Math.sin(a)*hh*-1,cb0+du(hh)*.9+Math.cos(a)*du(hh)*.9])}
   const tO=Math.min(fo(cb1)-R*.02,rO),tI=Math.max(hub(cb1)+R*.02,rI);lp_.push([tO,cb1],[tI,cb1],lp_[0]);
-  add(new T.Mesh(lathe(lp_,64),mat.liner),'liner');
+  add(new T.Mesh(lathe(lp_,64),mat.liner),'liner');parts.comb={y:Y(cm),r:rM,h:hh};
   {const nH=Math.round(clamp(2*Math.PI*rO/(R*.07),16,64));[.45,.7].forEach((f,k)=>{const uh=cb0+(cb1-cb0)*f,rr=rO+(tO-rO)*f;ring(nH,new T.CylinderGeometry(R*(k?.011:.015),R*(k?.011:.015),R*.008,10).rotateZ(Math.PI/2).translate(rr+R*.001,0,0),mat.dark,(mx,j)=>{mx.makeRotationY((j+k*.5)/nH*Math.PI*2);mx.setPosition(0,Y(uh),0)},'liner',uh)})}
   const fl=new T.Mesh(lathe([[rM,cb0+du(hh)*.6],[rO*.97,cb0+du(hh)*1.8],[tO*.96,cb1],[tI*1.04,cb1],[rI*1.03,cb0+du(hh)*1.8],[rM,cb0+du(hh)*.6]],48),mat.flame);add(fl,'flame',{therm:false});parts.flame=fl;
   const nN=Math.round(clamp(rM/R*40,12,30)),stemL=opt.casingR(cb0)-rM;
@@ -442,6 +470,17 @@ function updateThermal(){const P=G3.eng.parts,c=new THREE.Color(),cold=tempAt(.0
 
 /* ---- per-frame 3D update ---- */
 const R3o=c=>c.t*2.2;
+// ---- borescope: stations along the gas path, camera between the vanes looking at the blade leading edges ----
+function boreStations(){const P=G3&&G3.eng&&G3.eng.parts;if(!P||!P.rows.length)return[];const rows=P.rows.slice().sort((a,b)=>a.u-b.u),cp=rows.filter(r=>!r.hot),tb=rows.filter(r=>r.hot),st=[];
+ const nm=r=>r===cp[0]&&(d.type==='turbofan')?'Fan':'Compressor stage '+(cp.indexOf(r)+1-(d.type==='turbofan'?1:0));
+ if(cp.length){st.push({row:cp[0],name:nm(cp[0])});if(cp.length>2)st.push({row:cp[Math.floor(cp.length/2)],name:nm(cp[Math.floor(cp.length/2)])});if(cp.length>1)st.push({row:cp[cp.length-1],name:nm(cp[cp.length-1])})}
+ if(P.comb)st.push({comb:P.comb,name:'Combustor liner'});
+ if(tb.length){st.push({row:tb[0],name:'HP turbine stage 1'});if(tb.length>1)st.push({row:tb[tb.length-1],name:'Last turbine stage'})}return st}
+function boreCam(g,P){const b=g.bore,st=boreStations();if(!st.length)return;b.i=(b.i+st.length)%st.length;const s=st[b.i],ax=g.eng.root.children[0],ph=TOP3+.35+b.pan;b.name=s.name;
+ let pos,tgt,reach;if(s.row){const r=s.row,span=r.rt-r.rh,rm=r.rh+span*.62,gap=Math.min(span*.8,r.hu*LEN3*2.3);pos=new THREE.Vector3(rm*Math.sin(ph),r.y-gap,rm*Math.cos(ph));const pt=ph+span*.7/rm;tgt=new THREE.Vector3((r.rh+span*.45)*Math.sin(pt),r.y+gap*.2,(r.rh+span*.45)*Math.cos(pt));reach=span*2.5}
+ else{const c=s.comb;pos=new THREE.Vector3(c.r*Math.sin(ph),c.y+c.h*1.2,c.r*Math.cos(ph));const pt=ph+.25;tgt=new THREE.Vector3(c.r*1.05*Math.sin(pt),c.y-c.h*.6,c.r*1.05*Math.cos(pt));reach=c.h*10}
+ ax.localToWorld(pos);ax.localToWorld(tgt);g.cam.position.copy(pos);g.cam.lookAt(tgt);if(g.cam.near!==.002){g.cam.near=.002;g.cam.fov=72;g.cam.updateProjectionMatrix()}
+ if(!g.boreL){g.boreL=new THREE.PointLight(0xfff2dc,0,0,2);g.scene.add(g.boreL)}g.boreL.visible=true;g.boreL.position.copy(pos);g.boreL.intensity=.35*reach*reach;g.boreL.distance=reach*3}
 function render3D(dt){const g=G3,T=THREE;g.t+=dt;const key=engineKey();
  if(key!==g.key){if(g.eng){g.scene.remove(g.eng.root);g.eng.root.traverse(o=>{if(o.geometry)o.geometry.dispose()});g.eng.parts.mats.forEach(m=>m.dispose());g.eng.parts.texs.forEach(x=>x.dispose())}
   g.eng=buildEngine();g.eng.root.position.y=AXY;g.scene.add(g.eng.root);g.key=key;
@@ -455,12 +494,16 @@ function render3D(dt){const g=G3,T=THREE;g.t+=dt;const key=engineKey();
  // real shaft speed from tip speed and diameter, shown in slow motion; each blade row is held under a third of a blade pitch per frame
  const vis=w=>10*(1-Math.exp(-w/10)),SLOW=.05,dc3=d.D/Math.sqrt(1+(d.type==='turbofan'?d.bpr:0)),w1=SLOW*2*Math.PI*450/(Math.PI*d.D)*S.N1,w2=SLOW*2*Math.PI*430/(Math.PI*Math.max(.08,dc3*.75))*S.N;
  P.rot1.forEach(r=>r.rotation.y+=Math.min(w1*dt,.33*2*Math.PI/12));P.rot2.forEach(r=>r.rotation.y+=Math.min(w2*dt,.33*2*Math.PI/17));
- const w3=Math.sqrt(w1*w2);P.rows.forEach(r=>{const want=(r.sp===1?w1:r.sp===3?w3:w2)*dt,cap=.33*2*Math.PI/r.n,b=clamp(Math.log2(Math.max(1,want/cap))/3);r.a+=Math.min(want,cap);r.g.rotation.y=r.a;r.bl.material.opacity=.38*b;r.bl.visible=b>.01&&view3!=='thermal'});
+ const w3=Math.sqrt(w1*w2);P.rows.forEach(r=>{const want=(r.sp===1?w1:r.sp===3?w3:w2)*dt,cap=.33*2*Math.PI/r.n,b=clamp(Math.log2(Math.max(1,want/cap))/3);r.a+=Math.min(want,cap)+(G3.bore&&G3.bore.on&&S.N<.02?dt*.25*30/r.n:0);r.g.rotation.y=r.a;r.bl.material.opacity=.38*b;r.bl.visible=b>.01&&view3!=='thermal'});
  if(P.prop){P.prop.rotation.y+=vis(S.N1*24)*dt;const bl=clamp(S.N1*1.6-.3);P.prop.children.forEach(c=>{if(c.isGroup)c.visible=bl<.92});if(P.disc){P.disc.material.opacity=.05+.2*bl;P.disc.visible=bl>.05}}
  // flames: combustor, afterburner
  if(P.flame){const col=new T.Color();thermRGB((lit?S.T4:300)+300,col);P.flame.material.color.copy(col);P.flame.material.opacity=lit?.55+.25*Math.sin(g.t*40)+.1*Math.random():0;P.flame.visible=lit&&view3!=='thermal'}
  const abOn=!!o.abOn&&lit&&!isR;if(P.abFlame){P.abFlame.visible=abOn&&view3!=='thermal';P.abFlame.material.opacity=abOn?.5+.2*Math.sin(g.t*33)+.15*Math.random():0}
  if(M&&M.liner){const e=lit?clamp((S.T4-1000)/900)*.25+(isR?.7:0):0;M.liner.emissive.setRGB(1,.35,.1).multiplyScalar(e)}if(M&&M.abLiner){g.abG=(g.abG||0)+((abOn?.9:0)-(g.abG||0))*Math.min(1,dt*(abOn?3:.6));M.abLiner.emissive.setRGB(1,.33,.08).multiplyScalar(g.abG)}
+ if(W&&(g.wearT=(g.wearT||0)-dt)<=0){g.wearT=.5;const burnt=new T.Color(0x3a2a22),dull=new T.Color(0x8a8578);
+  P.hot.forEach(([m,i])=>{if(!m.userData.c0)m.userData.c0=m.color.clone();m.color.copy(m.userData.c0).lerp(burnt,clamp(W.hot*(i?.45:.8)));m.roughness=.35+.4*clamp(W.hot)});
+  [P.mat.blade,P.mat.bladeLP].forEach(m=>{if(!m)return;if(!m.userData.c0)m.userData.c0=m.color.clone();m.color.copy(m.userData.c0).lerp(dull,clamp(W.comp*.7));m.roughness=.26+.4*clamp(W.comp)});
+  if(P.mat.fanB){const m=P.mat.fanB;if(m.userData.r0==null)m.userData.r0=m.roughness;m.roughness=m.userData.r0+.35*clamp(W.fan)}}
  P.hot.forEach(([m,i])=>{const Tb=S.T4-i*120,c=new T.Color();if(Tb>800){thermRGB(Tb+200,c);m.emissive.copy(c);m.emissiveIntensity=clamp((Tb-800)/900)*1.4}else m.emissiveIntensity=0});
  // tailpipe glow seen from behind
  if(P.glow){const eg=lit?(abOn?Math.max(o.egt,1800):o.egt||0):S.T4,h=clamp((eg-620)/900);P.glow.material.opacity=h*(.55+.08*Math.sin(g.t*30));P.glow.material.color.setRGB(1,.25+.45*h,.08+.25*h*h);P.glow.visible=h>0&&view3!=='thermal'}
@@ -502,6 +545,7 @@ function render3D(dt){const g=G3,T=THREE;g.t+=dt;const key=engineKey();
  g.cam.position.set(ob.tx+Math.sin(ob.az)*Math.cos(ob.el)*ob.dist+shake,Math.max(.25,ob.ty+Math.sin(ob.el)*ob.dist+shake),Math.cos(ob.az)*Math.cos(ob.el)*ob.dist);g.cam.lookAt(ob.tx,ob.ty,0);
  g.clip.normal.set(0,0,-Math.sign(Math.cos(ob.az))||-1);g.clip.constant=0;
  g.fill.position.copy(g.cam.position);g.fill.target.position.set(ob.tx,ob.ty,0);g.fill.intensity=view3==='normal'?.9:1.7;
+ if(g.bore&&g.bore.on)boreCam(g,P);else if(g.boreL){g.boreL.visible=false;if(g.cam.near!==.05){g.cam.near=.05;g.cam.fov=38;g.cam.updateProjectionMatrix()}}
  g.renderer.render(g.scene,g.cam);
  // heat haze pass
  if(g.hazeOK&&g.haze.visible){try{const v=g.renderer.getDrawingBufferSize(g.v2||(g.v2=new T.Vector2()));if(!g.fbTex||g.fbTex.image.width!==v.x||g.fbTex.image.height!==v.y){if(g.fbTex)g.fbTex.dispose();g.fbTex=new T.FramebufferTexture(v.x,v.y);g.hazeU.tex.value=g.fbTex;g.hazeU.res.value.copy(v)}

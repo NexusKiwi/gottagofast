@@ -69,6 +69,13 @@ A step-by-step build across 13 sheets. Each sheet has a live cutaway with that p
 - **Thrust vectoring:** pitch-only or 3D nozzles on convergent–divergent designs.
 - **Noise and emissions:** noise at 100 m (chevron nozzles take about 3 dB off the jet noise), NOx and CO₂.
 
+### Wear, maintenance and test logs
+- **Engine logbook:** every engine keeps its own run time, start cycles, hot starts, surges and bird strikes, saved on your device.
+- **Wear:** the hot section wears fastest near the temperature limit, the compressor fouls and erodes, and birds, ice and surges nick the fan. Wear costs thrust and surge margin and eats into the temperature margin, so FADEC holds the engine back sooner. Run a hot section past its life and blades start to fail.
+- **Maintenance:** with the engine shut down, wash the compressor, blend the fan blades, overhaul the hot section or do a full overhaul.
+- **Borescope:** slide a probe camera into the shut-down engine and step from the fan through the compressor, combustor and turbines while the rotor is turned by hand. Worn blades look dull, burnt or oxidised, and each station gets a verdict.
+- **Test data logger:** spool speed, turbine temperature, thrust, fuel flow and vibration, recorded ten times a second for the last 15 minutes, with events and limits marked. Export it as a CSV for any spreadsheet.
+
 ### Helicopter turboshaft
 The turboshaft drives a water-brake dyno. The governor holds the rotor at 100% while you raise the collective. Turn the governor off and you have to stop the rotor overspeeding yourself.
 

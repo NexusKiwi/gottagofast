@@ -11,14 +11,31 @@ const S={N:0,N1:0,Np:0,coll:.5,lit:false,litT:0,starter:false,ign:false,fuel:fal
  oilP:0,oilT:15,oilQty:1,leak:false,fire:0,fireT:0,bottles:2,handle:false,apuN:0,apuOn:false,cart:false,antiIce:false,moist:false,ice:0,rating:'TOGA',flex:0,tvcA:0,bleedOpen:true,fails:false,hung:0,birdT:0,noise:{total:40},emis:{nox:0,co2:0}};
 const RATINGS={TOGA:{n:'Take-off / go-around',k:1},MCT:{n:'Max continuous',k:.97},CLB:{n:'Climb',k:.94},CRZ:{n:'Cruise',k:.88}};
 const needAir=()=>!ram(d.type)&&!shaftT(d.type)&&mdotD(d)>12,apuAvail=()=>S.apuN>.95,airOK=()=>!needAir()||apuAvail()||S.cart;
-function birdStrike(){if(ram(d.type)||S.N<.2){say('Nothing to hit — the engine must be turning');return}S.dmg+=1.1;S.birdT=1.5;S.cause='bird';emit('bird');if(S.N>.7&&S.lit){S.surge=1.2;S.N-=.05}if(Math.random()<.15)startFire('bird strike');say('BIRD STRIKE — fan blades damaged',3)}
+function birdStrike(){if(ram(d.type)||S.N<.2){say('Nothing to hit — the engine must be turning');return}S.dmg+=1.1;W.fan+=.3;W.birds++;wearNote('Bird strike');S.birdT=1.5;S.cause='bird';emit('bird');if(S.N>.7&&S.lit){S.surge=1.2;S.N-=.05}if(Math.random()<.15)startFire('bird strike');say('BIRD STRIKE — fan blades damaged',3)}
 function startFire(why){if(S.fire)return;S.fire=1;S.fireT=0;emit('fire');say('ENGINE FIRE'+(why?' — '+why:''),4)}
 function pullHandle(){if(S.handle&&S.fire){say('Can\'t stow the handle while the fire is burning',2);return}S.handle=!S.handle;if(S.handle){S.fuel=false;S.starter=false;S.ab=false;S.autoFuel=false;S.autoAPU=false;say(S.fire?'Fire handle pulled — fuel and bleed shut off, bottles armed':'Fire handle pulled',2.5)}sync()}
 function bottle(i){if(!S.handle){say('Pull the fire handle first to arm the bottles',2);return}if(S.bottles<=0){say('Both bottles are empty',2);return}S.bottles--;emit('bottle');if(S.fire&&Math.random()<(S.bottles===1?.75:.9)){S.fire=0;say('Fire out',3);goal('firefight')}else if(S.fire)say('Fire still burning'+(S.bottles?' — fire the second bottle':''),3);sync()}
 
+/* ================= WEAR ================= */
+// Every engine on the stand keeps a logbook: run time, start cycles, and wear of the hot section, compressor and fan.
+// Wear is slow and permanent until maintenance: the hot section creeps and oxidises (steeply with turbine temperature),
+// the compressor erodes and fouls, the fan collects nicks from birds and ice. It costs thrust, temperature margin and surge margin.
+let wearAll=store.get('ggf-wear',{}),W=null,wearT=0;
+const W0=()=>({hrs:0,cyc:0,hot:0,comp:0,fan:0,hotStarts:0,surges:0,overT:0,birds:0,peakT4:0,log:[]});
+const wearKey=()=>d.type+'|'+d.name;
+function loadWear(){const k=wearKey();W={...W0(),...(wearAll[k]||{}),_k:k}}
+function saveWear(){const{_k,...w}=W;wearAll[_k||wearKey()]=w;store.set('ggf-wear',wearAll)}
+function wearNote(t){W.log.unshift({t,h:+W.hrs.toFixed(2),c:W.cyc,d:new Date().toLocaleDateString()});if(W.log.length>40)W.log.length=40;saveWear()}
+const wearEff=()=>ram(d.type)?{dT:0,thr:1,sm:0,vib:0}:{dT:W.hot*70+W.comp*30,thr:1-.05*Math.min(1.5,W.hot)-.04*Math.min(1.5,W.comp)-.03*Math.min(1.5,W.fan),sm:Math.min(1.5,W.comp)*.07,vib:Math.min(2,W.fan)*1.3+Math.max(0,W.hot-1)*1.5};
+function wearStep(dt,lm){if(ram(d.type))return;
+ if(S.lit){W.hrs+=dt/3600;W.hot+=Math.exp((S.T4-lm)/90)*dt/5400;W.comp+=S.N*S.N*dt/21600*(fc.h<1?1.5:1);if(S.T4>lm)W.overT+=dt;W.peakT4=Math.max(W.peakT4,S.T4);
+  if(W.hot>1&&!S.broken){S.dmg+=dt*(W.hot-1)*.25;S.cause='turbine';if(S.msgT<=0&&Math.random()<dt*.2)say('Hot section past its life limit — blades failing. Overhaul it.',3)}}
+ if((wearT+=dt)>5){wearT=0;saveWear()}}
+loadWear();
+
 const stage=()=>S.dmg>=4?3:S.dmg>=2.5?2:S.dmg>=1?1:0;
 function say(m,t=3){S.msg=m;S.msgT=t}
-const emit=e=>S.ev.push(e);
+const emit=e=>{S.ev.push(e);logEvent(e)};
 const tvcOn=()=>d.tvc!=='none'&&d.noz==='cd'&&!ram(d.type)&&!shaftT(d.type);
 const abReq=()=>d.ab&&!shaftT(d.type)&&!ram(d.type)&&(S.thr>1.02||(S.ab&&S.thr>=.995));
 
@@ -65,7 +82,7 @@ function step(dt){
  const prot=S.fadec&&d.fadecFit,idle=d.idle,span=1-idle,nozA=S.noz||d.throat;
  S.apuN+=((S.apuOn?1:0)-S.apuN)*dt/(S.apuOn?1.8:2.5);if(S.autoAPU&&apuAvail()&&!S.handle){S.autoAPU=false;S.starter=true;S.ign=true;S.autoFuel=true;S.apuStart=true;say('APU bleed available — cranking',2);sync()}
  S.bleedF=clamp((.84-S.N)/.08);S.bleedOpen=S.bleedF>.5;const sys={antiIce:S.antiIce&&S.N>.3,bleedOpen:S.lit?S.bleedF:0,ice:S.ice,abLim:prot};
- const sm=surgeMargin(d,fc)-(S.out.abChoke||0)*.01+.08*S.bleedF-S.ice*.2,m=Math.max(0,(S.N-idle)/span),mc=Math.min(1,m),tg=tau(d);
+ const we=wearEff(),sm=surgeMargin(d,fc)-we.sm-(S.out.abChoke||0)*.01+.08*S.bleedF-S.ice*.2,m=Math.max(0,(S.N-idle)/span),mc=Math.min(1,m),tg=tau(d);
  const base=cycle(d,Math.max(S.N,.05),300,false,fc,S.gear,false,nozA,sys);
  if(S.lit){
   if(!S.fuel){S.lit=false;say('Fuel cut — spooling down')}
@@ -79,13 +96,14 @@ function step(dt){
   if(prot){const rk=RATINGS[S.rating].k*(1-S.flex/100*.45),nR=topN(d)*rk;target=Math.min(target,(nR-idle)/span);
    if((S.t3T=(S.t3T||0)-dt)<=0){S.t3T=.25;S.nT3=t3LimN(sys)}if(S.nT3<9&&(S.nT3-idle)/span<target){target=Math.max(0,(S.nT3-idle)/span);if(!S.t3Said&&S.N>S.nT3-.03){S.t3Said=1;say('FADEC limiting spool speed — compressor exit temperature',2.5)}}else S.t3Said=0}
   if(prot){const npOver=d.type==='turboshaft'&&S.Np>1.015,up=Math.min(target,mc+clamp(sm-.04,.03,.35)),dn=Math.max(up,mc-(npOver?.55:.3));S.fa+=(dn-S.fa)*Math.min(1,dt*4);S.fa=Math.min(S.fa,m+Math.max(.02,sm-.03))}else S.fa=target;
-  const T3=base.T3,match=T3+(d.tit-T3)*(.45+.55*m)+(1/nozA-1)*380;let e=S.fa-m;
+  const T3=base.T3,match=T3+(d.tit-T3)*(.45+.55*m)+(1/nozA-1)*380+we.dT;let e=S.fa-m;
   if(prot){const room=(lm*.97-match)/650;if(e>room){e=room;S.fa=m+e}}
   const hot=Math.max(0,idle*.53-S.N)*2600*(prot?.25:1);
+  if(S.N<idle-.04&&S.T4>lm-40&&!S.hotSaid){S.hotSaid=1;W.hotStarts++;W.hot+=.03;wearNote('Hot start, '+Math.round(S.T4-273)+' °C');say('HOT START — turbine temperature spiked during light-off',3)}
   const hung=!S.starter&&S.N<.33&&S.N>.08;S.hung=hung?S.hung+dt:0;
   const T4=match+e*650+hot+(S.surge>0?280:0)+(S.out.abChoke||0)*6+(S.hung>1?Math.min(400,S.hung*60):0)+(S.antiIce?15:0)+S.ice*60;
   if(S.hung>1.5&&S.msgT<=0)say('HUNG START — starter cut too early. Shut down and re-crank',2);
-  if(S.surge<=0&&S.N<.97&&e>sm+(prot?0:.1)){S.surge=1.2;S.N-=.07;say('COMPRESSOR SURGE',2.5);emit('bang');S.surged=1}
+  if(S.surge<=0&&S.N<.97&&e>sm+(prot?0:.1)){S.surge=1.2;S.N-=.07;say('COMPRESSOR SURGE',2.5);emit('bang');S.surged=1;W.surges++;W.comp+=.01;W.fan+=.01;logEvent('surge')}
   if(e<-.5&&!(prot&&e>-.6)){S.lit=false;S.flame=3;say('Flameout — throttle chopped too fast')}
   S.T4+=(T4-S.T4)*Math.min(1,dt*5);
   let Nss=idle+span*Math.max(0,S.fa)-(S.surge>0?.15:0)-(d.type==='turboprop'?(S.gear-1.5)*.02:0);if(S.hung>0)Nss=Math.min(Nss,S.N+.001);if(S.bearing)Nss=Math.min(Nss,.2);
@@ -97,13 +115,13 @@ function step(dt){
   if(S.starter&&!airOK()){S.starter=false;say('No start air — start the APU or connect the ground cart',3);sync()}
   const wind=fc.M>.25?Math.min(.32,fc.M*.3):0,tgt=Math.max(S.starter&&!S.broken?.25:0,wind)*(S.bearing?.3:1);
   S.N+=(tgt-S.N)*dt/(S.starter?2.4:3.2);
-  if(S.ign&&S.fuel&&S.N>=.12&&!S.broken&&base.dl>.05){S.litT+=dt;if(S.litT>.5){S.lit=true;S.litT=0;S.T4=Math.max(S.T4,700);
+  if(S.ign&&S.fuel&&S.N>=.12&&!S.broken&&base.dl>.05){S.litT+=dt;if(S.litT>.5){S.lit=true;S.litT=0;S.T4=Math.max(S.T4,700);W.cyc++;W.hot+=.002;S.hotSaid=0;
    if(!S.starter&&wind>.12){say('Airstart — relit on windmill',2);goal('airstart')}else say('Light-off',1.5);emit('light');goal('light');if(S.apuStart&&needAir()){goal('apu')}S.apuStart=false}}else S.litT=0;
  }
  S.N=Math.max(0,S.N);if(S.surge>0)S.surge-=dt;if(S.autoFuel&&S.N>=.22&&!S.broken){S.autoFuel=false;S.fuel=true;sync()}if(S.autoFuel&&!S.starter)S.autoFuel=false;
  S.N1=d.spools>=2?S.N1+(S.N-S.N1)*Math.min(1,dt/(tg*.7)):S.N;
  const o=cycle(d,Math.max(S.N,.001),S.T4,abReq()&&S.lit&&S.N>.85,fc,S.gear,S.rev,nozA,sys);
- if(S.moist&&o.Tt2>253&&o.Tt2<280&&S.N>.2){S.ice=S.antiIce?Math.max(0,S.ice-dt*.05):Math.min(1,S.ice+dt*.012*S.N);if(S.ice>.5&&Math.random()<dt*.15){S.dmg+=.4;S.birdT=.8;S.ice=.08;S.cause='bird';say('Ice shed into the fan',2.5);emit('bird')}}else S.ice=Math.max(0,S.ice-dt*.03);
+ if(S.moist&&o.Tt2>253&&o.Tt2<280&&S.N>.2){S.ice=S.antiIce?Math.max(0,S.ice-dt*.05):Math.min(1,S.ice+dt*.012*S.N);if(S.ice>.5&&Math.random()<dt*.15){S.dmg+=.4;W.fan+=.08;S.birdT=.8;S.ice=.08;S.cause='bird';say('Ice shed into the fan',2.5);emit('bird')}}else S.ice=Math.max(0,S.ice-dt*.03);
  {const tq=S.oilQty>.25?1:S.oilQty/.25,tP=S.N>.05?(12+58*Math.min(1.1,S.N))*tq:0;S.oilP+=(tP-S.oilP)*Math.min(1,dt*1.5);const tT=fc.dT+15+(S.N>.05?60*S.N+30:0)+(S.fire?70:0)+(tq<1?40:0)+stage()*8;S.oilT+=(tT-S.oilT)*Math.min(1,dt/18);
   if(S.leak)S.oilQty=Math.max(0,S.oilQty-dt*.015);if(S.N>.4&&S.oilP<12&&!S.broken){S.dmg+=dt*.35;S.cause='bearing';if(S.dmg>3.2&&!S.bearing){S.bearing=1;say('BEARING SEIZED — spool slowing',4);emit('bang')}}
   if(S.fails&&!S.leak&&Math.random()<dt*.0006){S.leak=true;say('Oil leak — watch oil pressure',3)}}
@@ -121,13 +139,13 @@ function step(dt){
   if(prot&&S.lit&&Math.abs(S.Np-1)<.02&&S.coll>.75)goal('shaft')}
  const st=stage();
  if(st>before){const nm={turbine:'TURBINE COOKED',compressor:'COMPRESSOR MELTED',rotor:'ROTOR OVERSPEED — DISC BURST',afterburner:'AFTERBURNER LINER BURNED THROUGH',bearing:'BEARING FAILURE',fire:'FIRE DAMAGE',bird:'FAN DESTROYED BY BIRD STRIKE'}[S.cause]||'ENGINE FAILED';
-  if(st>=3){S.broken=true;S.lit=false;S.fuel=false;S.starter=false;S.ab=false;say(nm+' — engine destroyed',6);emit('bang');sync()}else say(`${S.cause[0].toUpperCase()+S.cause.slice(1)} over-limit — damage stage ${st}`,3)}
- const k=S.lit?(1-DMG[stage()])*(S.surge>0?.35:1):0;
+  logEvent('fail');if(st>=3){S.broken=true;S.lit=false;S.fuel=false;S.starter=false;S.ab=false;say(nm+' — engine destroyed',6);emit('bang');sync()}else say(`${S.cause[0].toUpperCase()+S.cause.slice(1)} over-limit — damage stage ${st}`,3)}
+ wearStep(dt,lm);const k=S.lit?(1-DMG[stage()])*(S.surge>0?.35:1)*we.thr:0;
  if(!S.lit){o.thrust=fc.M>0?-o.mdot*o.V0*.12:Math.max(0,o.thrust)*.05*S.N;o.fuel=0;o.shp=0;o.egt=S.T4;o.abOn=false;o.Vj=0}
  else{o.thrust*=k;o.shp*=k}
  if(d.type==='turboshaft')o.shpOut=shaftLoad/745.7;
  if(S.birdT>0)S.birdT-=dt;
- S.vib=.12+S.N*.25+stage()*.7+(S.surge>0?2.5:0)+(S.rev?.15:0)+Math.max(0,S.N-1)*8+(o.abChoke||0)*.05+(S.birdT>0?2:0)+S.ice*.8+(S.bearing?2.5:0)+(S.oilP<12&&S.N>.4?1:0);
+ S.vib=.12+S.N*.25+stage()*.7+(S.surge>0?2.5:0)+(S.rev?.15:0)+Math.max(0,S.N-1)*8+(o.abChoke||0)*.05+(S.birdT>0?2:0)+S.ice*.8+(S.bearing?2.5:0)+(S.oilP<12&&S.N>.4?1:0)+we.vib*Math.min(1,S.N*1.3);
  if(tvcOn()&&S.tvcA){const a=S.tvcA*Math.PI/180;o.side=o.thrust*Math.sin(a);o.thrust*=Math.cos(a);if(S.lit&&S.N>.95&&Math.abs(S.tvcA)>=15)goal('tvc')}else o.side=0;
  if(o.abTrim&&o.abOn&&!S.abTrimSaid){S.abTrimSaid=1;say('FADEC trimming afterburner fuel to protect the liner',3)}else if(!o.abOn)S.abTrimSaid=0;
  S.out=o;S.noise=noiseDB(d,o,S.lit);S.emis=emissions(S.lit?o:null);

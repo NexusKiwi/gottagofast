@@ -124,6 +124,15 @@ textarea{font:13px "Share Tech Mono",monospace;min-height:64px;overflow-wrap:any
 @media(max-width:1000px){.sysgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.sysgrid{grid-template-columns:minmax(0,1fr)}.viewbar button{font-size:12px;padding:0 7px}.goalcard{bottom:auto;top:58px;right:8px;max-width:62%;font-size:12px;padding:6px 8px}}
 @media(max-width:1000px){.bay{aspect-ratio:1.7/1}.console{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctlp{grid-column:1/-1}}
 @media(max-width:700px){.ctlgrid{grid-template-columns:minmax(0,1fr)}.quad{grid-template-columns:90px minmax(0,1fr)}.console,.two,.fcgrid{grid-template-columns:minmax(0,1fr)}.bay{aspect-ratio:1.15/1;min-height:0}.fig{height:320px}.ann{grid-template-columns:repeat(3,minmax(0,1fr))}.tabs a{font-size:17px;padding:8px 10px}}
+.maintgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:22px}.maintgrid h5{font:600 13px "Share Tech Mono",monospace;color:var(--mute);margin:14px 0 6px;font-weight:400}
+#logC{width:100%;height:340px;display:block;margin-top:8px;background:#08100b;border:1px solid #000;border-radius:4px}
+.life{display:grid;grid-template-columns:minmax(0,1fr) 130px 48px;gap:2px 10px;align-items:center;margin:8px 0}.life small{grid-column:1/-1;color:var(--mute);font-size:12px}.life b{font:14px "Share Tech Mono",monospace;text-align:right}
+.lbar{height:10px;background:#08100b;border:1px solid #000;border-radius:3px;overflow:hidden}.lbar i{display:block;height:100%}
+.boreui{position:absolute;inset:0;pointer-events:none;z-index:4}.boremask{position:absolute;inset:0;background:radial-gradient(circle closest-side at 50% 47%,transparent 0 86%,rgba(0,0,0,.85) 93%,#000 97%)}
+.boremask::before,.boremask::after{content:'';position:absolute;left:50%;top:47%;background:rgba(157,255,184,.55)}.boremask::before{width:26px;height:1px;margin-left:-13px}.boremask::after{width:1px;height:26px;margin-top:-13px}
+.borebar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;pointer-events:auto;background:rgba(8,16,11,.85);border:1px solid #000;border-radius:6px;padding:6px 8px;max-width:96%;flex-wrap:wrap;justify-content:center}
+.borebar span{font:14px "Share Tech Mono",monospace;color:#9dffb8;padding:0 6px}.bay.bore .goalcard,.bay.bore .big,.bay.bore .testbadge{display:none!important}
+@media(max-width:1000px){.maintgrid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.status.bad,.ann .r{animation:none}}
 </style>
 </head>
@@ -133,7 +142,8 @@ textarea{font:13px "Share Tech Mono",monospace;min-height:64px;overflow-wrap:any
  <div class="rep"><b id="stars">★ 0</b><span>contract stars earned</span></div></div>
 </header>
 <main class="wrap">
- <div class="bay" id="bay"><canvas id="cv"></canvas><div class="status" id="status">Cold and dark</div><div class="big"><b id="bigT">0.0 kN</b><span id="bigL">0 lbf</span></div><div class="testbadge" id="testBadge" hidden></div><div class="goalcard" id="goalCard" hidden></div></div>
+ <div class="bay" id="bay"><canvas id="cv"></canvas><div class="status" id="status">Cold and dark</div><div class="big"><b id="bigT">0.0 kN</b><span id="bigL">0 lbf</span></div><div class="testbadge" id="testBadge" hidden></div><div class="goalcard" id="goalCard" hidden></div>
+  <div class="boreui" id="boreUI" hidden><div class="boremask"></div><div class="borebar"><button id="boreP">◀ Station</button><button id="boreL" aria-label="Look left">⟲</button><span id="boreTxt">Borescope</span><button id="boreR" aria-label="Look right">⟳</button><button id="boreN">Station ▶</button><button id="boreX" class="kill">Exit</button></div></div></div>
 
  <div class="console">
   <div class="plate"><h3>Instruments</h3><div class="dials" id="dials"></div></div>
@@ -177,6 +187,14 @@ textarea{font:13px "Share Tech Mono",monospace;min-height:64px;overflow-wrap:any
     <div class="seg" style="margin-top:6px"><button id="bBird">Bird strike</button><button id="bFails" aria-pressed="false">Random failures</button></div></div>
   </div>
  </div>
+
+ <div class="plate sysp"><div class="maintgrid">
+  <div><h3>Engine logbook and maintenance</h3><div id="maintBars"></div>
+   <div class="seg" style="margin-top:10px"><button id="bBore" aria-pressed="false">Borescope</button><button id="bWash">Compressor wash</button><button id="bBlend">Blend fan blades</button><button id="bHot">Hot section overhaul</button><button id="bOH" class="go">Full overhaul</button></div>
+   <h5>Engine record</h5><ul class="kv" id="maintKV"></ul><h5>Logbook entries</h5><ul class="kv" id="maintLog"></ul></div>
+  <div><h3>Test data logger</h3><div class="seg" id="logWin"><button data-w="60" aria-pressed="true">1 min</button><button data-w="300" aria-pressed="false">5 min</button><button data-w="900" aria-pressed="false">15 min</button><button id="logPause" aria-pressed="false">Pause</button><button id="logClr">Clear</button><button id="logCSV" class="go">Export CSV</button></div>
+   <canvas id="logC"></canvas><p class="note" style="margin:6px 0 0">Recorded ten times a second for the last 15 minutes. Yellow lines mark events; red dashes are limits. The CSV opens in any spreadsheet.</p></div>
+ </div></div>
 
  <div class="plate fcp"><h3>Flight condition — test cell air supply</h3>
   <div class="fcgrid">

@@ -112,7 +112,7 @@ function abLine(){const el=$('abNeedLine');if(!el)return;const o=cycle(d,1,T4cap
  el.innerHTML=`Gas ${Math.round(o.egt)} K → ${Math.round(T7)} K · needs about +${Math.round(need)}% opening · you open +${Math.round(d.abOpen)}%${d.abOpen<need-8?' — <span class="bad">will choke</span>':d.abOpen>need+15?' — <span class="warnc">wasting thrust</span>':' — <span class="okc">matched</span>'}${T7>AB_LINER?' · <span class="bad">liner too hot</span>':''}`}
 function renderChips(){const m=designMax(),sh=d.type==='turboshaft';$('chipCost').textContent=money(cost(d));$('chipW').textContent=Math.round(weight(d)).toLocaleString()+' kg';
  $('chipT').textContent=sh?Math.round(m.shp).toLocaleString()+' hp':(m.wet/1e3).toFixed(1)+' kN';const pr=problems().filter(p=>p[0]==='bad').length;$('chipP').textContent=pr?pr+' problem'+(pr>1?'s':''):'OK';$('chipP').className=pr?'chip bad':'chip ok'}
-function designChanged(k){dmCache=null;envDirty=true;if(k==='type'){if(d.type!=='turbofan'&&d.type!=='turbojet'){d.ab=false;d.rev=false}if(ram(d.type)){d.vigv=false;d.spools=1;d.bleed=0}if(d.type==='scramjet')d.inlet='ramp';coldStart()}
+function designChanged(k){dmCache=null;if(W)saveWear();loadWear();envDirty=true;if(k==='type'){if(d.type!=='turbofan'&&d.type!=='turbojet'){d.ab=false;d.rev=false}if(ram(d.type)){d.vigv=false;d.spools=1;d.bleed=0}if(d.type==='scramjet')d.inlet='ramp';coldStart()}
  if(!d.ab)S.ab=false;if(!d.rev)S.rev=false;if(!d.fadecFit)S.fadec=false;
  renderChips();updatePlate();renderContracts();sync();const c=$('code');if(c)c.value=enc(d)}
 const office=$('office');

@@ -124,6 +124,15 @@ textarea{font:13px "Share Tech Mono",monospace;min-height:64px;overflow-wrap:any
 @media(max-width:1000px){.sysgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.sysgrid{grid-template-columns:minmax(0,1fr)}.viewbar button{font-size:12px;padding:0 7px}.goalcard{bottom:auto;top:58px;right:8px;max-width:62%;font-size:12px;padding:6px 8px}}
 @media(max-width:1000px){.bay{aspect-ratio:1.7/1}.console{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctlp{grid-column:1/-1}}
 @media(max-width:700px){.ctlgrid{grid-template-columns:minmax(0,1fr)}.quad{grid-template-columns:90px minmax(0,1fr)}.console,.two,.fcgrid{grid-template-columns:minmax(0,1fr)}.bay{aspect-ratio:1.15/1;min-height:0}.fig{height:320px}.ann{grid-template-columns:repeat(3,minmax(0,1fr))}.tabs a{font-size:17px;padding:8px 10px}}
+.maintgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:22px}.maintgrid h5{font:600 13px "Share Tech Mono",monospace;color:var(--mute);margin:14px 0 6px;font-weight:400}
+#logC{width:100%;height:340px;display:block;margin-top:8px;background:#08100b;border:1px solid #000;border-radius:4px}
+.life{display:grid;grid-template-columns:minmax(0,1fr) 130px 48px;gap:2px 10px;align-items:center;margin:8px 0}.life small{grid-column:1/-1;color:var(--mute);font-size:12px}.life b{font:14px "Share Tech Mono",monospace;text-align:right}
+.lbar{height:10px;background:#08100b;border:1px solid #000;border-radius:3px;overflow:hidden}.lbar i{display:block;height:100%}
+.boreui{position:absolute;inset:0;pointer-events:none;z-index:4}.boremask{position:absolute;inset:0;background:radial-gradient(circle closest-side at 50% 47%,transparent 0 86%,rgba(0,0,0,.85) 93%,#000 97%)}
+.boremask::before,.boremask::after{content:'';position:absolute;left:50%;top:47%;background:rgba(157,255,184,.55)}.boremask::before{width:26px;height:1px;margin-left:-13px}.boremask::after{width:1px;height:26px;margin-top:-13px}
+.borebar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;pointer-events:auto;background:rgba(8,16,11,.85);border:1px solid #000;border-radius:6px;padding:6px 8px;max-width:96%;flex-wrap:wrap;justify-content:center}
+.borebar span{font:14px "Share Tech Mono",monospace;color:#9dffb8;padding:0 6px}.bay.bore .goalcard,.bay.bore .big,.bay.bore .testbadge{display:none!important}
+@media(max-width:1000px){.maintgrid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.status.bad,.ann .r{animation:none}}
 </style>
 </head>
@@ -133,7 +142,8 @@ textarea{font:13px "Share Tech Mono",monospace;min-height:64px;overflow-wrap:any
  <div class="rep"><b id="stars">★ 0</b><span>contract stars earned</span></div></div>
 </header>
 <main class="wrap">
- <div class="bay" id="bay"><canvas id="cv"></canvas><div class="status" id="status">Cold and dark</div><div class="big"><b id="bigT">0.0 kN</b><span id="bigL">0 lbf</span></div><div class="testbadge" id="testBadge" hidden></div><div class="goalcard" id="goalCard" hidden></div></div>
+ <div class="bay" id="bay"><canvas id="cv"></canvas><div class="status" id="status">Cold and dark</div><div class="big"><b id="bigT">0.0 kN</b><span id="bigL">0 lbf</span></div><div class="testbadge" id="testBadge" hidden></div><div class="goalcard" id="goalCard" hidden></div>
+  <div class="boreui" id="boreUI" hidden><div class="boremask"></div><div class="borebar"><button id="boreP">◀ Station</button><button id="boreL" aria-label="Look left">⟲</button><span id="boreTxt">Borescope</span><button id="boreR" aria-label="Look right">⟳</button><button id="boreN">Station ▶</button><button id="boreX" class="kill">Exit</button></div></div></div>
 
  <div class="console">
   <div class="plate"><h3>Instruments</h3><div class="dials" id="dials"></div></div>
@@ -177,6 +187,14 @@ textarea{font:13px "Share Tech Mono",monospace;min-height:64px;overflow-wrap:any
     <div class="seg" style="margin-top:6px"><button id="bBird">Bird strike</button><button id="bFails" aria-pressed="false">Random failures</button></div></div>
   </div>
  </div>
+
+ <div class="plate sysp"><div class="maintgrid">
+  <div><h3>Engine logbook and maintenance</h3><div id="maintBars"></div>
+   <div class="seg" style="margin-top:10px"><button id="bBore" aria-pressed="false">Borescope</button><button id="bWash">Compressor wash</button><button id="bBlend">Blend fan blades</button><button id="bHot">Hot section overhaul</button><button id="bOH" class="go">Full overhaul</button></div>
+   <h5>Engine record</h5><ul class="kv" id="maintKV"></ul><h5>Logbook entries</h5><ul class="kv" id="maintLog"></ul></div>
+  <div><h3>Test data logger</h3><div class="seg" id="logWin"><button data-w="60" aria-pressed="true">1 min</button><button data-w="300" aria-pressed="false">5 min</button><button data-w="900" aria-pressed="false">15 min</button><button id="logPause" aria-pressed="false">Pause</button><button id="logClr">Clear</button><button id="logCSV" class="go">Export CSV</button></div>
+   <canvas id="logC"></canvas><p class="note" style="margin:6px 0 0">Recorded ten times a second for the last 15 minutes. Yellow lines mark events; red dashes are limits. The CSV opens in any spreadsheet.</p></div>
+ </div></div>
 
  <div class="plate fcp"><h3>Flight condition — test cell air supply</h3>
   <div class="fcgrid">
@@ -367,14 +385,31 @@ const S={N:0,N1:0,Np:0,coll:.5,lit:false,litT:0,starter:false,ign:false,fuel:fal
  oilP:0,oilT:15,oilQty:1,leak:false,fire:0,fireT:0,bottles:2,handle:false,apuN:0,apuOn:false,cart:false,antiIce:false,moist:false,ice:0,rating:'TOGA',flex:0,tvcA:0,bleedOpen:true,fails:false,hung:0,birdT:0,noise:{total:40},emis:{nox:0,co2:0}};
 const RATINGS={TOGA:{n:'Take-off / go-around',k:1},MCT:{n:'Max continuous',k:.97},CLB:{n:'Climb',k:.94},CRZ:{n:'Cruise',k:.88}};
 const needAir=()=>!ram(d.type)&&!shaftT(d.type)&&mdotD(d)>12,apuAvail=()=>S.apuN>.95,airOK=()=>!needAir()||apuAvail()||S.cart;
-function birdStrike(){if(ram(d.type)||S.N<.2){say('Nothing to hit — the engine must be turning');return}S.dmg+=1.1;S.birdT=1.5;S.cause='bird';emit('bird');if(S.N>.7&&S.lit){S.surge=1.2;S.N-=.05}if(Math.random()<.15)startFire('bird strike');say('BIRD STRIKE — fan blades damaged',3)}
+function birdStrike(){if(ram(d.type)||S.N<.2){say('Nothing to hit — the engine must be turning');return}S.dmg+=1.1;W.fan+=.3;W.birds++;wearNote('Bird strike');S.birdT=1.5;S.cause='bird';emit('bird');if(S.N>.7&&S.lit){S.surge=1.2;S.N-=.05}if(Math.random()<.15)startFire('bird strike');say('BIRD STRIKE — fan blades damaged',3)}
 function startFire(why){if(S.fire)return;S.fire=1;S.fireT=0;emit('fire');say('ENGINE FIRE'+(why?' — '+why:''),4)}
 function pullHandle(){if(S.handle&&S.fire){say('Can\'t stow the handle while the fire is burning',2);return}S.handle=!S.handle;if(S.handle){S.fuel=false;S.starter=false;S.ab=false;S.autoFuel=false;S.autoAPU=false;say(S.fire?'Fire handle pulled — fuel and bleed shut off, bottles armed':'Fire handle pulled',2.5)}sync()}
 function bottle(i){if(!S.handle){say('Pull the fire handle first to arm the bottles',2);return}if(S.bottles<=0){say('Both bottles are empty',2);return}S.bottles--;emit('bottle');if(S.fire&&Math.random()<(S.bottles===1?.75:.9)){S.fire=0;say('Fire out',3);goal('firefight')}else if(S.fire)say('Fire still burning'+(S.bottles?' — fire the second bottle':''),3);sync()}
 
+/* ================= WEAR ================= */
+// Every engine on the stand keeps a logbook: run time, start cycles, and wear of the hot section, compressor and fan.
+// Wear is slow and permanent until maintenance: the hot section creeps and oxidises (steeply with turbine temperature),
+// the compressor erodes and fouls, the fan collects nicks from birds and ice. It costs thrust, temperature margin and surge margin.
+let wearAll=store.get('ggf-wear',{}),W=null,wearT=0;
+const W0=()=>({hrs:0,cyc:0,hot:0,comp:0,fan:0,hotStarts:0,surges:0,overT:0,birds:0,peakT4:0,log:[]});
+const wearKey=()=>d.type+'|'+d.name;
+function loadWear(){const k=wearKey();W={...W0(),...(wearAll[k]||{}),_k:k}}
+function saveWear(){const{_k,...w}=W;wearAll[_k||wearKey()]=w;store.set('ggf-wear',wearAll)}
+function wearNote(t){W.log.unshift({t,h:+W.hrs.toFixed(2),c:W.cyc,d:new Date().toLocaleDateString()});if(W.log.length>40)W.log.length=40;saveWear()}
+const wearEff=()=>ram(d.type)?{dT:0,thr:1,sm:0,vib:0}:{dT:W.hot*70+W.comp*30,thr:1-.05*Math.min(1.5,W.hot)-.04*Math.min(1.5,W.comp)-.03*Math.min(1.5,W.fan),sm:Math.min(1.5,W.comp)*.07,vib:Math.min(2,W.fan)*1.3+Math.max(0,W.hot-1)*1.5};
+function wearStep(dt,lm){if(ram(d.type))return;
+ if(S.lit){W.hrs+=dt/3600;W.hot+=Math.exp((S.T4-lm)/90)*dt/5400;W.comp+=S.N*S.N*dt/21600*(fc.h<1?1.5:1);if(S.T4>lm)W.overT+=dt;W.peakT4=Math.max(W.peakT4,S.T4);
+  if(W.hot>1&&!S.broken){S.dmg+=dt*(W.hot-1)*.25;S.cause='turbine';if(S.msgT<=0&&Math.random()<dt*.2)say('Hot section past its life limit — blades failing. Overhaul it.',3)}}
+ if((wearT+=dt)>5){wearT=0;saveWear()}}
+loadWear();
+
 const stage=()=>S.dmg>=4?3:S.dmg>=2.5?2:S.dmg>=1?1:0;
 function say(m,t=3){S.msg=m;S.msgT=t}
-const emit=e=>S.ev.push(e);
+const emit=e=>{S.ev.push(e);logEvent(e)};
 const tvcOn=()=>d.tvc!=='none'&&d.noz==='cd'&&!ram(d.type)&&!shaftT(d.type);
 const abReq=()=>d.ab&&!shaftT(d.type)&&!ram(d.type)&&(S.thr>1.02||(S.ab&&S.thr>=.995));
 
@@ -421,7 +456,7 @@ function step(dt){
  const prot=S.fadec&&d.fadecFit,idle=d.idle,span=1-idle,nozA=S.noz||d.throat;
  S.apuN+=((S.apuOn?1:0)-S.apuN)*dt/(S.apuOn?1.8:2.5);if(S.autoAPU&&apuAvail()&&!S.handle){S.autoAPU=false;S.starter=true;S.ign=true;S.autoFuel=true;S.apuStart=true;say('APU bleed available — cranking',2);sync()}
  S.bleedF=clamp((.84-S.N)/.08);S.bleedOpen=S.bleedF>.5;const sys={antiIce:S.antiIce&&S.N>.3,bleedOpen:S.lit?S.bleedF:0,ice:S.ice,abLim:prot};
- const sm=surgeMargin(d,fc)-(S.out.abChoke||0)*.01+.08*S.bleedF-S.ice*.2,m=Math.max(0,(S.N-idle)/span),mc=Math.min(1,m),tg=tau(d);
+ const we=wearEff(),sm=surgeMargin(d,fc)-we.sm-(S.out.abChoke||0)*.01+.08*S.bleedF-S.ice*.2,m=Math.max(0,(S.N-idle)/span),mc=Math.min(1,m),tg=tau(d);
  const base=cycle(d,Math.max(S.N,.05),300,false,fc,S.gear,false,nozA,sys);
  if(S.lit){
   if(!S.fuel){S.lit=false;say('Fuel cut — spooling down')}
@@ -435,13 +470,14 @@ function step(dt){
   if(prot){const rk=RATINGS[S.rating].k*(1-S.flex/100*.45),nR=topN(d)*rk;target=Math.min(target,(nR-idle)/span);
    if((S.t3T=(S.t3T||0)-dt)<=0){S.t3T=.25;S.nT3=t3LimN(sys)}if(S.nT3<9&&(S.nT3-idle)/span<target){target=Math.max(0,(S.nT3-idle)/span);if(!S.t3Said&&S.N>S.nT3-.03){S.t3Said=1;say('FADEC limiting spool speed — compressor exit temperature',2.5)}}else S.t3Said=0}
   if(prot){const npOver=d.type==='turboshaft'&&S.Np>1.015,up=Math.min(target,mc+clamp(sm-.04,.03,.35)),dn=Math.max(up,mc-(npOver?.55:.3));S.fa+=(dn-S.fa)*Math.min(1,dt*4);S.fa=Math.min(S.fa,m+Math.max(.02,sm-.03))}else S.fa=target;
-  const T3=base.T3,match=T3+(d.tit-T3)*(.45+.55*m)+(1/nozA-1)*380;let e=S.fa-m;
+  const T3=base.T3,match=T3+(d.tit-T3)*(.45+.55*m)+(1/nozA-1)*380+we.dT;let e=S.fa-m;
   if(prot){const room=(lm*.97-match)/650;if(e>room){e=room;S.fa=m+e}}
   const hot=Math.max(0,idle*.53-S.N)*2600*(prot?.25:1);
+  if(S.N<idle-.04&&S.T4>lm-40&&!S.hotSaid){S.hotSaid=1;W.hotStarts++;W.hot+=.03;wearNote('Hot start, '+Math.round(S.T4-273)+' °C');say('HOT START — turbine temperature spiked during light-off',3)}
   const hung=!S.starter&&S.N<.33&&S.N>.08;S.hung=hung?S.hung+dt:0;
   const T4=match+e*650+hot+(S.surge>0?280:0)+(S.out.abChoke||0)*6+(S.hung>1?Math.min(400,S.hung*60):0)+(S.antiIce?15:0)+S.ice*60;
   if(S.hung>1.5&&S.msgT<=0)say('HUNG START — starter cut too early. Shut down and re-crank',2);
-  if(S.surge<=0&&S.N<.97&&e>sm+(prot?0:.1)){S.surge=1.2;S.N-=.07;say('COMPRESSOR SURGE',2.5);emit('bang');S.surged=1}
+  if(S.surge<=0&&S.N<.97&&e>sm+(prot?0:.1)){S.surge=1.2;S.N-=.07;say('COMPRESSOR SURGE',2.5);emit('bang');S.surged=1;W.surges++;W.comp+=.01;W.fan+=.01;logEvent('surge')}
   if(e<-.5&&!(prot&&e>-.6)){S.lit=false;S.flame=3;say('Flameout — throttle chopped too fast')}
   S.T4+=(T4-S.T4)*Math.min(1,dt*5);
   let Nss=idle+span*Math.max(0,S.fa)-(S.surge>0?.15:0)-(d.type==='turboprop'?(S.gear-1.5)*.02:0);if(S.hung>0)Nss=Math.min(Nss,S.N+.001);if(S.bearing)Nss=Math.min(Nss,.2);
@@ -453,13 +489,13 @@ function step(dt){
   if(S.starter&&!airOK()){S.starter=false;say('No start air — start the APU or connect the ground cart',3);sync()}
   const wind=fc.M>.25?Math.min(.32,fc.M*.3):0,tgt=Math.max(S.starter&&!S.broken?.25:0,wind)*(S.bearing?.3:1);
   S.N+=(tgt-S.N)*dt/(S.starter?2.4:3.2);
-  if(S.ign&&S.fuel&&S.N>=.12&&!S.broken&&base.dl>.05){S.litT+=dt;if(S.litT>.5){S.lit=true;S.litT=0;S.T4=Math.max(S.T4,700);
+  if(S.ign&&S.fuel&&S.N>=.12&&!S.broken&&base.dl>.05){S.litT+=dt;if(S.litT>.5){S.lit=true;S.litT=0;S.T4=Math.max(S.T4,700);W.cyc++;W.hot+=.002;S.hotSaid=0;
    if(!S.starter&&wind>.12){say('Airstart — relit on windmill',2);goal('airstart')}else say('Light-off',1.5);emit('light');goal('light');if(S.apuStart&&needAir()){goal('apu')}S.apuStart=false}}else S.litT=0;
  }
  S.N=Math.max(0,S.N);if(S.surge>0)S.surge-=dt;if(S.autoFuel&&S.N>=.22&&!S.broken){S.autoFuel=false;S.fuel=true;sync()}if(S.autoFuel&&!S.starter)S.autoFuel=false;
  S.N1=d.spools>=2?S.N1+(S.N-S.N1)*Math.min(1,dt/(tg*.7)):S.N;
  const o=cycle(d,Math.max(S.N,.001),S.T4,abReq()&&S.lit&&S.N>.85,fc,S.gear,S.rev,nozA,sys);
- if(S.moist&&o.Tt2>253&&o.Tt2<280&&S.N>.2){S.ice=S.antiIce?Math.max(0,S.ice-dt*.05):Math.min(1,S.ice+dt*.012*S.N);if(S.ice>.5&&Math.random()<dt*.15){S.dmg+=.4;S.birdT=.8;S.ice=.08;S.cause='bird';say('Ice shed into the fan',2.5);emit('bird')}}else S.ice=Math.max(0,S.ice-dt*.03);
+ if(S.moist&&o.Tt2>253&&o.Tt2<280&&S.N>.2){S.ice=S.antiIce?Math.max(0,S.ice-dt*.05):Math.min(1,S.ice+dt*.012*S.N);if(S.ice>.5&&Math.random()<dt*.15){S.dmg+=.4;W.fan+=.08;S.birdT=.8;S.ice=.08;S.cause='bird';say('Ice shed into the fan',2.5);emit('bird')}}else S.ice=Math.max(0,S.ice-dt*.03);
  {const tq=S.oilQty>.25?1:S.oilQty/.25,tP=S.N>.05?(12+58*Math.min(1.1,S.N))*tq:0;S.oilP+=(tP-S.oilP)*Math.min(1,dt*1.5);const tT=fc.dT+15+(S.N>.05?60*S.N+30:0)+(S.fire?70:0)+(tq<1?40:0)+stage()*8;S.oilT+=(tT-S.oilT)*Math.min(1,dt/18);
   if(S.leak)S.oilQty=Math.max(0,S.oilQty-dt*.015);if(S.N>.4&&S.oilP<12&&!S.broken){S.dmg+=dt*.35;S.cause='bearing';if(S.dmg>3.2&&!S.bearing){S.bearing=1;say('BEARING SEIZED — spool slowing',4);emit('bang')}}
   if(S.fails&&!S.leak&&Math.random()<dt*.0006){S.leak=true;say('Oil leak — watch oil pressure',3)}}
@@ -477,13 +513,13 @@ function step(dt){
   if(prot&&S.lit&&Math.abs(S.Np-1)<.02&&S.coll>.75)goal('shaft')}
  const st=stage();
  if(st>before){const nm={turbine:'TURBINE COOKED',compressor:'COMPRESSOR MELTED',rotor:'ROTOR OVERSPEED — DISC BURST',afterburner:'AFTERBURNER LINER BURNED THROUGH',bearing:'BEARING FAILURE',fire:'FIRE DAMAGE',bird:'FAN DESTROYED BY BIRD STRIKE'}[S.cause]||'ENGINE FAILED';
-  if(st>=3){S.broken=true;S.lit=false;S.fuel=false;S.starter=false;S.ab=false;say(nm+' — engine destroyed',6);emit('bang');sync()}else say(`${S.cause[0].toUpperCase()+S.cause.slice(1)} over-limit — damage stage ${st}`,3)}
- const k=S.lit?(1-DMG[stage()])*(S.surge>0?.35:1):0;
+  logEvent('fail');if(st>=3){S.broken=true;S.lit=false;S.fuel=false;S.starter=false;S.ab=false;say(nm+' — engine destroyed',6);emit('bang');sync()}else say(`${S.cause[0].toUpperCase()+S.cause.slice(1)} over-limit — damage stage ${st}`,3)}
+ wearStep(dt,lm);const k=S.lit?(1-DMG[stage()])*(S.surge>0?.35:1)*we.thr:0;
  if(!S.lit){o.thrust=fc.M>0?-o.mdot*o.V0*.12:Math.max(0,o.thrust)*.05*S.N;o.fuel=0;o.shp=0;o.egt=S.T4;o.abOn=false;o.Vj=0}
  else{o.thrust*=k;o.shp*=k}
  if(d.type==='turboshaft')o.shpOut=shaftLoad/745.7;
  if(S.birdT>0)S.birdT-=dt;
- S.vib=.12+S.N*.25+stage()*.7+(S.surge>0?2.5:0)+(S.rev?.15:0)+Math.max(0,S.N-1)*8+(o.abChoke||0)*.05+(S.birdT>0?2:0)+S.ice*.8+(S.bearing?2.5:0)+(S.oilP<12&&S.N>.4?1:0);
+ S.vib=.12+S.N*.25+stage()*.7+(S.surge>0?2.5:0)+(S.rev?.15:0)+Math.max(0,S.N-1)*8+(o.abChoke||0)*.05+(S.birdT>0?2:0)+S.ice*.8+(S.bearing?2.5:0)+(S.oilP<12&&S.N>.4?1:0)+we.vib*Math.min(1,S.N*1.3);
  if(tvcOn()&&S.tvcA){const a=S.tvcA*Math.PI/180;o.side=o.thrust*Math.sin(a);o.thrust*=Math.cos(a);if(S.lit&&S.N>.95&&Math.abs(S.tvcA)>=15)goal('tvc')}else o.side=0;
  if(o.abTrim&&o.abOn&&!S.abTrimSaid){S.abTrimSaid=1;say('FADEC trimming afterburner fuel to protect the liner',3)}else if(!o.abOn)S.abTrimSaid=0;
  S.out=o;S.noise=noiseDB(d,o,S.lit);S.emis=emissions(S.lit?o:null);
@@ -1104,6 +1140,26 @@ function mkTextures3(){const T=THREE,X={};
  X.dot=canvasTex(64,64,(g)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.4,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)});
  X.smoke=canvasTex(128,128,(g,w,h)=>{const r=rng3(21);for(let i=0;i<26;i++){const a=r()*6.28,d_=r()*26,x_=64+Math.cos(a)*d_,y=64+Math.sin(a)*d_,rr=18+r()*26,gr=g.createRadialGradient(x_,y,0,x_,y,rr);gr.addColorStop(0,`rgba(255,255,255,${.22+r()*.2})`);gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)}
   const id=g.getImageData(0,0,w,h),p=id.data;for(let i=0;i<p.length;i+=4){const x_=(i/4)%w-64,y=Math.floor(i/4/w)-64,f=Math.max(0,1-Math.sqrt(x_*x_+y*y)/64);p[i+3]*=Math.min(1,f*1.6)}g.putImageData(id,0,0)});
+ // tileable value noise (periodic lattice, several octaves) for surface finish maps
+ const vnoise=(w,seed,oct)=>{const out=new Float32Array(w*w),r=rng3(seed);let amp=1,tot=0;for(const p of oct){const L=new Float32Array(p*p).map(()=>r());const c=w/p,sm=t=>t*t*(3-2*t);
+   for(let y=0;y<w;y++){const gy=y/c,j=Math.floor(gy),fy=sm(gy-j);for(let x_=0;x_<w;x_++){const gx=x_/c,i=Math.floor(gx),fx=sm(gx-i),i1=(i+1)%p,j1=(j+1)%p,a=L[i%p+(j%p)*p],b=L[i1+(j%p)*p],cc=L[i%p+j1*p],dd=L[i1+j1*p];
+    out[x_+y*w]+=amp*(a+(b-a)*fx+(cc-a)*fy+(a-b-cc+dd)*fx*fy)}}tot+=amp;amp*=.55}for(let i=0;i<out.length;i++)out[i]/=tot;return out};
+ const fromNoise=(w,fn,rep,lin)=>canvasTex(w,w,(g)=>{const id=g.createImageData(w,w),p=id.data;for(let i=0;i<w*w;i++){const c=fn(i%w,(i/w)|0,i);p[i*4]=c[0];p[i*4+1]=c[1];p[i*4+2]=c[2];p[i*4+3]=255}g.putImageData(id,0,0)},rep,lin);
+ {const w=256,n=vnoise(w,11,[4,8,16,32,64]),sp=vnoise(w,12,[8,32,128]),r=rng3(13),scr=new Float32Array(w*w);
+  for(let k=0;k<70;k++){let x_=r()*w,y=r()*w;const a=r()*6.28,l=6+r()*40,dx=Math.cos(a),dy=Math.sin(a),v=.25+r()*.5;for(let t=0;t<l;t++){scr[((x_+dx*t+w)%w|0)+((y+dy*t+w)%w|0)*w]=v}}
+  // roughness: smudges and handling marks, fine scratches catch the light
+  X.grime=fromNoise(w,(x_,y,i)=>{const v=clamp(.6+.45*(n[i]-.5)+.25*Math.max(0,sp[i]-.62)-scr[i]*.12,.2,1)*255|0;return[v,v,v]},[3,3],true);
+  // colour: faint dirt and oil staining in the low spots
+  X.grimeC=fromNoise(w,(x_,y,i)=>{const dirt=clamp((n[i]-.5)*1.3+Math.max(0,sp[i]-.7)*1.2),v=255-dirt*30;return[v|0,(v-dirt*4)|0,(v-dirt*9)|0]},[3,3]);
+  // cast or forged relief: fine pitting over a gentle waviness
+  const pit=vnoise(w,14,[64,128]);X.cast=fromNoise(w,(x_,y,i)=>{const v=clamp(.5+.25*(n[i]-.5)+.5*(pit[i]-.5))*255|0;return[v,v,v]},[4,4],true);
+  X.bump=fromNoise(w,(x_,y,i)=>{const v=clamp(.5+.7*(n[i]-.5))*255|0;return[v,v,v]},[3,3],true)}
+ // blades (u across the chord from the leading edge, v from root to tip): soot towards the root, eroded leading edge, polishing marks along the span
+ {const w=128,n=vnoise(w,21,[4,8,32]),r=rng3(22);const st=new Float32Array(w);for(let i=0;i<w;i++)st[i]=r();
+  X.bladeC=fromNoise(w,(x_,y,i)=>{const u=x_/w,v=1-y/w,root=clamp(1-v*3.5)*.35,le=clamp(1-u*14)*.22,m=(n[i]-.5)*.18,k=1-root+le*.6+m+(st[x_]-.5)*.05,c=clamp(k)*255;return[c|0,(c*.99)|0,(c*.96)|0]},[1,1]);
+  X.bladeR=fromNoise(w,(x_,y,i)=>{const u=x_/w,v=1-y/w,le=clamp(1-u*14),c=clamp(.62+.35*(n[i]-.5)+.3*le+.25*clamp(1-v*3)+(st[x_]-.5)*.12)*255|0;return[c,c,c]},[1,1],true);
+  // thermal barrier coating on turbine vanes and blades: mottled, burnt towards the tip and trailing edge
+  X.tbc=fromNoise(w,(x_,y,i)=>{const u=x_/w,v=1-y/w,burn=clamp((n[i]-.35)*1.6)*clamp(v*1.4)*.5+clamp(u-.75)*.6,c=[236-burn*120,226-burn*140,206-burn*150];return c.map(q=>clamp(q,0,255)|0)},[1,1])}
  X.brushed=canvasTex(256,256,(g,w,h)=>{const r=rng3(4);g.fillStyle='#808080';g.fillRect(0,0,w,h);for(let i=0;i<500;i++){const v=110+r()*60|0;g.fillStyle=`rgba(${v},${v},${v},.35)`;g.fillRect(0,r()*h,w,1+r()*1.5)}},[1,1],true);
  X.liner=canvasTex(256,128,(g,w,h)=>{g.fillStyle='#9a9a92';g.fillRect(0,0,w,h);const r=rng3(8);for(let i=0;i<40;i++){g.fillStyle=`rgba(${120+r()*60|0},${80+r()*30|0},40,.12)`;g.fillRect(r()*w,0,6+r()*30,h)}g.fillStyle='rgba(20,18,15,.75)';for(let y=6;y<h;y+=10)for(let x_=(y/10%2)*5;x_<w;x_+=10)g.fillRect(x_,y,2,2)},[16,3]);
  X.swirl=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#2b2e31';g.fillRect(0,0,w,h);const id=g.getImageData(0,0,w,h),p=id.data;for(let y=0;y<h;y++)for(let x_=0;x_<w;x_++){const v=1-y/h,u=x_/w,s=((u-v*.95)%1+1)%1,on=(s<.09&&v>.08)||v<.07;if(on){const i=(y*w+x_)*4;p[i]=p[i+1]=p[i+2]=235}}g.putImageData(id,0,0)});
@@ -1194,12 +1250,12 @@ function engineKey(){return JSON.stringify([d.type,d.D,d.bpr,d.opr,d.ab,d.noz,d.
 function cutMat(o,phys){const m=phys?new THREE.MeshPhysicalMaterial({side:THREE.DoubleSide,...o}):new THREE.MeshStandardMaterial({side:THREE.DoubleSide,...o});m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n if(!gl_FrontFacing) diffuseColor.rgb=vec3(.58,.14,.08);')};return m}
 // airfoil blade: span along +X from the root, chord along the engine axis (Y), thickness along Z
 function bladeGeo(o){const ns=o.ns||6,nc=o.nc||7,pos=[],idx=[],row=2*(nc+1);
- for(let i=0;i<=ns;i++){const f=i/ns,x_=o.span*f,c=o.c0+(o.c1-o.c0)*f,st=o.s0+(o.s1-o.s0)*Math.pow(f,o.tp||1),sw=(o.sweep||0)*f*f,ln=(o.lean||0)*f*f,cs=Math.cos(st),sn=Math.sin(st),cam=(o.cam0!=null?o.cam0+(o.cam1-o.cam0)*f:(o.cam||0));
+ const uv=[];for(let i=0;i<=ns;i++){const f=i/ns,x_=o.span*f,c=o.c0+(o.c1-o.c0)*f,st=o.s0+(o.s1-o.s0)*Math.pow(f,o.tp||1),sw=(o.sweep||0)*f*f,ln=(o.lean||0)*f*f,cs=Math.cos(st),sn=Math.sin(st),cam=(o.cam0!=null?o.cam0+(o.cam1-o.cam0)*f:(o.cam||0));
   for(let s=0;s<2;s++)for(let j=0;j<=nc;j++){const xc=(1-Math.cos(j/nc*Math.PI))/2,tk=5*o.th*(.2969*Math.sqrt(xc)-.126*xc-.3516*xc*xc+.2843*xc*xc*xc-.1036*xc*xc*xc*xc),cm=cam*4*xc*(1-xc),zz=(cm+(s?-tk:tk))*c,yy=(xc-.5)*c;
-   pos.push(x_,yy*cs-zz*sn+sw,yy*sn+zz*cs+ln)}}
+   pos.push(x_,yy*cs-zz*sn+sw,yy*sn+zz*cs+ln);uv.push(xc,f)}}
  for(let i=0;i<ns;i++)for(let s=0;s<2;s++)for(let j=0;j<nc;j++){const a=i*row+s*(nc+1)+j,b=a+row;if(s)idx.push(a,a+1,b,a+1,b+1,b);else idx.push(a,b,a+1,b,b+1,a+1)}
  const tb=ns*row;for(let j=0;j<nc;j++){const a=tb+j,b=tb+nc+1+j;idx.push(a,b,a+1,a+1,b,b+1)}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g}
 
 function buildEngine(){const T=THREE,t=d.type,fan=t==='turbofan',hb=fan&&d.bpr>=1.5,lbf=fan&&!hb,isR=ram(t),scr=t==='scramjet',sh=t==='turboshaft',tp=t==='turboprop',shaft=sh||tp;
  const kL=isR?(scr?6:7):hb?2.2:lbf?3.8:tp?4.2:sh?3.6:3.1,Lreal=d.D*kL,k=LEN3/Lreal,R=d.D/2*k,y0=-LEN3/2,Y=u=>y0+u*LEN3,du=l=>l/LEN3;
@@ -1232,6 +1288,14 @@ function buildEngine(){const T=THREE,t=d.type,fan=t==='turbofan',hb=fan&&d.bpr>=
   screen:mk(new T.MeshStandardMaterial({color:0xc8ccc8,metalness:.8,roughness:.4,map:G3.TX.screen,transparent:true,alphaTest:.3,side:T.DoubleSide,depthWrite:false})),
   propB:mk(new T.MeshStandardMaterial({color:0x26292a,metalness:.3,roughness:.5,side:T.DoubleSide}))};
  parts.mats.push(mat.turb);
+ const fin=(m,o={})=>{if(!m)return;const X=G3.TX;if(!m.roughnessMap)m.roughnessMap=o.rm||X.grime;if(!m.map&&o.col!==false)m.map=o.col||X.grimeC;m.bumpMap=o.bump||X.bump;m.bumpScale=o.bs!=null?o.bs:.2;
+  m.roughness=Math.min(1,m.roughness*(o.rk||1.5));if(o.met!=null)m.metalness=o.met;if(m.envMapIntensity!=null)m.envMapIntensity=o.env||.85;m.needsUpdate=true};
+ fin(mat.lip,{col:false,rk:1.4,bs:.08});['ti','tiP','barrel','dark','darkP','hub','pipe','bolt','petal','flap','stator'].forEach(k=>fin(mat[k]));
+ fin(mat.casing,{bump:G3.TX.cast,bs:.12,rk:1.25});fin(mat.gear,{bump:G3.TX.cast,bs:.45,rk:1.3});fin(mat.gearP,{bump:G3.TX.cast,bs:.45,rk:1.3});fin(mat.copper,{rk:1.4});
+ ['paint','paintGrey','paintGreyP'].forEach(k=>fin(mat[k],{bs:.12,rk:1.2}));fin(mat.liner,{bump:G3.TX.cast,bs:.3,rk:1.2});
+ ['blade','bladeLP','fanB'].forEach(k=>fin(mat[k],{col:G3.TX.bladeC,rm:G3.TX.bladeR,bump:G3.TX.bladeR,bs:.15,rk:1.35}));
+ fin(mat.turb,{col:G3.TX.bladeC,rm:G3.TX.bladeR,bump:G3.TX.bladeR,bs:.2,rk:1.3});fin(mat.ngv,{col:G3.TX.tbc,rm:G3.TX.bladeR,bs:.25,rk:1.1});
+ fin(mat.propB,{col:G3.TX.bladeC,rm:G3.TX.bladeR,bs:.1,rk:1.2});
  const add=(mesh,kind,opt={})=>{mesh.castShadow=mesh.receiveShadow=true;(opt.parent||ax).add(mesh);mesh.userData={kind,...(opt.ud||{})};if(kind==='shell')parts.shell.push(mesh);if(opt.therm!==false)parts.therm.push(mesh);return mesh};
  // lathe from [r,u] points; v of the uv runs along the engine axis so axial textures line up
  const lathe=(pts,seg=72)=>{const g=new T.LatheGeometry(pts.map(([r,u])=>new T.Vector2(Math.max(.0005,r),Y(u))),seg),p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setY(i,(p.getY(i)-y0)/LEN3);return g};
@@ -1253,7 +1317,7 @@ function buildEngine(){const T=THREE,t=d.type,fan=t==='turbofan',hb=fan&&d.bpr>=
   im.castShadow=im.receiveShadow=true;im.userData={kind,u0:u,u1:u};parts.therm.push(im);
   // rotor rows turn on their own, so each can be held below the speed where its blades would strobe; past that a blur band fades in
   if(grp===sp1||grp===sp2||grp===sp3){const rg=new T.Group(),bm=new T.MeshBasicMaterial({color:m.color.clone().multiplyScalar(.85),transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide});parts.mats.push(bm);
-   const bl=new T.Mesh(lathe([[rh,u-hu*.8],[rt,u-hu*.8],[rt,u+hu*.8],[rh,u+hu*.8],[rh,u-hu*.8]],Math.max(48,n*2)),bm);bl.visible=false;bl.userData={kind:'blur',u0:u,u1:u};rg.add(im,bl);ax.add(rg);parts.rows.push({g:rg,n,sp:grp===sp1?1:grp===sp3?3:2,bl,a:0});return im}
+   const bl=new T.Mesh(lathe([[rh,u-hu*.8],[rt,u-hu*.8],[rt,u+hu*.8],[rh,u+hu*.8],[rh,u-hu*.8]],Math.max(48,n*2)),bm);bl.visible=false;bl.userData={kind:'blur',u0:u,u1:u};rg.add(im,bl);ax.add(rg);parts.rows.push({g:rg,n,sp:grp===sp1?1:grp===sp3?3:2,bl,a:0,u,y:Y(u),rh,rt,hot:parts.hot.some(h=>h[0]===m),hu});return im}
   (grp||ax).add(im);return im};
  const ring=(n,geo,m,place,kind='part',u=.5)=>{const im=new T.InstancedMesh(geo,m,n),mx=new T.Matrix4();for(let i=0;i<n;i++){place(mx,i);im.setMatrixAt(i,mx)}im.castShadow=true;im.receiveShadow=true;ax.add(im);im.userData={kind,u0:u,u1:u};parts.therm.push(im);if(kind==='shell')parts.shell.push(im);return im};
  const boltRing=(r,u,n,size=R*.012,kind='shell')=>ring(n,new T.CylinderGeometry(size,size,size*1.4,6),mat.bolt,(mx,i)=>{const a=i/n*Math.PI*2;mx.makeTranslation(r*Math.sin(a),Y(u),r*Math.cos(a))},kind,u);
@@ -1293,7 +1357,7 @@ function buildEngine(){const T=THREE,t=d.type,fan=t==='turbofan',hb=fan&&d.bpr>=
   const cb0=zc.comb[0]+.008,cb1=zc.comb[1]-.006,cm=(cb0+cb1)/2,rO=fo(cm)-R*.035,rI=hub(cm)+R*.035,rM=(rO+rI)/2,hh=(rO-rI)/2,lp_=[];
   for(let s=0;s<=14;s++){const a=Math.PI/2+s/14*Math.PI;lp_.push([rM+Math.sin(a)*hh*-1,cb0+du(hh)*.9+Math.cos(a)*du(hh)*.9])}
   const tO=Math.min(fo(cb1)-R*.02,rO),tI=Math.max(hub(cb1)+R*.02,rI);lp_.push([tO,cb1],[tI,cb1],lp_[0]);
-  add(new T.Mesh(lathe(lp_,64),mat.liner),'liner');
+  add(new T.Mesh(lathe(lp_,64),mat.liner),'liner');parts.comb={y:Y(cm),r:rM,h:hh};
   {const nH=Math.round(clamp(2*Math.PI*rO/(R*.07),16,64));[.45,.7].forEach((f,k)=>{const uh=cb0+(cb1-cb0)*f,rr=rO+(tO-rO)*f;ring(nH,new T.CylinderGeometry(R*(k?.011:.015),R*(k?.011:.015),R*.008,10).rotateZ(Math.PI/2).translate(rr+R*.001,0,0),mat.dark,(mx,j)=>{mx.makeRotationY((j+k*.5)/nH*Math.PI*2);mx.setPosition(0,Y(uh),0)},'liner',uh)})}
   const fl=new T.Mesh(lathe([[rM,cb0+du(hh)*.6],[rO*.97,cb0+du(hh)*1.8],[tO*.96,cb1],[tI*1.04,cb1],[rI*1.03,cb0+du(hh)*1.8],[rM,cb0+du(hh)*.6]],48),mat.flame);add(fl,'flame',{therm:false});parts.flame=fl;
   const nN=Math.round(clamp(rM/R*40,12,30)),stemL=opt.casingR(cb0)-rM;
@@ -1509,6 +1573,17 @@ function updateThermal(){const P=G3.eng.parts,c=new THREE.Color(),cold=tempAt(.0
 
 /* ---- per-frame 3D update ---- */
 const R3o=c=>c.t*2.2;
+// ---- borescope: stations along the gas path, camera between the vanes looking at the blade leading edges ----
+function boreStations(){const P=G3&&G3.eng&&G3.eng.parts;if(!P||!P.rows.length)return[];const rows=P.rows.slice().sort((a,b)=>a.u-b.u),cp=rows.filter(r=>!r.hot),tb=rows.filter(r=>r.hot),st=[];
+ const nm=r=>r===cp[0]&&(d.type==='turbofan')?'Fan':'Compressor stage '+(cp.indexOf(r)+1-(d.type==='turbofan'?1:0));
+ if(cp.length){st.push({row:cp[0],name:nm(cp[0])});if(cp.length>2)st.push({row:cp[Math.floor(cp.length/2)],name:nm(cp[Math.floor(cp.length/2)])});if(cp.length>1)st.push({row:cp[cp.length-1],name:nm(cp[cp.length-1])})}
+ if(P.comb)st.push({comb:P.comb,name:'Combustor liner'});
+ if(tb.length){st.push({row:tb[0],name:'HP turbine stage 1'});if(tb.length>1)st.push({row:tb[tb.length-1],name:'Last turbine stage'})}return st}
+function boreCam(g,P){const b=g.bore,st=boreStations();if(!st.length)return;b.i=(b.i+st.length)%st.length;const s=st[b.i],ax=g.eng.root.children[0],ph=TOP3+.35+b.pan;b.name=s.name;
+ let pos,tgt,reach;if(s.row){const r=s.row,span=r.rt-r.rh,rm=r.rh+span*.62,gap=Math.min(span*.8,r.hu*LEN3*2.3);pos=new THREE.Vector3(rm*Math.sin(ph),r.y-gap,rm*Math.cos(ph));const pt=ph+span*.7/rm;tgt=new THREE.Vector3((r.rh+span*.45)*Math.sin(pt),r.y+gap*.2,(r.rh+span*.45)*Math.cos(pt));reach=span*2.5}
+ else{const c=s.comb;pos=new THREE.Vector3(c.r*Math.sin(ph),c.y+c.h*1.2,c.r*Math.cos(ph));const pt=ph+.25;tgt=new THREE.Vector3(c.r*1.05*Math.sin(pt),c.y-c.h*.6,c.r*1.05*Math.cos(pt));reach=c.h*10}
+ ax.localToWorld(pos);ax.localToWorld(tgt);g.cam.position.copy(pos);g.cam.lookAt(tgt);if(g.cam.near!==.002){g.cam.near=.002;g.cam.fov=72;g.cam.updateProjectionMatrix()}
+ if(!g.boreL){g.boreL=new THREE.PointLight(0xfff2dc,0,0,2);g.scene.add(g.boreL)}g.boreL.visible=true;g.boreL.position.copy(pos);g.boreL.intensity=.35*reach*reach;g.boreL.distance=reach*3}
 function render3D(dt){const g=G3,T=THREE;g.t+=dt;const key=engineKey();
  if(key!==g.key){if(g.eng){g.scene.remove(g.eng.root);g.eng.root.traverse(o=>{if(o.geometry)o.geometry.dispose()});g.eng.parts.mats.forEach(m=>m.dispose());g.eng.parts.texs.forEach(x=>x.dispose())}
   g.eng=buildEngine();g.eng.root.position.y=AXY;g.scene.add(g.eng.root);g.key=key;
@@ -1522,12 +1597,16 @@ function render3D(dt){const g=G3,T=THREE;g.t+=dt;const key=engineKey();
  // real shaft speed from tip speed and diameter, shown in slow motion; each blade row is held under a third of a blade pitch per frame
  const vis=w=>10*(1-Math.exp(-w/10)),SLOW=.05,dc3=d.D/Math.sqrt(1+(d.type==='turbofan'?d.bpr:0)),w1=SLOW*2*Math.PI*450/(Math.PI*d.D)*S.N1,w2=SLOW*2*Math.PI*430/(Math.PI*Math.max(.08,dc3*.75))*S.N;
  P.rot1.forEach(r=>r.rotation.y+=Math.min(w1*dt,.33*2*Math.PI/12));P.rot2.forEach(r=>r.rotation.y+=Math.min(w2*dt,.33*2*Math.PI/17));
- const w3=Math.sqrt(w1*w2);P.rows.forEach(r=>{const want=(r.sp===1?w1:r.sp===3?w3:w2)*dt,cap=.33*2*Math.PI/r.n,b=clamp(Math.log2(Math.max(1,want/cap))/3);r.a+=Math.min(want,cap);r.g.rotation.y=r.a;r.bl.material.opacity=.38*b;r.bl.visible=b>.01&&view3!=='thermal'});
+ const w3=Math.sqrt(w1*w2);P.rows.forEach(r=>{const want=(r.sp===1?w1:r.sp===3?w3:w2)*dt,cap=.33*2*Math.PI/r.n,b=clamp(Math.log2(Math.max(1,want/cap))/3);r.a+=Math.min(want,cap)+(G3.bore&&G3.bore.on&&S.N<.02?dt*.25*30/r.n:0);r.g.rotation.y=r.a;r.bl.material.opacity=.38*b;r.bl.visible=b>.01&&view3!=='thermal'});
  if(P.prop){P.prop.rotation.y+=vis(S.N1*24)*dt;const bl=clamp(S.N1*1.6-.3);P.prop.children.forEach(c=>{if(c.isGroup)c.visible=bl<.92});if(P.disc){P.disc.material.opacity=.05+.2*bl;P.disc.visible=bl>.05}}
  // flames: combustor, afterburner
  if(P.flame){const col=new T.Color();thermRGB((lit?S.T4:300)+300,col);P.flame.material.color.copy(col);P.flame.material.opacity=lit?.55+.25*Math.sin(g.t*40)+.1*Math.random():0;P.flame.visible=lit&&view3!=='thermal'}
  const abOn=!!o.abOn&&lit&&!isR;if(P.abFlame){P.abFlame.visible=abOn&&view3!=='thermal';P.abFlame.material.opacity=abOn?.5+.2*Math.sin(g.t*33)+.15*Math.random():0}
  if(M&&M.liner){const e=lit?clamp((S.T4-1000)/900)*.25+(isR?.7:0):0;M.liner.emissive.setRGB(1,.35,.1).multiplyScalar(e)}if(M&&M.abLiner){g.abG=(g.abG||0)+((abOn?.9:0)-(g.abG||0))*Math.min(1,dt*(abOn?3:.6));M.abLiner.emissive.setRGB(1,.33,.08).multiplyScalar(g.abG)}
+ if(W&&(g.wearT=(g.wearT||0)-dt)<=0){g.wearT=.5;const burnt=new T.Color(0x3a2a22),dull=new T.Color(0x8a8578);
+  P.hot.forEach(([m,i])=>{if(!m.userData.c0)m.userData.c0=m.color.clone();m.color.copy(m.userData.c0).lerp(burnt,clamp(W.hot*(i?.45:.8)));m.roughness=.35+.4*clamp(W.hot)});
+  [P.mat.blade,P.mat.bladeLP].forEach(m=>{if(!m)return;if(!m.userData.c0)m.userData.c0=m.color.clone();m.color.copy(m.userData.c0).lerp(dull,clamp(W.comp*.7));m.roughness=.26+.4*clamp(W.comp)});
+  if(P.mat.fanB){const m=P.mat.fanB;if(m.userData.r0==null)m.userData.r0=m.roughness;m.roughness=m.userData.r0+.35*clamp(W.fan)}}
  P.hot.forEach(([m,i])=>{const Tb=S.T4-i*120,c=new T.Color();if(Tb>800){thermRGB(Tb+200,c);m.emissive.copy(c);m.emissiveIntensity=clamp((Tb-800)/900)*1.4}else m.emissiveIntensity=0});
  // tailpipe glow seen from behind
  if(P.glow){const eg=lit?(abOn?Math.max(o.egt,1800):o.egt||0):S.T4,h=clamp((eg-620)/900);P.glow.material.opacity=h*(.55+.08*Math.sin(g.t*30));P.glow.material.color.setRGB(1,.25+.45*h,.08+.25*h*h);P.glow.visible=h>0&&view3!=='thermal'}
@@ -1569,6 +1648,7 @@ function render3D(dt){const g=G3,T=THREE;g.t+=dt;const key=engineKey();
  g.cam.position.set(ob.tx+Math.sin(ob.az)*Math.cos(ob.el)*ob.dist+shake,Math.max(.25,ob.ty+Math.sin(ob.el)*ob.dist+shake),Math.cos(ob.az)*Math.cos(ob.el)*ob.dist);g.cam.lookAt(ob.tx,ob.ty,0);
  g.clip.normal.set(0,0,-Math.sign(Math.cos(ob.az))||-1);g.clip.constant=0;
  g.fill.position.copy(g.cam.position);g.fill.target.position.set(ob.tx,ob.ty,0);g.fill.intensity=view3==='normal'?.9:1.7;
+ if(g.bore&&g.bore.on)boreCam(g,P);else if(g.boreL){g.boreL.visible=false;if(g.cam.near!==.05){g.cam.near=.05;g.cam.fov=38;g.cam.updateProjectionMatrix()}}
  g.renderer.render(g.scene,g.cam);
  // heat haze pass
  if(g.hazeOK&&g.haze.visible){try{const v=g.renderer.getDrawingBufferSize(g.v2||(g.v2=new T.Vector2()));if(!g.fbTex||g.fbTex.image.width!==v.x||g.fbTex.image.height!==v.y){if(g.fbTex)g.fbTex.dispose();g.fbTex=new T.FramebufferTexture(v.x,v.y);g.hazeU.tex.value=g.fbTex;g.hazeU.res.value.copy(v)}
@@ -1794,7 +1874,7 @@ const togTherm=()=>{thermal=!thermal;const b3=document.querySelector(`[data-v3="
 $('bNozAuto').onclick=()=>{S.noz=S.noz?null:d.throat;$('nozA').value=Math.round((S.noz||d.throat)*100);sync()};
 $('nozA').oninput=e=>{if(S.noz){S.noz=+e.target.value/100;sync()}};
 $('bAuto').onclick=()=>{if(!snd){initAudio();snd=true;try{ac&&ac.resume()}catch(e){}}autoStart()};$('bStop').onclick=stop;
-$('bRepair').onclick=()=>{coldStart();sync();say('Engine rebuilt',2)};
+$('bRepair').onclick=()=>{const wasBroken=S.broken;coldStart();if(wasBroken){W.hot=W.comp=W.fan=0;W.ohH=W.hrs;W.ohC=W.cyc;wearNote('Rebuilt after failure')}sync();say('Engine rebuilt',2)};
 const pitch=dir=>{if(d.type==='turboshaft'){S.coll=clamp(Math.round((S.coll+dir*.1)*10)/10);sync();return}if(d.type!=='turboprop')return;S.gear=clamp(S.gear+dir,0,3);dmCache=null;sync();renderContracts()};
 $('bUp').onclick=()=>pitch(1);$('bDn').onclick=()=>pitch(-1);
 $('bDyno').onclick=()=>{initSound();startTest('dyno',null)};
@@ -1821,11 +1901,83 @@ $('bBird').onclick=()=>{initSound();birdStrike()};$('bFails').onclick=()=>{S.fai
 let last=performance.now(),acc=0,uiAcc=0;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  try{for(let i=0;i<4;i++)step(dt/4);testStep(dt)}catch(e){console.error(e)}if(S.msgT>0)S.msgT-=dt;
- acc+=dt;if(acc>.1){acc=0;const dm=designMax();S.hist.push(d.type==='turboshaft'?(S.out.shpOut||0)/Math.max(1,dm.shp)*dm.wet:(S.out.thrust||0));if(S.hist.length>300)S.hist.shift();drawChart()}
+ acc+=dt;if(acc>.1){acc=0;const dm=designMax();S.hist.push(d.type==='turboshaft'?(S.out.shpOut||0)/Math.max(1,dm.shp)*dm.wet:(S.out.thrust||0));if(S.hist.length>300)S.hist.shift();drawChart();try{maintFrame(.1)}catch(e){console.error(e)}}
  uiAcc+=dt;if(uiAcc>.05){uiAcc=0;updateUI()}
  try{const g3=try3D();if(g3)render3D(dt);else draw(dt)}catch(e){console.error(e)}try{drawDials(dt)}catch(e){console.error(e)}try{audio(dt)}catch(e){console.error(e)}
  if(!$('p-design').hidden){try{drawOffice()}catch(e){console.error(e)}}
  requestAnimationFrame(loop)}
+
+/* ================= MAINTENANCE: LOGBOOK, BORESCOPE ================= */
+const pct=v=>Math.round(clamp(v,0,9)*100)+'%';
+const lifeCol=v=>v>=1?'#ff5a4a':v>=.7?'#e8b923':'#9dffb8';
+function egtMargin(){const lm=limEff(d),T=d.tit+wearEff().dT;return Math.round(lm-T)}
+function renderMaint(){if(!W)return;const ram_=ram(d.type),we=wearEff();
+ const bar=(lbl,v,note)=>`<div class="life"><span>${lbl}</span><div class="lbar"><i style="width:${Math.min(100,v*100)}%;background:${lifeCol(v)}"></i></div><b style="color:${lifeCol(v)}">${pct(v)}</b><small>${note}</small></div>`;
+ $('maintBars').innerHTML=ram_?'<p class="note">Ramjets and scramjets have no turning parts to wear. Nothing to inspect here.</p>':
+  bar('Hot section life used',W.hot,'Turbine blades and vanes. Wears fast near the temperature limit.')+
+  bar('Compressor fouling and erosion',W.comp,'Dirt and sand. A wash gets most of it back.')+
+  bar('Fan and front-stage nicks',W.fan,'Birds, ice and debris. Blend them out.');
+ const tso=W.hrs-(W.ohH||0);
+ $('maintKV').innerHTML=[['Run time',W.hrs.toFixed(2)+' h'],['Start cycles',W.cyc],['Since overhaul',tso.toFixed(2)+' h · '+(W.cyc-(W.ohC||0))+' cycles'],
+  ['Temperature margin',ram_?'—':egtMargin()+' °C'],['Thrust lost to wear',ram_?'—':((1-we.thr)*100).toFixed(1)+' %'],['Hot starts · surges · birds',W.hotStarts+' · '+W.surges+' · '+W.birds],
+  ['Time over temperature',Math.round(W.overT)+' s'],['Peak turbine temperature',W.peakT4?Math.round(W.peakT4-273)+' °C':'—']].map(([k,v])=>`<li><span>${k}</span><b>${v}</b></li>`).join('');
+ $('maintLog').innerHTML=W.log.length?W.log.slice(0,8).map(e=>`<li><span>${e.t}</span><b>${e.h} h · ${e.c} cyc</b></li>`).join(''):'<li><span>No entries yet</span></li>';
+ ['bWash','bBlend','bHot','bOH','bBore'].forEach(id=>$(id).disabled=ram_)}
+function maint(kind){if(S.lit||S.N>.05){say('Shut the engine down first',2);return}
+ if(kind==='wash'){W.comp*=.35;wearNote('Compressor wash');say('Compressor washed — most of the fouling is gone',2.5)}
+ if(kind==='blend'){W.fan=W.fan>.8?0:W.fan*.2;wearNote(W.fan?'Fan blades blended':'Fan blades replaced');say('Fan blades dressed',2.5)}
+ if(kind==='hot'){W.hot=0;wearNote('Hot section overhaul');say('New turbine blades, vanes and liner',2.5)}
+ if(kind==='oh'){W.hot=0;W.comp=0;W.fan=0;W.ohH=W.hrs;W.ohC=W.cyc;wearNote('Full overhaul');say('Engine overhauled — as good as new',2.5)}
+ saveWear();renderMaint()}
+$('bWash').onclick=()=>maint('wash');$('bBlend').onclick=()=>maint('blend');$('bHot').onclick=()=>maint('hot');$('bOH').onclick=()=>maint('oh');
+
+// borescope: a probe camera between the blades, the rotor turned slowly by hand
+function boreSet(on){const g=try3D&&try3D();if(on&&!g){say('The borescope needs the 3D view',2.5);return}
+ if(on&&(S.lit||S.N>.05)){say('Shut the engine down before inserting the borescope',2.5);return}
+ if(on&&ram(d.type))return;
+ if(g){g.bore=g.bore||{on:false,i:0,pan:0};g.bore.on=on;if(on){const b=document.querySelector('[data-v3=normal]');if(b&&view3!=='normal')b.click()}}
+ $('boreUI').hidden=!on;$('bay').classList.toggle('bore',on);$('bBore').setAttribute('aria-pressed',on);if(on)$('bay').scrollIntoView({behavior:'smooth',block:'center'})}
+$('bBore').onclick=()=>boreSet(!(G3&&G3.bore&&G3.bore.on));$('boreX').onclick=()=>boreSet(false);
+$('boreP').onclick=()=>{G3.bore.i--;G3.bore.pan=0};$('boreN').onclick=()=>{G3.bore.i++;G3.bore.pan=0};
+$('boreL').onclick=()=>{G3.bore.pan-=.08};$('boreR').onclick=()=>{G3.bore.pan+=.08};
+function boreUI(){const b=G3&&G3.bore;if(!b||!b.on)return;if(S.lit||S.starter||S.N>.05){boreSet(false);say('Borescope pulled out — the engine is turning',2.5);return}
+ const n=b.name||'',hot=/turbine|Combustor/.test(n),v=hot?W.hot:/Fan|stage 1$/.test(n)?Math.max(W.comp,W.fan):W.comp;
+ const verdict=v<.2?'Clean, no findings':v<.5?'Light wear, serviceable':v<.8?'Moderate wear, plan maintenance':v<1?'Heavy wear, near limits':'Beyond limits, remove from service';
+ $('boreTxt').textContent=`${n} · ${verdict}`}
+
+/* ================= TEST DATA LOGGER ================= */
+// 10 Hz recording of the main parameters, kept for the last 15 minutes, with events marked. Export as CSV.
+const LOGMAX=9000;let LOG=[],LOGEV=[],logT0=performance.now(),logWin=60,logPaused=false;
+function logEvent(e){const m={light:'Light-off',surge:'Surge',fail:'Damage',bang:null,bird:'Bird strike',fire:'Fire',ab:'Afterburner lit',bottle:'Bottle fired',goal:null,clunk:null}[e];if(m)LOGEV.push({t:(performance.now()-logT0)/1000,m});if(LOGEV.length>300)LOGEV.shift()}
+function logTick(){if(logPaused)return;const o=S.out,sh=d.type==='turboshaft';
+ LOG.push({t:(performance.now()-logT0)/1000,N1:S.N1*100,N2:S.N*100,T4:S.T4-273,egt:(o.egt||288)-273,thr:sh?(o.shpOut||0):(o.thrust||0)/1e3,ff:(o.fuel||0)*3600,vib:S.vib,oilP:S.oilP,oilT:S.oilT,tl:S.thr*100,h:fc.h,M:fc.M,ab:o.abOn?1:0});
+ if(LOG.length>LOGMAX)LOG.shift()}
+const lg=$('logC'),lx=lg.getContext('2d');
+function drawLog(){if($('logC').offsetParent===null)return;const W_=lg.clientWidth,H=lg.clientHeight,dp=DPR();if(!W_)return;if(lg.width!==Math.round(W_*dp)){lg.width=Math.round(W_*dp);lg.height=Math.round(H*dp)}
+ lx.setTransform(dp,0,0,dp,0,0);lx.clearRect(0,0,W_,H);lx.font='12px "Share Tech Mono",monospace';
+ const sh=d.type==='turboshaft',lm=limEff(d)-273,dm=designMax(),tNow=LOG.length?LOG[LOG.length-1].t:0,t0=tNow-logWin,X=t=>46+(t-t0)/logWin*(W_-52);
+ const lanes=[['Spool speed','%',r=>r.N2,0,120,'#9dffb8',r=>r.N1,null],['Turbine temp','°C',r=>r.T4,0,Math.max(1200,lm+150),'#ffb067',null,lm],[sh?'Shaft power':'Thrust',sh?'hp':'kN',r=>r.thr,0,Math.max(1,sh?dm.shp*1.15:dm.wet/1e3*1.1),'#7fd0ff',null,null],
+  ['Fuel flow','kg/h',r=>r.ff,0,null,'#e8b923',null,null],['Vibration','in/s',r=>r.vib,0,5,'#ff8a7a',null,3]];
+ const lh=(H-18)/lanes.length,rows=LOG.filter(r=>r.t>=t0);
+ lanes.forEach(([name,u,f,lo,hi,col,f2,lim],i)=>{const y0=6+i*lh,yy=v=>y0+lh-4-(v-lo)/(hi-lo)*(lh-14);if(hi==null){hi=Math.max(10,...rows.map(f))*1.15}
+  lx.fillStyle='rgba(157,255,184,.04)';lx.fillRect(46,y0,W_-52,lh-2);lx.strokeStyle='rgba(157,255,184,.1)';lx.beginPath();lx.moveTo(46,y0+lh-2);lx.lineTo(W_-6,y0+lh-2);lx.stroke();
+  if(lim!=null){lx.strokeStyle='rgba(255,90,74,.6)';lx.setLineDash([4,4]);lx.beginPath();lx.moveTo(46,yy(lim));lx.lineTo(W_-6,yy(lim));lx.stroke();lx.setLineDash([])}
+  const line=(g,c,w)=>{lx.strokeStyle=c;lx.lineWidth=w;lx.beginPath();rows.forEach((r,j)=>{const px=X(r.t),py=clamp(yy(g(r)),y0+2,y0+lh-3);j?lx.lineTo(px,py):lx.moveTo(px,py)});lx.stroke()};
+  if(f2)line(f2,'rgba(157,255,184,.45)',1.2);line(f,col,1.7);lx.lineWidth=1;
+  const last=rows.length?f(rows[rows.length-1]):0;lx.fillStyle=col;lx.fillText(name,50,y0+12);lx.fillStyle='#cfe8d6';lx.textAlign='right';lx.fillText((Math.abs(last)<10?last.toFixed(1):Math.round(last))+' '+u,W_-10,y0+12);
+  lx.fillStyle='#6a9d7a';lx.fillText(Math.round(hi),42,y0+12);lx.fillText(lo,42,y0+lh-4);lx.textAlign='left'});
+ LOGEV.filter(e=>e.t>=t0).forEach(e=>{const px=X(e.t);lx.strokeStyle='rgba(232,185,35,.55)';lx.beginPath();lx.moveTo(px,4);lx.lineTo(px,H-14);lx.stroke();lx.save();lx.translate(px+3,H-16);lx.rotate(-Math.PI/2);lx.fillStyle='#e8b923';lx.fillText(e.m,0,0);lx.restore()});
+ lx.fillStyle='#6a9d7a';for(let k=0;k<=4;k++){const t=t0+logWin*k/4;lx.fillText((t<0?'':'')+fmtT(Math.max(0,t)),X(t)-(k===4?40:k?16:0),H-2)}}
+const fmtT=t=>{const m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+String(s).padStart(2,'0')};
+$('logWin').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;logWin=+b.dataset.w;$('logWin').querySelectorAll('[data-w]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawLog()};
+$('logPause').onclick=()=>{logPaused=!logPaused;$('logPause').setAttribute('aria-pressed',logPaused);$('logPause').textContent=logPaused?'Resume':'Pause'};
+$('logClr').onclick=()=>{LOG=[];LOGEV=[];logT0=performance.now();drawLog()};
+$('logCSV').onclick=()=>{if(!LOG.length){say('Nothing recorded yet',2);return}const sh=d.type==='turboshaft';
+ const head=['time_s','N1_pct','N2_pct','turbine_temp_C','exhaust_temp_C',sh?'shaft_power_hp':'thrust_kN','fuel_flow_kg_h','vibration_in_s','oil_press_psi','oil_temp_C','throttle_pct','altitude_km','mach','afterburner','event'];
+ let ei=0;const ev=LOGEV.slice();const lines=LOG.map(r=>{let m='';while(ei<ev.length&&ev[ei].t<=r.t){m+=(m?'; ':'')+ev[ei].m;ei++}return[r.t.toFixed(1),r.N1.toFixed(1),r.N2.toFixed(1),r.T4.toFixed(0),r.egt.toFixed(0),r.thr.toFixed(sh?0:2),r.ff.toFixed(0),r.vib.toFixed(2),r.oilP.toFixed(0),r.oilT.toFixed(0),r.tl.toFixed(0),r.h,r.M,r.ab,m].join(',')});
+ const csv='# '+d.name.replace(/[\r\n,]/g,' ')+' — test log, '+new Date().toLocaleString()+'\n'+head.join(',')+'\n'+lines.join('\n')+'\n';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=(d.name||'engine').replace(/[^\w-]+/g,'_')+'_test_log.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+let maintT=0;function maintFrame(dt){logTick();if((maintT+=dt)>.5){maintT=0;if($('maintBars').offsetParent!==null)renderMaint();boreUI()}drawLog()}
 
 /* ================= DESIGN OFFICE (step by step) ================= */
 const STEPS=[{id:'id',n:'Identity'},{id:'layout',n:'Layout'},{id:'comp',n:'Compressor',hl:z=>z.comp,turbo:1},{id:'fan',n:'Fan · prop',hl:z=>z.fan||[-.08,.1],turbo:1},
@@ -1940,7 +2092,7 @@ function abLine(){const el=$('abNeedLine');if(!el)return;const o=cycle(d,1,T4cap
  el.innerHTML=`Gas ${Math.round(o.egt)} K → ${Math.round(T7)} K · needs about +${Math.round(need)}% opening · you open +${Math.round(d.abOpen)}%${d.abOpen<need-8?' — <span class="bad">will choke</span>':d.abOpen>need+15?' — <span class="warnc">wasting thrust</span>':' — <span class="okc">matched</span>'}${T7>AB_LINER?' · <span class="bad">liner too hot</span>':''}`}
 function renderChips(){const m=designMax(),sh=d.type==='turboshaft';$('chipCost').textContent=money(cost(d));$('chipW').textContent=Math.round(weight(d)).toLocaleString()+' kg';
  $('chipT').textContent=sh?Math.round(m.shp).toLocaleString()+' hp':(m.wet/1e3).toFixed(1)+' kN';const pr=problems().filter(p=>p[0]==='bad').length;$('chipP').textContent=pr?pr+' problem'+(pr>1?'s':''):'OK';$('chipP').className=pr?'chip bad':'chip ok'}
-function designChanged(k){dmCache=null;envDirty=true;if(k==='type'){if(d.type!=='turbofan'&&d.type!=='turbojet'){d.ab=false;d.rev=false}if(ram(d.type)){d.vigv=false;d.spools=1;d.bleed=0}if(d.type==='scramjet')d.inlet='ramp';coldStart()}
+function designChanged(k){dmCache=null;if(W)saveWear();loadWear();envDirty=true;if(k==='type'){if(d.type!=='turbofan'&&d.type!=='turbojet'){d.ab=false;d.rev=false}if(ram(d.type)){d.vigv=false;d.spools=1;d.bleed=0}if(d.type==='scramjet')d.inlet='ramp';coldStart()}
  if(!d.ab)S.ab=false;if(!d.rev)S.rev=false;if(!d.fadecFit)S.fadec=false;
  renderChips();updatePlate();renderContracts();sync();const c=$('code');if(c)c.value=enc(d)}
 const office=$('office');
@@ -2168,7 +2320,7 @@ function ftResultsHTML(){if(!ft)return '';const r=ft.res,row=(l,v)=>`<li><span>$
  return `${sec('Flight test','Results')}<ul class="kv">${r.fail?row('Result','<span class="bad">'+r.fail+'</span>'):row('Take-off roll',Math.round(r.roll).toLocaleString()+' m')+row('Time to 11 km',r.tClimb?Math.floor(r.tClimb/60)+' min '+Math.round(r.tClimb%60)+' s':'Ceiling '+(r.ceiling/1000).toFixed(1)+' km')+row('Top speed',r.top?'Mach '+r.top.toFixed(2)+' · '+Math.round(r.top*atmo(11,0).a*3.6).toLocaleString()+' km/h'+(r.limited?' (structure limit)':''):'—')+row('Cruise range',r.range?Math.round(r.range).toLocaleString()+' km':'—')+row('Fuel used on the test',Math.round(r.fuelUsed||0).toLocaleString()+' kg')}</ul>`}
 
 /* ================= INIT ================= */
-designChanged('type');syncFC();renderRuns();renderRecords();renderStars();renderGoal();route();sync();
+designChanged('type');syncFC();renderRuns();renderRecords();renderStars();renderGoal();route();sync();renderMaint();
 new ResizeObserver(()=>{bgC=null;envMark()}).observe($('bay'));
 requestAnimationFrame(loop);
 }

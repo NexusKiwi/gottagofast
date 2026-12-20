@@ -122,7 +122,7 @@ const togTherm=()=>{thermal=!thermal;const b3=document.querySelector(`[data-v3="
 $('bNozAuto').onclick=()=>{S.noz=S.noz?null:d.throat;$('nozA').value=Math.round((S.noz||d.throat)*100);sync()};
 $('nozA').oninput=e=>{if(S.noz){S.noz=+e.target.value/100;sync()}};
 $('bAuto').onclick=()=>{if(!snd){initAudio();snd=true;try{ac&&ac.resume()}catch(e){}}autoStart()};$('bStop').onclick=stop;
-$('bRepair').onclick=()=>{coldStart();sync();say('Engine rebuilt',2)};
+$('bRepair').onclick=()=>{const wasBroken=S.broken;coldStart();if(wasBroken){W.hot=W.comp=W.fan=0;W.ohH=W.hrs;W.ohC=W.cyc;wearNote('Rebuilt after failure')}sync();say('Engine rebuilt',2)};
 const pitch=dir=>{if(d.type==='turboshaft'){S.coll=clamp(Math.round((S.coll+dir*.1)*10)/10);sync();return}if(d.type!=='turboprop')return;S.gear=clamp(S.gear+dir,0,3);dmCache=null;sync();renderContracts()};
 $('bUp').onclick=()=>pitch(1);$('bDn').onclick=()=>pitch(-1);
 $('bDyno').onclick=()=>{initSound();startTest('dyno',null)};
@@ -149,7 +149,7 @@ $('bBird').onclick=()=>{initSound();birdStrike()};$('bFails').onclick=()=>{S.fai
 let last=performance.now(),acc=0,uiAcc=0;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  try{for(let i=0;i<4;i++)step(dt/4);testStep(dt)}catch(e){console.error(e)}if(S.msgT>0)S.msgT-=dt;
- acc+=dt;if(acc>.1){acc=0;const dm=designMax();S.hist.push(d.type==='turboshaft'?(S.out.shpOut||0)/Math.max(1,dm.shp)*dm.wet:(S.out.thrust||0));if(S.hist.length>300)S.hist.shift();drawChart()}
+ acc+=dt;if(acc>.1){acc=0;const dm=designMax();S.hist.push(d.type==='turboshaft'?(S.out.shpOut||0)/Math.max(1,dm.shp)*dm.wet:(S.out.thrust||0));if(S.hist.length>300)S.hist.shift();drawChart();try{maintFrame(.1)}catch(e){console.error(e)}}
  uiAcc+=dt;if(uiAcc>.05){uiAcc=0;updateUI()}
  try{const g3=try3D();if(g3)render3D(dt);else draw(dt)}catch(e){console.error(e)}try{drawDials(dt)}catch(e){console.error(e)}try{audio(dt)}catch(e){console.error(e)}
  if(!$('p-design').hidden){try{drawOffice()}catch(e){console.error(e)}}
