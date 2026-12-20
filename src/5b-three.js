@@ -185,22 +185,28 @@ function buildEngine(){const T=THREE,t=d.type,fan=t==='turbofan',hb=fan&&d.bpr>=
   const g=bladeGeo({...o,span:rt-rh}),im=new T.InstancedMesh(g,m,n),mx=new T.Matrix4();for(let i=0;i<n;i++){const a=i/n*Math.PI*2+(o.phase||0);mx.makeRotationY(a);mx.setPosition(Math.cos(a)*rh,Y(u),-Math.sin(a)*rh);im.setMatrixAt(i,mx)}
   im.castShadow=im.receiveShadow=true;im.userData={kind,u0:u,u1:u};parts.therm.push(im);
   // rotor rows turn on their own, so each can be held below the speed where its blades would strobe; past that a blur band fades in
-  if(grp===sp1||grp===sp2){const rg=new T.Group(),bm=new T.MeshBasicMaterial({color:m.color.clone().multiplyScalar(.85),transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide});parts.mats.push(bm);
-   const bl=new T.Mesh(lathe([[rh,u-hu*.8],[rt,u-hu*.8],[rt,u+hu*.8],[rh,u+hu*.8],[rh,u-hu*.8]],Math.max(48,n*2)),bm);bl.visible=false;bl.userData={kind:'blur',u0:u,u1:u};rg.add(im,bl);ax.add(rg);parts.rows.push({g:rg,n,sp:grp===sp1?1:2,bl,a:0});return im}
+  if(grp===sp1||grp===sp2||grp===sp3){const rg=new T.Group(),bm=new T.MeshBasicMaterial({color:m.color.clone().multiplyScalar(.85),transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide});parts.mats.push(bm);
+   const bl=new T.Mesh(lathe([[rh,u-hu*.8],[rt,u-hu*.8],[rt,u+hu*.8],[rh,u+hu*.8],[rh,u-hu*.8]],Math.max(48,n*2)),bm);bl.visible=false;bl.userData={kind:'blur',u0:u,u1:u};rg.add(im,bl);ax.add(rg);parts.rows.push({g:rg,n,sp:grp===sp1?1:grp===sp3?3:2,bl,a:0});return im}
   (grp||ax).add(im);return im};
  const ring=(n,geo,m,place,kind='part',u=.5)=>{const im=new T.InstancedMesh(geo,m,n),mx=new T.Matrix4();for(let i=0;i<n;i++){place(mx,i);im.setMatrixAt(i,mx)}im.castShadow=true;im.receiveShadow=true;ax.add(im);im.userData={kind,u0:u,u1:u};parts.therm.push(im);if(kind==='shell')parts.shell.push(im);return im};
  const boltRing=(r,u,n,size=R*.012,kind='shell')=>ring(n,new T.CylinderGeometry(size,size,size*1.4,6),mat.bolt,(mx,i)=>{const a=i/n*Math.PI*2;mx.makeTranslation(r*Math.sin(a),Y(u),r*Math.cos(a))},kind,u);
  const flange=(r,u,kind='shell')=>{torus(r+R*.004,R*.011,u,mat.ti,kind);boltRing(r+R*.012,u,Math.round(clamp(r/R*60,24,72)),R*.009,kind)};
  const pipe=(pts,rad,m,kind='shell')=>add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),Math.max(16,pts.length*6),rad,8),m),kind);
  const along=(rF,u0,u1,ph,off,n=14,wob=0)=>{const a=[];for(let i=0;i<=n;i++){const u=u0+(u1-u0)*i/n;a.push(P(rF(u)+off,u,ph+wob*Math.sin(i*1.7)))}return a};
- const sp1=new T.Group(),sp2=new T.Group();ax.add(sp1,sp2);parts.rot1.push(sp1);parts.rot2.push(sp2);
- const nT=d.tstages>0?d.tstages:Math.round(fan?clamp(2+d.bpr*.35,2,7):shaft?3:clamp(1+d.opr/12,1,3));
+ const sp1=new T.Group(),sp2=new T.Group(),sp3=new T.Group();ax.add(sp1,sp2,sp3);parts.rot1.push(sp1);parts.rot2.push(sp2);
+ // turbine stages per spool (2 = HP, 3 = IP, 1 = LP or free power turbine), after real layouts:
+ // CFM56 1+4, GE90 2+6, Trent 1+1+5, F110 1+2, J79 3, T700 2+2, PT6 1+2
+ const tPlan=(()=>{if(d.tstages>0){const n=d.tstages,h=d.spools>=2||fan||shaft?Math.max(1,Math.round(n*(fan?.3:.4))):n;return Array.from({length:n},(_,i)=>i<h?2:1)}
+  let h,ip=0,l;if(shaft){h=d.opr>=11?2:1;l=2}else if(fan&&d.bpr>=1.5){if(d.spools===3){h=1;ip=1;l=clamp(Math.round(d.bpr*.45),3,6)}else{h=d.opr>30?2:1;l=clamp(Math.round(1+d.bpr*.5),2,7)}}
+  else if(fan){h=1;l=2}else if(d.spools>=2){h=1;l=d.opr<10?1:2}else{h=d.opr<7?1:d.opr<12?2:3;l=0}
+  return[...Array(h).fill(2),...Array(ip).fill(3),...Array(l).fill(1)]})(),nT=tPlan.length;
  let outerR=u=>R*.8,nozR=R*.5,nozU=1,bypR=0,bypU=0,inR=R,maxR=R;const L3=[];
  // ---- compressor, combustor and turbine shared by all gas turbines ----
- const core=(fo,hub,zc,opt={})=>{const nC=clamp(nStages(d),2,20),nLP=opt.nLP!=null?opt.nLP:(d.spools>=2?Math.max(1,Math.round(nC*.38)):0),cent=opt.cent,nAx=cent?nC-1:nC,c0=zc.comp[0],c1=cent?zc.comp[1]-.07:zc.comp[1],cw=(c1-c0)/Math.max(1,nAx);
-  for(let i=0;i<nAx;i++){const u=c0+cw*(i+.3),lp=i<nLP,span=fo(u)-hub(u),ch=Math.min(LEN3*cw*.42,span*1.4),nb=Math.round(clamp(2*Math.PI*(fo(u)+hub(u))/2/(ch*.75),16,72));
-   bladeRow(u,hub,fo,nb,{c0:ch,c1:ch*.85,th:.07,s0:.45,s1:.8,cam:.05,ns:4,nc:6},lp?mat.bladeLP:mat.blade,lp?sp1:sp2);
-   bladeRow(u+cw*.5,hub,fo,Math.round(nb*1.15),{c0:ch*.75,c1:ch*.7,th:.06,s0:-.25,s1:-.35,cam:.06,ns:3,nc:5},mat.stator,null,'stator')}
+ const core=(fo,hub,zc,opt={})=>{const cent=opt.cent,nC=clamp(nStages(d),cent?1:2,20),nAx=cent?nC-1:nC,nIP=d.spools===3?Math.round(nAx*.55):0,nLP=d.spools===3?(opt.nLP3||0):opt.nLP!=null?opt.nLP:(d.spools>=2?Math.max(1,Math.round(nC*.38)):0),c0=zc.comp[0],c1=cent?zc.comp[1]-.07:zc.comp[1],cw=(c1-c0)/Math.max(1,nAx);
+  // rotor blades: aspect ratio falls from ~2.6 at the front to ~1.3 at the back; count from a solidity of ~1.25 (CFM56 HPC: 38 blades at stage 1, ~76 at the back)
+  for(let i=0;i<nAx;i++){const u=c0+cw*(i+.3),f=nAx>1?i/(nAx-1):0,lp=i<nLP,ip=!lp&&i<nLP+nIP,span=fo(u)-hub(u),ar=2.6-1.3*f,ch=Math.min(LEN3*cw*.6,span/ar),rm=(fo(u)+hub(u))/2,nb=Math.round(clamp(2*Math.PI*rm*1.25/ch,14,140));
+   bladeRow(u,hub,fo,nb,{c0:ch,c1:ch*.85,th:.07,s0:.45,s1:.8,cam:.05,ns:4,nc:6},lp||ip?mat.bladeLP:mat.blade,lp?sp1:ip?sp3:sp2);
+   bladeRow(u+cw*.5,hub,fo,Math.round(nb*1.2),{c0:ch*.75,c1:ch*.7,th:.06,s0:-.25,s1:-.35,cam:.06,ns:3,nc:5},mat.stator,null,'stator')}
   if(d.vigv){const u=c0-.012;bladeRow(u,hub,fo,28,{c0:LEN3*.012,c1:LEN3*.012,th:.1,s0:.15,s1:.25,ns:3,nc:5},mat.stator,null,'stator')}
   if(cent){// centrifugal last stage: impeller sweeps the flow outward into a diffuser
    const ua=c1+.005,ub=zc.comp[1],imp=lathe([[hub(ua),ua],[hub(ua)*1.05,ua+(ub-ua)*.4],[fo(ub)*.86,ub-.012],[fo(ub)*.88,ub],[hub(ub)*.6,ub+.005]],64);add(new T.Mesh(imp,mat.blade),'part',{parent:sp2});
@@ -217,10 +223,11 @@ function buildEngine(){const T=THREE,t=d.type,fan=t==='turbofan',hb=fan&&d.bpr>=
   ring(nN,new T.CylinderGeometry(R*.022,R*.014,R*.05,8).translate(rM,0,0),mat.pipe,(mx,i)=>{const a=i/nN*Math.PI*2;mx.makeRotationY(a);mx.setPosition(0,Y(cb0+du(hh)*.3)+R*.02,0)},'part',cb0);
   [TOP3+.7,TOP3-.7].forEach(a=>{const ig=new T.Mesh(new T.CylinderGeometry(R*.014,R*.014,opt.casingR(cm)-rO+R*.06,6).rotateZ(Math.PI/2),mat.bolt);ig.position.copy(P((opt.casingR(cm)+rO)/2,cm,a));ig.rotation.y=a-Math.PI/2;add(ig,'part')});
   // turbine: coated nozzle guide vanes, hot HP blades, longer LP blades
-  const tw=(zc.turb[1]-zc.turb[0])/nT,nHP=d.spools>=2||fan||shaft?Math.max(1,Math.round(nT*(fan?.3:.4))):nT;
-  for(let i=0;i<nT;i++){const u=zc.turb[0]+tw*(i+.55),lp=i>=nHP,span=fo(u)-hub(u),ch=Math.min(LEN3*tw*.36,span*1.1),nb=Math.round(clamp(2*Math.PI*(fo(u)+hub(u))/2/(ch*.6),24,90));
+  // HP blades are short and stubby (aspect ratio ~1.6, ~60-90 per row); LP blades are long and slender (~4.5, 100+ per row)
+  const tw=(zc.turb[1]-zc.turb[0])/nT;
+  for(let i=0;i<nT;i++){const sp=tPlan[i],u=zc.turb[0]+tw*(i+.55),lp=sp!==2,span=fo(u)-hub(u),ar=sp===2?1.6:sp===3?2.6:hb?4.2:2.4,ch=Math.min(LEN3*tw*.5,span/ar),rm=(fo(u)+hub(u))/2,nb=Math.round(clamp(2*Math.PI*rm*(lp?1.1:1.35)/ch,20,160));
    bladeRow(u-tw*.42,hub,fo,Math.round(nb*.55),{c0:ch*.9,c1:ch*.9,th:.16,s0:.75,s1:.8,cam:.16,ns:3,nc:6,phase:.1},mat.ngv,null,'stator');
-   const tm=mat.turb.clone();tm.color.set(lp?0x9fa2a0:0xb19a72);parts.mats.push(tm);parts.hot.push([tm,i]);bladeRow(u,hub,fo,nb,{c0:ch,c1:ch*.92,th:.13,s0:-.6,s1:-.85,cam:-.14,ns:4,nc:6},tm,lp?sp1:sp2)}
+   const tm=mat.turb.clone();tm.color.set(lp?0x9fa2a0:0xb19a72);parts.mats.push(tm);parts.hot.push([tm,i]);bladeRow(u,hub,fo,nb,{c0:ch,c1:ch*.92,th:lp?.1:.13,s0:-.6,s1:-.85,cam:-.14,ns:4,nc:6},tm,sp===1?sp1:sp===3?sp3:sp2)}
   // spool shafts
   const s0=opt.shaft0!=null?opt.shaft0:zc.comp[0],sf=new T.Mesh(new T.CylinderGeometry(R*.05,R*.05,LEN3*(zc.turb[1]-s0),16).translate(0,Y((zc.turb[1]+s0)/2),0),mat.hub);add(sf,'part',{parent:sp1});
   return {nC}};
@@ -325,7 +332,7 @@ function buildEngine(){const T=THREE,t=d.type,fan=t==='turbofan',hb=fan&&d.bpr>=
    pipe(along(cc,.15,.6,TOP3+.3,R*.01,10),R*.006,mat.pipe,'part')}
   // hub drum
   {const hp=[];const ue=abz||!lbf&&!shaft?z.turb[1]+.15:shaft?.92:.84;for(let s=0;s<=90;s++){const u=(lbf?.0:-.03)+(ue+.03)*s/90;hp.push([Math.max(.001,hub(u)-R*.002),u])}add(new T.Mesh(lathe(hp,64),mat.hub),'part')}
-  core(coreFo,hub,{comp:z.comp,comb:z.comb,turb:z.turb},{casingR:lbf?cc:co,cent:shaft,nLP:shaft?0:undefined});
+  core(coreFo,hub,{comp:z.comp,comb:z.comb,turb:z.turb},{casingR:lbf?cc:co,cent:shaft,nLP:shaft||lbf?0:undefined});
   // afterburner: spray rings, V-gutter flameholders, perforated screech liner, flame
   if(abz){const a0=abz[0]+.04,lr=u=>fo(u)-R*.01;mat.abLiner=mk(mat.liner.clone());mat.abLiner.onBeforeCompile=mat.liner.onBeforeCompile;add(new T.Mesh(wall(lr,u=>lr(u)-R*.01,a0,abz[1],30),mat.abLiner),'liner');
    [.32,.58,.82].forEach((f,i)=>{const r=hub(a0)+(fo(a0)-hub(a0))*f*(i?1:1.2),uu=a0+.025,vg=lathe([[r+R*.03,uu+.012],[r,uu-.012],[r-R*.03,uu+.012]],64);add(new T.Mesh(vg,mat.tiP),'part');torus(r,R*.006,uu-.025,mat.copper)});
@@ -437,7 +444,7 @@ function render3D(dt){const g=G3,T=THREE;g.t+=dt;const key=engineKey();
  // real shaft speed from tip speed and diameter, shown in slow motion; each blade row is held under a third of a blade pitch per frame
  const vis=w=>10*(1-Math.exp(-w/10)),SLOW=.05,dc3=d.D/Math.sqrt(1+(d.type==='turbofan'?d.bpr:0)),w1=SLOW*2*Math.PI*450/(Math.PI*d.D)*S.N1,w2=SLOW*2*Math.PI*430/(Math.PI*Math.max(.08,dc3*.75))*S.N;
  P.rot1.forEach(r=>r.rotation.y+=Math.min(w1*dt,.33*2*Math.PI/12));P.rot2.forEach(r=>r.rotation.y+=Math.min(w2*dt,.33*2*Math.PI/17));
- P.rows.forEach(r=>{const want=(r.sp===1?w1:w2)*dt,cap=.33*2*Math.PI/r.n,b=clamp(Math.log2(Math.max(1,want/cap))/3);r.a+=Math.min(want,cap);r.g.rotation.y=r.a;r.bl.material.opacity=.38*b;r.bl.visible=b>.01&&view3!=='thermal'});
+ const w3=Math.sqrt(w1*w2);P.rows.forEach(r=>{const want=(r.sp===1?w1:r.sp===3?w3:w2)*dt,cap=.33*2*Math.PI/r.n,b=clamp(Math.log2(Math.max(1,want/cap))/3);r.a+=Math.min(want,cap);r.g.rotation.y=r.a;r.bl.material.opacity=.38*b;r.bl.visible=b>.01&&view3!=='thermal'});
  if(P.prop){P.prop.rotation.y+=vis(S.N1*24)*dt;const bl=clamp(S.N1*1.6-.3);P.prop.children.forEach(c=>{if(c.isGroup)c.visible=bl<.92});if(P.disc){P.disc.material.opacity=.05+.2*bl;P.disc.visible=bl>.05}}
  // flames: combustor, afterburner
  if(P.flame){const col=new T.Color();thermRGB((lit?S.T4:300)+300,col);P.flame.material.color.copy(col);P.flame.material.opacity=lit?.55+.25*Math.sin(g.t*40)+.1*Math.random():0;P.flame.visible=lit&&view3!=='thermal'}

@@ -52,9 +52,14 @@ const mdotD=d=>1.225*Math.PI*d.D*d.D/4*(120+40*Math.min(d.D,1));
 const limEff=d=>MATS[d.mat].lim+(d.cool||0)*12;
 const T3max=d=>900+(d.mat==='sx'||d.mat==='cmc'?80:0);
 const minM=d=>d.type==='scramjet'?4.5:1.2;
-const autoStages=d=>Math.max(1,Math.ceil(Math.log(Math.max(1.5,d.opr))/Math.log(1.3)));
+// Compressor layout. The fan root of a turbofan and a final centrifugal stage (turboprops and turboshafts) take part of the pressure rise,
+// so the axial core needs fewer stages: ~1.3 : 1 each (GE90 3+10 at OPR 42, F100 10 behind its fan, PT6 3 axial + 1 centrifugal).
+const fanPRc=d=>d.type!=='turbofan'?1:d.bpr<1.5?(d.fpr>0?d.fpr:clamp(3.2-1.2*d.bpr,2,3.2)):1.4;
+const centC=d=>d.type==='turboshaft'||d.type==='turboprop';
+const autoStages=d=>{const pr=Math.max(1,d.opr/fanPRc(d)),c=centC(d)?1:0,rest=pr/(c?Math.min(4.5,pr):1);return Math.max(c?1:1,c+(rest>1.05?Math.ceil(Math.log(rest)/Math.log(1.3)):0))};
 const nStages=d=>d.stages>0?d.stages:autoStages(d);
-const stagePR=d=>Math.pow(d.opr,1/nStages(d));
+// equivalent pressure ratio per axial stage
+const stagePR=d=>{const pr=Math.max(1,d.opr/fanPRc(d)),c=centC(d)?1:0,nAx=Math.max(0,nStages(d)-c);return Math.pow(Math.max(1,pr/(c?Math.min(4.5,pr):1)),1/Math.max(1,nAx))};
 const rotorLim=d=>ROTORS[d.rotorMat].lim;
 function surgeMargin(d,fc){if(ram(d.type))return 1;let s=.3+(d.spools>=2?.15:0)+(d.spools===3?.08:0)+(d.vigv?.1:0)-Math.max(0,d.opr-12)*.012*(d.spools===3?.3:d.spools===2?.45:1);
  s-=Math.max(0,stagePR(d)-1.35)*1.5;if(d.throat<1)s-=(1-d.throat)*.5;if(fc&&fc.M>1.5&&d.inlet!=='ramp')s-=(fc.M-1.5)*.12;return s}
