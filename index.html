@@ -1199,7 +1199,7 @@ function bladeGeo(o){const ns=o.ns||6,nc=o.nc||7,pos=[],idx=[],row=2*(nc+1);
 function buildEngine(){const T=THREE,t=d.type,fan=t==='turbofan',hb=fan&&d.bpr>=1.5,lbf=fan&&!hb,isR=ram(t),scr=t==='scramjet',sh=t==='turboshaft',tp=t==='turboprop',shaft=sh||tp;
  const kL=isR?(scr?6:7):hb?2.2:lbf?3.8:tp?4.2:sh?3.6:3.1,Lreal=d.D*kL,k=LEN3/Lreal,R=d.D/2*k,y0=-LEN3/2,Y=u=>y0+u*LEN3,du=l=>l/LEN3;
  const root=new T.Group(),ax=new T.Group();ax.rotation.z=-Math.PI/2;root.add(ax);
- const parts={shell:[],rot1:[],rot2:[],therm:[],hot:[],labels:[],mats:[],texs:[]};
+ const parts={rows:[],shell:[],rot1:[],rot2:[],therm:[],hot:[],labels:[],mats:[],texs:[]};
  const F=pts=>{const f=mono3(pts);return u=>R*f(u)};
  const P=(r,u,ph)=>new T.Vector3(r*Math.sin(ph),Y(u),r*Math.cos(ph));
  // ---- materials ----
@@ -1245,7 +1245,11 @@ function buildEngine(){const T=THREE,t=d.type,fan=t==='turbofan',hb=fan&&d.bpr>=
  // blade row sized from the walls over the whole chord, so tips and roots never cross a wall
  const bladeRow=(u,hubF,tipF,n,o,m,grp,kind='blade')=>{const cmax=Math.max(o.c0,o.c1),hu=du(cmax*.55+Math.abs(o.sweep||0));let rh=0,rt=1e9;for(let s=0;s<=6;s++){const uu=u-hu+2*hu*s/6;rh=Math.max(rh,hubF(uu));rt=Math.min(rt,tipF(uu))}rh+=R*.006;rt-=R*.008;if(rt-rh<R*.01)return null;
   const g=bladeGeo({...o,span:rt-rh}),im=new T.InstancedMesh(g,m,n),mx=new T.Matrix4();for(let i=0;i<n;i++){const a=i/n*Math.PI*2+(o.phase||0);mx.makeRotationY(a);mx.setPosition(Math.cos(a)*rh,Y(u),-Math.sin(a)*rh);im.setMatrixAt(i,mx)}
-  im.castShadow=im.receiveShadow=true;im.userData={kind,u0:u,u1:u};parts.therm.push(im);(grp||ax).add(im);return im};
+  im.castShadow=im.receiveShadow=true;im.userData={kind,u0:u,u1:u};parts.therm.push(im);
+  // rotor rows turn on their own, so each can be held below the speed where its blades would strobe; past that a blur band fades in
+  if(grp===sp1||grp===sp2){const rg=new T.Group(),bm=new T.MeshBasicMaterial({color:m.color.clone().multiplyScalar(.85),transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide});parts.mats.push(bm);
+   const bl=new T.Mesh(lathe([[rh,u-hu*.8],[rt,u-hu*.8],[rt,u+hu*.8],[rh,u+hu*.8],[rh,u-hu*.8]],Math.max(48,n*2)),bm);bl.visible=false;bl.userData={kind:'blur',u0:u,u1:u};rg.add(im,bl);ax.add(rg);parts.rows.push({g:rg,n,sp:grp===sp1?1:2,bl,a:0});return im}
+  (grp||ax).add(im);return im};
  const ring=(n,geo,m,place,kind='part',u=.5)=>{const im=new T.InstancedMesh(geo,m,n),mx=new T.Matrix4();for(let i=0;i<n;i++){place(mx,i);im.setMatrixAt(i,mx)}im.castShadow=true;im.receiveShadow=true;ax.add(im);im.userData={kind,u0:u,u1:u};parts.therm.push(im);if(kind==='shell')parts.shell.push(im);return im};
  const boltRing=(r,u,n,size=R*.012,kind='shell')=>ring(n,new T.CylinderGeometry(size,size,size*1.4,6),mat.bolt,(mx,i)=>{const a=i/n*Math.PI*2;mx.makeTranslation(r*Math.sin(a),Y(u),r*Math.cos(a))},kind,u);
  const flange=(r,u,kind='shell')=>{torus(r+R*.004,R*.011,u,mat.ti,kind);boltRing(r+R*.012,u,Math.round(clamp(r/R*60,24,72)),R*.009,kind)};
@@ -1492,7 +1496,10 @@ function render3D(dt){const g=G3,T=THREE;g.t+=dt;const key=engineKey();
   if(g.stand){g.scene.remove(g.stand);g.stand.traverse(o=>{if(o.geometry)o.geometry.dispose()})}g.stand=buildStand(P);g.scene.add(g.stand)}
  const P=g.eng.parts,o=S.out,isR=ram(d.type),lit=S.lit,M=P.mat;
  // spools (shown slower than life so the blades read as turning rather than strobing)
- const vis=w=>10*(1-Math.exp(-w/10));P.rot1.forEach(r=>r.rotation.y+=vis(S.N1*28)*dt);P.rot2.forEach(r=>r.rotation.y+=vis(S.N*34)*dt);
+ // real shaft speed from tip speed and diameter, shown in slow motion; each blade row is held under a third of a blade pitch per frame
+ const vis=w=>10*(1-Math.exp(-w/10)),SLOW=.05,dc3=d.D/Math.sqrt(1+(d.type==='turbofan'?d.bpr:0)),w1=SLOW*2*Math.PI*450/(Math.PI*d.D)*S.N1,w2=SLOW*2*Math.PI*430/(Math.PI*Math.max(.08,dc3*.75))*S.N;
+ P.rot1.forEach(r=>r.rotation.y+=Math.min(w1*dt,.33*2*Math.PI/12));P.rot2.forEach(r=>r.rotation.y+=Math.min(w2*dt,.33*2*Math.PI/17));
+ P.rows.forEach(r=>{const want=(r.sp===1?w1:w2)*dt,cap=.33*2*Math.PI/r.n,b=clamp(Math.log2(Math.max(1,want/cap))/3);r.a+=Math.min(want,cap);r.g.rotation.y=r.a;r.bl.material.opacity=.38*b;r.bl.visible=b>.01&&view3!=='thermal'});
  if(P.prop){P.prop.rotation.y+=vis(S.N1*24)*dt;const bl=clamp(S.N1*1.6-.3);P.prop.children.forEach(c=>{if(c.isGroup)c.visible=bl<.92});if(P.disc){P.disc.material.opacity=.05+.2*bl;P.disc.visible=bl>.05}}
  // flames: combustor, afterburner
  if(P.flame){const col=new T.Color();thermRGB((lit?S.T4:300)+300,col);P.flame.material.color.copy(col);P.flame.material.opacity=lit?.55+.25*Math.sin(g.t*40)+.1*Math.random():0;P.flame.visible=lit&&view3!=='thermal'}
